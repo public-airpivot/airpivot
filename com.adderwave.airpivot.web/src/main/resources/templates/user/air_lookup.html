@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>항공 예약 조회 — 에어피벗</title>
+
+  <link rel="stylesheet" th:href="@{/user/css/index.css}" href="/user/css/index.css" />
+  <link rel="stylesheet" th:href="@{/user/css/air_lookup_host.css}" href="/user/css/air_lookup_host.css" />
+  <link rel="stylesheet" th:href="@{/user/vue/air/air-lookup/lookup-main.css}" href="/user/vue/air/air-lookup/lookup-main.css" />
+</head>
+<body class="front">
+  <header th:replace="~{user/top_with_search :: top_with_search('air')}"></header>
+
+  <main class="air-lookup-main">
+    <div class="yb-container">
+      <div id="air-lookup-app"></div>
+    </div>
+  </main>
+
+  <footer th:replace="~{user/footer :: footer}"></footer>
+
+  <script th:src="@{/user/vue/air/air-lookup/lookup-main.js}"
+          src="/user/vue/air/air-lookup/lookup-main.js"
+          defer></script>
+</body>
+</html>

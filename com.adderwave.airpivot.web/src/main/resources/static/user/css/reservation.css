@@ -1,0 +1,255 @@
+/* 예약내역 리스트 (reservation.html) */
+
+.rsv-page {
+  padding: 32px 0 56px;
+}
+
+.rsv-box {
+  width: 100%;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 22px 24px 8px;
+  box-sizing: border-box;
+}
+
+.rsv-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 14px;
+  margin-bottom: 0;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.rsv-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+  color: #111;
+  letter-spacing: -0.02em;
+}
+
+.rsv-year-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rsv-year-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.rsv-year-select {
+  min-width: 120px;
+  height: 38px;
+  padding: 0 32px 0 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  color: #333;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+
+.rsv-year-select:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.15);
+}
+
+.rsv-legend {
+  margin: 18px 0 20px;
+  padding: 16px 18px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.rsv-legend-intro {
+  margin: 0 0 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #374151;
+  line-height: 1.5;
+}
+
+.rsv-legend-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rsv-legend-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+}
+
+.rsv-badge--legend {
+  flex-shrink: 0;
+  min-width: 76px;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.rsv-legend-desc {
+  flex: 1;
+  min-width: 0;
+  padding-top: 2px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #6b7280;
+}
+
+.rsv-table-wrap {
+  overflow-x: auto;
+  margin-top: 0;
+}
+
+.rsv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.rsv-table thead th {
+  padding: 14px 8px 12px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #111;
+  text-align: center;
+  vertical-align: bottom;
+  border-bottom: 2px solid #111;
+  text-align: center;
+}
+
+.rsv-th-date {
+  width: 120px;
+  padding-left: 0 !important;
+}
+
+.rsv-th-product {
+  min-width: 200px;
+}
+
+.rsv-th-amount {
+  width: 130px;
+  text-align: right !important;
+  padding-right: 12px !important;
+}
+
+.rsv-th-status {
+  width: 100px;
+  text-align: right !important;
+  padding-right: 0 !important;
+}
+
+.rsv-table tbody td {
+  padding: 16px 8px;
+  vertical-align: middle;
+  border-bottom: 1px solid #eee;
+  color: #111;
+}
+
+.rsv-table tbody tr:last-child td {
+  border-bottom: 1px solid #eee;
+}
+
+.rsv-td-date {
+  color: #888;
+  font-weight: 500;
+  padding-left: 0 !important;
+}
+
+.rsv-product {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #111;
+}
+
+.rsv-product::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #111;
+  flex-shrink: 0;
+}
+
+.rsv-amount {
+  text-align: right;
+  font-weight: 800;
+  color: #007bff;
+  padding-right: 12px !important;
+  white-space: nowrap;
+}
+
+.rsv-td-status {
+  text-align: right;
+  padding-right: 0 !important;
+}
+
+.rsv-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.2;
+}
+
+.rsv-badge--new {
+  background: #e53935;
+}
+
+.rsv-badge--confirmed {
+  background: #546e7a;
+}
+
+.rsv-badge--waiting {
+  background: #ff9800;
+}
+
+.rsv-badge--cancel {
+  background: #7d44ef;
+}
+
+@media (max-width: 640px) {
+  .rsv-box {
+    padding: 18px 16px 8px;
+  }
+
+  .rsv-title {
+    font-size: 19px;
+  }
+
+  .rsv-table {
+    min-width: 520px;
+  }
+}

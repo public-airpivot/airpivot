@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>항공권 검색 결과 — 에어피벗</title>
+  <link rel="stylesheet" th:href="@{/user/css/index.css(v='20260420m')}" href="/user/css/index.css?v=20260420m" />
+  <link rel="stylesheet" th:href="@{/user/css/air.css}" href="/user/css/air.css" />
+  <link rel="stylesheet" th:href="@{/user/css/air_list.css}" href="/user/css/air_list.css" />
+</head>
+<body class="front"
+      th:attr="data-trip-type=${tripType},data-adult-count=${adultCnt},data-child-count=${childCnt},data-infant-count=${infantCnt}">
+  <header th:replace="~{user/top_with_search :: top_with_search('air')}"></header>
+
+  <main>
+    <div class="yb-container oa-page">
+      <section class="ol-summary-card">
+        <div class="ol-summary-top">
+          <div>
+            <h2 class="ol-summary-title"
+                th:text="${tripType == 'round_trip' ? '왕복 항공권 검색 결과' : '편도 항공권 검색 결과'}">
+              편도 항공권 검색 결과
+            </h2>
+
+            <p class="ol-summary-route">
+              <strong th:text="${dep}">ICN</strong>
+              <span class="ol-arrow">→</span>
+              <strong th:text="${arr}">KIX</strong>
+            </p>
+          </div>
+
+          <a class="ol-back-link" th:href="@{/user/air}">검색 다시하기</a>
+        </div>
+
+        <div class="ol-summary-meta">
+          <span>가는 날 <strong th:text="${departDate}">2026-04-15</strong></span>
+          <span th:if="${tripType == 'round_trip'}">오는 날 <strong th:text="${returnDate}">2026-04-20</strong></span>
+          <span>성인 <strong th:text="${adultCnt}">1</strong></span>
+          <span>소아 <strong th:text="${childCnt}">0</strong></span>
+          <span>유아 <strong th:text="${infantCnt}">0</strong></span>
+        </div>
+      </section>
+
+      <section id="olOutboundStage">
+        <section class="ol-section-title-wrap">
+          <h3 class="ol-section-title"
+              th:text="${tripType == 'round_trip' ? '가는 편 선택' : '항공편 선택'}">항공편 선택</h3>
+          <p class="ol-section-desc">예약 가능한 항공편만 선택할 수 있습니다.</p>
+        </section>
+
+        <section class="ol-empty-card" th:if="${#lists.isEmpty(outboundFlights)}">
+          <h3>검색 조건에 맞는 항공편이 없습니다.</h3>
+          <p>날짜나 출발지/도착지를 다시 선택해 주세요.</p>
+          <a class="ol-empty-btn" th:href="@{/user/air}">검색 화면으로 돌아가기</a>
+        </section>
+
+        <section class="ol-list-wrap" th:if="${!#lists.isEmpty(outboundFlights)}">
+          <article class="ol-card" th:each="flight : ${outboundFlights}">
+            <div class="ol-airline-col">
+              <div class="ol-airline-name" th:text="${flight.airline}">대한항공</div>
+              <div class="ol-flight-no" th:text="${flight.flightNo}">KE123</div>
+            </div>
+
+            <div class="ol-time-col">
+              <div class="ol-time-box">
+                <div class="ol-time" th:text="${#strings.substring(flight.depTime, 11, 16)}">10:30</div>
+                <div class="ol-code" th:text="${flight.depAirportCode}">ICN</div>
+              </div>
+
+              <div class="ol-duration-box">
+                <div class="ol-line"></div>
+                <div class="ol-duration-text"
+                     th:text="${flight.durationMinutes > 0 ? (flight.durationMinutes / 60) + '시간 ' + (flight.durationMinutes % 60) + '분' : '소요시간 미확인'}">
+                  2시간 20분
+                </div>
+              </div>
+
+              <div class="ol-time-box">
+                <div class="ol-time" th:text="${#strings.substring(flight.arrTime, 11, 16)}">12:50</div>
+                <div class="ol-code" th:text="${flight.arrAirportCode}">KIX</div>
+              </div>
+            </div>
+
+            <div class="ol-fare-col">
+              <div class="ol-status-row">
+                <span class="ol-status-badge"
+                      th:classappend="${flight.bookingStatus == '예약 가능'} ? ' ol-status-badge--ok' :
+                                      (${flight.bookingStatus == '매진'} ? ' ol-status-badge--soldout' : ' ol-status-badge--stop')"
+                      th:text="${flight.bookingStatus}">예약 가능</span>
+                <span class="ol-seat-text">잔여 <strong th:text="${flight.availableSeats}">0</strong>석</span>
+              </div>
+
+              <div class="ol-passenger-summary">
+                <span th:if="${adultCnt > 0}">성인 <strong th:text="${adultCnt}">1</strong></span>
+                <span th:if="${childCnt > 0}">소아 <strong th:text="${childCnt}">0</strong></span>
+                <span th:if="${infantCnt > 0}">유아 <strong th:text="${infantCnt}">0</strong></span>
+              </div>
+
+              <div class="ol-total-label">총 운임</div>
+              <div class="ol-total-fare"
+                   th:text="${#numbers.formatInteger((flight.adultFare * adultCnt) + (flight.childFare * childCnt) + (flight.infantFare * infantCnt), 3, 'COMMA')} + '원'">
+                120,000원
+              </div>
+
+              <div class="ol-price-breakdown">
+                <div class="ol-price-breakdown-title">개별 운임</div>
+
+                <div class="ol-price-item">
+                  <span class="ol-price-name">성인</span>
+                  <strong class="ol-price-value"
+                          th:text="${#numbers.formatInteger(flight.adultFare, 3, 'COMMA')} + '원'">120,000원</strong>
+                </div>
+
+                <div class="ol-price-item">
+                  <span class="ol-price-name">소아</span>
+                  <strong class="ol-price-value"
+                          th:text="${#numbers.formatInteger(flight.childFare, 3, 'COMMA')} + '원'">90,000원</strong>
+                </div>
+
+                <div class="ol-price-item">
+                  <span class="ol-price-name">유아</span>
+                  <strong class="ol-price-value"
+                          th:text="${#numbers.formatInteger(flight.infantFare, 3, 'COMMA')} + '원'">12,000원</strong>
+                </div>
+              </div>
+
+              <button type="button"
+                      class="ol-select-btn js-flight-select"
+                      th:disabled="${flight.bookingStatus != '예약 가능'}"
+                      th:classappend="${flight.bookingStatus != '예약 가능'} ? ' is-disabled' : ''"
+                      th:attr="
+                        data-direction='outbound',
+                        data-flight-id=${flight.id},
+                        data-airline=${flight.airline},
+                        data-flight-no=${flight.flightNo},
+                        data-dep-code=${flight.depAirportCode},
+                        data-arr-code=${flight.arrAirportCode},
+                        data-dep-time=${#strings.substring(flight.depTime, 11, 16)},
+                        data-arr-time=${#strings.substring(flight.arrTime, 11, 16)},
+                        data-duration=${flight.durationMinutes > 0 ? (flight.durationMinutes / 60) + '시간 ' + (flight.durationMinutes % 60) + '분' : '소요시간 미확인'},
+                        data-total-fare=${(flight.adultFare * adultCnt) + (flight.childFare * childCnt) + (flight.infantFare * infantCnt)},
+                        data-total-fare-text=${#numbers.formatInteger((flight.adultFare * adultCnt) + (flight.childFare * childCnt) + (flight.infantFare * infantCnt), 3, 'COMMA') + '원'}
+                      ">
+                <span th:text="${tripType == 'round_trip' ? '가는 편 선택' : '항공편 선택'}">항공편 선택</span>
+              </button>
+            </div>
+          </article>
+        </section>
+      </section>
+
+      <section class="ol-picked-box" id="olOutboundPicked" hidden>
+        <div class="ol-picked-head">
+          <div class="ol-picked-badge"
+               th:text="${tripType == 'round_trip' ? '선택한 가는 편' : '선택한 항공편'}">선택한 항공편</div>
+          <button type="button" class="ol-picked-change-btn" id="olChangeOutboundBtn">다시 선택</button>
+        </div>
+        <div class="ol-picked-body" id="olOutboundPickedBody"></div>
+      </section>
+
+      <section id="olInboundStage" th:if="${tripType == 'round_trip'}" hidden>
+        <section class="ol-section-title-wrap ol-section-title-wrap--second">
+          <h3 class="ol-section-title">오는 편 선택</h3>
+          <p class="ol-section-desc">가는 편을 선택했습니다. 이제 오는 편을 선택해 주세요.</p>
+        </section>
+
+        <section class="ol-empty-card" th:if="${#lists.isEmpty(inboundFlights)}">
+          <h3>오는 편 항공편이 없습니다.</h3>
+          <p>오는 날 조건을 다시 확인해 주세요.</p>
+        </section>
+
+        <section class="ol-list-wrap" th:if="${!#lists.isEmpty(inboundFlights)}">
+          <article class="ol-card" th:each="flight : ${inboundFlights}">
+            <div class="ol-airline-col">
+              <div class="ol-airline-name" th:text="${flight.airline}">대한항공</div>
+              <div class="ol-flight-no" th:text="${flight.flightNo}">KE123</div>
+            </div>
+
+            <div class="ol-time-col">
+              <div class="ol-time-box">
+                <div class="ol-time" th:text="${#strings.substring(flight.depTime, 11, 16)}">10:30</div>
+                <div class="ol-code" th:text="${flight.depAirportCode}">KIX</div>
+              </div>
+
+              <div class="ol-duration-box">
+                <div class="ol-line"></div>
+                <div class="ol-duration-text"
+                     th:text="${flight.durationMinutes > 0 ? (flight.durationMinutes / 60) + '시간 ' + (flight.durationMinutes % 60) + '분' : '소요시간 미확인'}">
+                  2시간 20분
+                </div>
+              </div>
+
+              <div class="ol-time-box">
+                <div class="ol-time" th:text="${#strings.substring(flight.arrTime, 11, 16)}">12:50</div>
+                <div class="ol-code" th:text="${flight.arrAirportCode}">ICN</div>
+              </div>
+            </div>
+
+            <div class="ol-fare-col">
+              <div class="ol-status-row">
+                <span class="ol-status-badge"
+                      th:classappend="${flight.bookingStatus == '예약 가능'} ? ' ol-status-badge--ok' :
+                                      (${flight.bookingStatus == '매진'} ? ' ol-status-badge--soldout' : ' ol-status-badge--stop')"
+                      th:text="${flight.bookingStatus}">예약 가능</span>
+                <span class="ol-seat-text">잔여 <strong th:text="${flight.availableSeats}">0</strong>석</span>
+              </div>
+
+              <div class="ol-passenger-summary">
+                <span th:if="${adultCnt > 0}">성인 <strong th:text="${adultCnt}">1</strong></span>
+                <span th:if="${childCnt > 0}">소아 <strong th:text="${childCnt}">0</strong></span>
+                <span th:if="${infantCnt > 0}">유아 <strong th:text="${infantCnt}">0</strong></span>
+              </div>
+
+              <div class="ol-total-label">총 운임</div>
+              <div class="ol-total-fare"
+                   th:text="${#numbers.formatInteger((flight.adultFare * adultCnt) + (flight.childFare * childCnt) + (flight.infantFare * infantCnt), 3, 'COMMA')} + '원'">
+                120,000원
+              </div>
+
+              <div class="ol-price-breakdown">
+                <div class="ol-price-breakdown-title">개별 운임</div>
+
+                <div class="ol-price-item">
+                  <span class="ol-price-name">성인</span>
+                  <strong class="ol-price-value"
+                          th:text="${#numbers.formatInteger(flight.adultFare, 3, 'COMMA')} + '원'">120,000원</strong>
+                </div>
+
+                <div class="ol-price-item">
+                  <span class="ol-price-name">소아</span>
+                  <strong class="ol-price-value"
+                          th:text="${#numbers.formatInteger(flight.childFare, 3, 'COMMA')} + '원'">90,000원</strong>
+                </div>
+
+                <div class="ol-price-item">
+                  <span class="ol-price-name">유아</span>
+                  <strong class="ol-price-value"
+                          th:text="${#numbers.formatInteger(flight.infantFare, 3, 'COMMA')} + '원'">12,000원</strong>
+                </div>
+              </div>
+
+              <button type="button"
+                      class="ol-select-btn js-flight-select"
+                      th:disabled="${flight.bookingStatus != '예약 가능'}"
+                      th:classappend="${flight.bookingStatus != '예약 가능'} ? ' is-disabled' : ''"
+                      th:attr="
+                        data-direction='inbound',
+                        data-flight-id=${flight.id},
+                        data-airline=${flight.airline},
+                        data-flight-no=${flight.flightNo},
+                        data-dep-code=${flight.depAirportCode},
+                        data-arr-code=${flight.arrAirportCode},
+                        data-dep-time=${#strings.substring(flight.depTime, 11, 16)},
+                        data-arr-time=${#strings.substring(flight.arrTime, 11, 16)},
+                        data-duration=${flight.durationMinutes > 0 ? (flight.durationMinutes / 60) + '시간 ' + (flight.durationMinutes % 60) + '분' : '소요시간 미확인'},
+                        data-total-fare=${(flight.adultFare * adultCnt) + (flight.childFare * childCnt) + (flight.infantFare * infantCnt)},
+                        data-total-fare-text=${#numbers.formatInteger((flight.adultFare * adultCnt) + (flight.childFare * childCnt) + (flight.infantFare * infantCnt), 3, 'COMMA') + '원'}
+                      ">
+                오는 편 선택
+              </button>
+            </div>
+          </article>
+        </section>
+      </section>
+
+      <section class="ol-picked-box" id="olInboundPicked" th:if="${tripType == 'round_trip'}" hidden>
+        <div class="ol-picked-head">
+          <div class="ol-picked-badge ol-picked-badge--inbound">선택한 오는 편</div>
+          <button type="button" class="ol-picked-change-btn" id="olChangeInboundBtn">다시 선택</button>
+        </div>
+        <div class="ol-picked-body" id="olInboundPickedBody"></div>
+      </section>
+    </div>
+  </main>
+
+  <aside class="ol-sticky-summary"
+         id="olStickySummary"
+         hidden
+         th:classappend="${tripType == 'one_way'} ? ' ol-sticky-summary--one-way' : ''">
+    <div class="ol-sticky-wrap">
+      <div class="ol-sticky-item">
+        <div class="ol-sticky-label"
+             th:text="${tripType == 'round_trip'} ? '가는 편' : '선택 항공편'">선택 항공편</div>
+        <div class="ol-sticky-main" id="olStickyOutboundMain">선택 전</div>
+      </div>
+
+      <div class="ol-sticky-item" th:if="${tripType == 'round_trip'}">
+        <div class="ol-sticky-label">오는 편</div>
+        <div class="ol-sticky-main" id="olStickyInboundMain">선택 전</div>
+      </div>
+
+      <div class="ol-sticky-total">
+        <div class="ol-sticky-total-label">총 예상 운임</div>
+        <div class="ol-sticky-total-value" id="olStickyTotalFare">0원</div>
+      </div>
+
+      <button type="button" class="ol-book-btn" id="olBookBtn" hidden>예약 진행</button>
+    </div>
+  </aside>
+
+  <footer th:replace="~{user/footer :: footer}"></footer>
+
+  <script th:src="@{/user/js/air_list.js(v=20260419-oneway-sticky)}"
+          src="/user/js/air_list.js?v=20260419-oneway-sticky"
+          defer></script>
+</body>
+</html>

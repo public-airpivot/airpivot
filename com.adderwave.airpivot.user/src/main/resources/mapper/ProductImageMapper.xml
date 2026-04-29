@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.adderwave.airpivot.user.mapper.ProductImageMapper">
+
+    <select id="findByProductId" resultType="ProductImage">
+        SELECT IMAGE_ID, PRODUCT_ID, IMAGE_PATH, SORT_ORDER
+        FROM PRODUCT_IMAGE
+        WHERE PRODUCT_ID = #{productId}
+        ORDER BY SORT_ORDER ASC
+    </select>
+
+    <select id="findById" resultType="ProductImage">
+        SELECT IMAGE_ID, PRODUCT_ID, IMAGE_PATH, SORT_ORDER
+        FROM PRODUCT_IMAGE
+        WHERE IMAGE_ID = #{imageId}
+    </select>
+
+    <select id="findFirstByProductId" resultType="ProductImage">
+        SELECT IMAGE_ID, PRODUCT_ID, IMAGE_PATH, SORT_ORDER
+        FROM PRODUCT_IMAGE
+        WHERE PRODUCT_ID = #{productId}
+        ORDER BY SORT_ORDER ASC
+        FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <insert id="insert" useGeneratedKeys="false">
+        <selectKey keyProperty="imageId" resultType="long" order="BEFORE">
+            SELECT PRODUCT_IMAGE_SEQ.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO PRODUCT_IMAGE (IMAGE_ID, PRODUCT_ID, IMAGE_PATH, SORT_ORDER)
+        VALUES (#{imageId}, #{productId}, #{imagePath}, #{sortOrder})
+    </insert>
+
+    <delete id="deleteById">
+        DELETE FROM PRODUCT_IMAGE WHERE IMAGE_ID = #{imageId}
+    </delete>
+
+    <delete id="deleteByProductId">
+        DELETE FROM PRODUCT_IMAGE WHERE PRODUCT_ID = #{productId}
+    </delete>
+
+    <update id="updateSortOrder">
+        UPDATE PRODUCT_IMAGE SET SORT_ORDER = #{sortOrder} WHERE IMAGE_ID = #{imageId}
+    </update>
+
+    <select id="countByProductId" resultType="int">
+        SELECT COUNT(*) FROM PRODUCT_IMAGE WHERE PRODUCT_ID = #{productId}
+    </select>
+
+</mapper>

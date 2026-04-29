@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.adderwave.airpivot.user.mapper.CorpInfoMapper">
+
+<select id="getCorpInfo" resultType="com.adderwave.airpivot.user.dto.CorpInfo">
+        SELECT * FROM CORP_INFO WHERE ID = 1
+</select>
+
+<insert id="insertCorpInfo" parameterType="com.adderwave.airpivot.user.dto.CorpInfo">
+        INSERT INTO CORP_INFO (
+            ID, CORP_NAME, CEO_NAME, BIZ_NO, MAIN_PHONE, ADDRESS,
+            CS_PHONE, CS_EMAIL, OP_HOURS, BANK_NAME, ACCOUNT_NO, ACCOUNT_HOLDER,
+            REC_WORD_1, REC_WORD_2, REC_WORD_3, REC_WORD_4, REC_WORD_5,
+            PAYMENT_INFO, CORP_INTRO, TERMS_USE, TERMS_TRAVEL, TERMS_PRIVACY, REFUND_POLICY
+        ) VALUES (
+            1, #{corpName}, #{ceoName}, #{bizNo}, #{mainPhone}, #{address},
+            #{csPhone}, #{csEmail}, #{opHours}, #{bankName}, #{accountNo}, #{accountHolder},
+            #{recWord1}, #{recWord2}, #{recWord3}, #{recWord4}, #{recWord5},
+            #{paymentInfo}, #{corpIntro}, #{termsUse}, #{termsTravel}, #{termsPrivacy}, #{refundPolicy}
+        )
+</insert>
+
+<update id="updateCorpInfo" parameterType="com.adderwave.airpivot.user.dto.CorpInfo">
+        UPDATE CORP_INFO 
+        SET 
+            CORP_NAME = #{corpName},
+            CEO_NAME = #{ceoName},
+            BIZ_NO = #{bizNo},
+            MAIN_PHONE = #{mainPhone},
+            ADDRESS = #{address},
+            CS_PHONE = #{csPhone},
+            CS_EMAIL = #{csEmail},
+            OP_HOURS = #{opHours},
+            BANK_NAME = #{bankName},
+            ACCOUNT_NO = #{accountNo},
+            ACCOUNT_HOLDER = #{accountHolder},
+            REC_WORD_1 = #{recWord1},
+            REC_WORD_2 = #{recWord2},
+            REC_WORD_3 = #{recWord3},
+            REC_WORD_4 = #{recWord4},
+            REC_WORD_5 = #{recWord5},
+            PAYMENT_INFO = #{paymentInfo},
+            CORP_INTRO = #{corpIntro},
+            TERMS_USE = #{termsUse},
+            TERMS_TRAVEL = #{termsTravel},
+            TERMS_PRIVACY = #{termsPrivacy},
+            REFUND_POLICY = #{refundPolicy}
+        WHERE ID = 1
+</update>
+
+</mapper>

@@ -1,0 +1,589 @@
+/* 예약 상세내역 (adm/reservation_view.html) */
+
+.rsvv-shell {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fff;
+  padding: 18px 18px 16px;
+  box-sizing: border-box;
+}
+
+.rsvv-title {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--text-main);
+}
+
+.rsvv-meta {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #dddddd;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+.rsvv-meta th,
+.rsvv-meta td {
+  border-bottom: 1px solid #dddddd;
+  padding: 10px 12px;
+  vertical-align: middle;
+}
+
+.rsvv-meta tr:last-child th,
+.rsvv-meta tr:last-child td {
+  border-bottom: none;
+}
+
+.rsvv-meta th {
+  width: 110px;
+  background: #f9fafb;
+  color: #374151;
+  font-weight: 900;
+  border-right: 1px solid #dddddd;
+  text-align: left;
+}
+
+.rsvv-meta td {
+  color: #111827;
+  font-weight: 700;
+}
+
+.rsvv-user-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #6b7280;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  margin-left: 8px;
+}
+
+.rsvv-select,
+.rsvv-input {
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 800;
+  font-family: inherit;
+  color: var(--text-main);
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.rsvv-select {
+  padding-right: 32px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  cursor: pointer;
+}
+
+.rsvv-select:focus,
+.rsvv-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+.rsvv-phone {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.rsvv-select--phone {
+  width: 100%;
+}
+
+.rsvv-product {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #dddddd;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  align-items: flex-start;
+}
+
+.rsvv-thumb {
+  width: 86px;
+  height: 86px;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid #eeeeee;
+  background: #f3f4f6;
+}
+
+.rsvv-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.rsvv-product-main {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  padding-bottom: 18px;
+}
+
+.rsvv-product-name {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 900;
+  color: #111827;
+}
+
+.rsvv-product-sub {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6b7280;
+  line-height: 1.5;
+}
+
+.rsvv-product-price {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 900;
+  color: #111827;
+}
+
+.rsvv-pay {
+  border: 1px solid #dddddd;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.rsvv-memo {
+  border: 1px solid #dddddd;
+  border-radius: 10px;
+  padding: 12px 12px 14px;
+  margin-bottom: 16px;
+  background: #fff;
+}
+
+.rsvv-memo-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.rsvv-memo-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 900;
+  color: #111827;
+}
+
+.rsvv-memo-desc {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6b7280;
+}
+
+.rsvv-textarea {
+  width: 100%;
+  min-height: 108px;
+  resize: vertical;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  color: var(--text-main);
+  background: #fff;
+  box-sizing: border-box;
+  line-height: 1.6;
+}
+
+.rsvv-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+.rsvv-pay-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 12px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.rsvv-pay-row:last-child {
+  border-bottom: none;
+}
+
+.rsvv-pay-label {
+  font-size: 13px;
+  font-weight: 900;
+  color: #374151;
+  flex-shrink: 0;
+}
+
+.rsvv-pay-input {
+  width: 100%;
+  max-width: 220px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 900;
+  font-family: inherit;
+  text-align: right;
+  color: #111827;
+  background: #fff;
+}
+
+.rsvv-pay-input--total {
+  color: #2563eb;
+}
+
+.rsvv-pay-row--pay {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rsvv-pay-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rsvv-pay-entry {
+  width: 100%;
+}
+
+.rsvv-pay-mid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 70px 1fr auto auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.rsvv-pay-entry + .rsvv-pay-entry .rsvv-pay-mid {
+  padding-top: 10px;
+  border-top: 1px dashed #e5e7eb;
+}
+
+.rsvv-pay-date,
+.rsvv-pay-select {
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 800;
+  font-family: inherit;
+  background: #fff;
+  color: #111827;
+}
+
+.rsvv-pay-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 28px;
+}
+
+.rsvv-pay-method {
+  font-size: 12px;
+  font-weight: 900;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.rsvv-pay-cancel {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid #ef4444;
+  background: #fff;
+  color: #ef4444;
+  font-size: 12px;
+  font-weight: 900;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rsvv-pay-cancel:hover {
+  background: rgba(239, 68, 68, 0.06);
+}
+
+.rsvv-pay-cancel:focus-visible {
+  outline: 2px solid rgba(239, 68, 68, 0.35);
+  outline-offset: 2px;
+}
+
+.rsvv-pay-actions {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+}
+
+.rsvv-balance {
+  font-size: 14px;
+  font-weight: 900;
+  color: #ef4444;
+}
+
+.rsvv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 900;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.rsvv-btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.rsvv-btn--outline {
+  background: #fff;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.rsvv-btn--danger {
+  background: #f87171;
+  border-color: #f87171;
+  color: #fff;
+}
+
+.rsvv-btn--gray {
+  background: #6b7280;
+  border-color: #6b7280;
+  color: #fff;
+}
+
+.rsvv-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rsvv-footer-right {
+  display: flex;
+  gap: 8px;
+}
+
+.rsvv-modal[hidden] {
+  display: none;
+}
+
+.rsvv-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+}
+
+.rsvv-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.45);
+}
+
+.rsvv-modal__dialog {
+  position: relative;
+  width: min(520px, calc(100vw - 32px));
+  margin: 64px auto 0;
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+.rsvv-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.rsvv-modal__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--text-main);
+}
+
+.rsvv-modal__title-ico {
+  font-size: 16px;
+}
+
+.rsvv-modal__close {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #fff;
+  font-size: 18px;
+  font-weight: 900;
+  font-family: inherit;
+  cursor: pointer;
+  color: #6b7280;
+  line-height: 1;
+}
+
+.rsvv-modal__close:hover {
+  border-color: #cbd5e1;
+  color: #111827;
+}
+
+.rsvv-modal__body {
+  padding: 14px 16px 4px;
+}
+
+.rsvv-modal__grid {
+  display: grid;
+  gap: 10px;
+}
+
+.rsvv-modal__row {
+  display: grid;
+  grid-template-columns: 86px 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px;
+  border: 1px solid #eef2f7;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.rsvv-modal__label {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--accent);
+}
+
+.rsvv-modal__input,
+.rsvv-modal__select {
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 800;
+  font-family: inherit;
+  color: var(--text-main);
+  background: #fff;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.rsvv-modal__select {
+  padding-right: 30px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  cursor: pointer;
+}
+
+.rsvv-modal__input:focus,
+.rsvv-modal__select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+.rsvv-modal__card {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rsvv-modal__card .rsvv-modal__input {
+  text-align: center;
+}
+
+.rsvv-modal__expiry {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.rsvv-modal__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--border);
+  background: #fff;
+}
+
+@media (max-width: 560px) {
+  .rsvv-modal__dialog {
+    margin-top: 24px;
+  }
+
+  .rsvv-modal__row {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+
+  .rsvv-modal__label {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 560px) {
+  .rsvv-shell {
+    max-width: 100%;
+    padding: 16px 14px 14px;
+  }
+
+  .rsvv-pay-mid {
+    grid-template-columns: 1fr 70px 1fr;
+    grid-auto-rows: auto;
+  }
+
+  .rsvv-pay-method,
+  .rsvv-pay-cancel {
+    display: none;
+  }
+}
+

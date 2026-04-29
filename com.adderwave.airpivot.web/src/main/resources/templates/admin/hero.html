@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>메인 히어로 관리 — AirPivot 관리자</title>
+    <link rel="stylesheet" href="/admin/css/index.css" />
+    <link rel="stylesheet" href="/admin/css/hero.css?v=20260423b" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+
+        <p class="hero-page-desc">
+          메인 홈과 결과 페이지 상단의 <strong>히어로 배경 이미지</strong>를 탭(숙소/항공/KTX/기획상품)별로 지정합니다.
+          각 탭마다 <strong>1차 히어로</strong>(메인 검색창 상단, 가로형)와 <strong>2차 히어로</strong>(결과 페이지 상단, 더 가로형) 2장을 올릴 수 있습니다.
+          어떤 이미지든 업로드하면 서버에서 <strong>webp로 자동 변환</strong>되어 저장됩니다.
+        </p>
+
+        <!-- 탭 전환 -->
+        <nav class="hero-tabs" id="heroTabs">
+          <button type="button" class="hero-tab is-active" data-tab="hotel">숙소</button>
+          <button type="button" class="hero-tab" data-tab="air">항공</button>
+          <button type="button" class="hero-tab" data-tab="ktx">KTX</button>
+          <button type="button" class="hero-tab" data-tab="package">기획상품</button>
+        </nav>
+
+        <!-- 탭 패널 (JS가 표시 전환) -->
+        <div class="hero-panels">
+          <th:block th:each="tabKey : ${ {'hotel','air','ktx','package'} }">
+            <section class="hero-panel" th:attr="data-tab=${tabKey}">
+              <th:block th:each="layerKey : ${ {'primary','secondary'} }">
+                  <article class="hero-slot"
+                           th:attr="data-tab=${tabKey},data-layer=${layerKey},data-fallback-image=${tabKey == 'hotel' ? '/user/images/airpivot_hero1.png' : (tabKey == 'air' ? '/user/images/airpivot_hero2.png' : (tabKey == 'ktx' ? '/user/images/airpivot_hero3.png' : '/user/images/airpivot_hero4.png'))},data-fallback-headline=${tabKey == 'hotel' and layerKey == 'primary' ? '여행의 방향을 바꾸다, 에어피벗' : ''}">
+                    <header class="hero-slot-head">
+                      <h3 class="hero-slot-title">
+                        <span th:text="${layerKey == 'primary' ? '1차 히어로 (메인 검색창)' : '2차 히어로 (결과 페이지 상단)'}"></span>
+                      </h3>
+                      <span class="hero-slot-hint" th:text="${layerKey == 'primary' ? '권장 1920 × 520 이상 (비율 약 3.7 : 1)' : '권장 1920 × 210 이상 (비율 약 9 : 1)'}"></span>
+                    </header>
+
+                    <!-- 상단: 현재 사이트 노출 중 뷰 (저장된 상태 그대로 프리뷰) -->
+                    <div class="hero-current-block">
+                      <div class="hero-current-head">
+                        <span class="hero-current-label">현재 사이트에 노출 중</span>
+                        <span class="hero-current-hint" th:text="${layerKey == 'primary' ? '메인 페이지 히어로 배경' : '결과 페이지 상단 재검색창 배경'}"></span>
+                      </div>
+                      <div class="hero-current-preview"
+                           th:classappend="${layerKey == 'primary' ? ' hero-current-preview--primary' : ' hero-current-preview--secondary'}">
+                        <!-- 히어로 배경 마스크 (radius + overflow hidden). 1차는 하단 26.6% 를 비워 검색 shell 이 경계 바깥으로 걸치도록. -->
+                        <div class="hero-current-bg-mask">
+                          <div class="hero-current-bg"></div>
+                        </div>
+
+                        <!-- 1차 히어로: 헤드라인 + 서브카피 (실제 사이트의 탭바 위 위치) -->
+                        <div class="hero-current-copy" th:if="${layerKey == 'primary'}" aria-hidden="true">
+                          <h4 class="hero-current-headline"></h4>
+                          <p class="hero-current-sub"></p>
+                        </div>
+
+                        <!-- 실제 사용자 사이트에서 탭별로 캡처해 둔 PNG 를 그대로 오버레이 (1차는 탭박스 + 패널 2장, 2차는 재검색카드 1장) -->
+                        <th:block th:if="${layerKey == 'primary'}">
+                          <img class="hero-current-overlay hero-current-overlay--tabs"
+                               th:src="'/admin/images/hero-overlay-tabs-' + ${tabKey} + '.png'" alt="" aria-hidden="true" />
+                          <img class="hero-current-overlay hero-current-overlay--panel"
+                               th:src="'/admin/images/hero-overlay-panel-' + ${tabKey} + '.png'" alt="" aria-hidden="true" />
+                        </th:block>
+                        <img th:if="${layerKey == 'secondary'}" class="hero-current-overlay hero-current-overlay--sub"
+                             th:src="'/admin/images/hero-overlay-sub-' + ${tabKey} + '.png'" alt="" aria-hidden="true" />
+
+                        <span class="hero-current-badge" aria-hidden="true">기본 이미지</span>
+                      </div>
+                    </div>
+
+                    <div class="hero-slot-divider" aria-hidden="true">
+                      <span class="hero-slot-divider-label">↓ 이 아래에서 편집</span>
+                    </div>
+
+                    <div class="hero-slot-body">
+                      <!-- 좌: Focus Picker (원본 위에 프레임 드래그) -->
+                      <div class="hero-picker-wrap">
+                        <div class="hero-picker" aria-label="이미지 위를 드래그해서 노출 중심을 정하세요">
+                          <img class="hero-picker-img" alt="preview" />
+                          <div class="hero-picker-frame"
+                               th:classappend="${layerKey == 'primary' ? ' hero-picker-frame--primary' : ' hero-picker-frame--secondary'}">
+                            <span class="hero-picker-frame-label"
+                                  th:text="${layerKey == 'primary' ? '1차 표시 영역' : '2차 표시 영역'}"></span>
+                          </div>
+                          <div class="hero-picker-empty">이미지를 업로드해주세요</div>
+                        </div>
+                        <div class="hero-picker-actions">
+                          <label class="hero-upload-btn">
+                            <input type="file" accept="image/*" class="hero-file" />
+                            이미지 선택
+                          </label>
+                          <span class="hero-file-name">선택된 파일 없음</span>
+                        </div>
+                      </div>
+
+                      <!-- 우: 설정 (focus좌표, rotate, 카피) + 미리보기 -->
+                      <div class="hero-config">
+                        <!-- 실제 렌더 프리뷰 (1차/2차 비율 그대로) -->
+                        <div class="hero-preview-card">
+                          <div class="hero-preview-label">최종 미리보기</div>
+                          <div class="hero-preview"
+                               th:classappend="${layerKey == 'primary' ? ' hero-preview--primary' : ' hero-preview--secondary'}">
+                            <div class="hero-preview-bg"></div>
+                          </div>
+                        </div>
+
+                        <div class="hero-control">
+                          <label class="hero-ctrl-row">
+                            <span class="hero-ctrl-cap">이미지 확대 (<span class="hero-scale-val">100</span>%)</span>
+                            <input type="range" class="hero-scale" min="100" max="300" step="10" value="100" />
+                          </label>
+                          <label class="hero-ctrl-row">
+                            <span class="hero-ctrl-cap">검은 레이어 농도 (<span class="hero-darken-val">0</span>%)</span>
+                            <input type="range" class="hero-darken" min="0" max="100" step="1" value="0" />
+                          </label>
+                          <p class="hero-ctrl-focus">
+                            <span class="hero-focus-hint">좌측 이미지 위를 <strong>드래그</strong>하면 노출 위치가 이동합니다.</span>
+                            <button type="button" class="hero-focus-reset">위치·확대 초기화</button>
+                          </p>
+                        </div>
+
+                        <div class="hero-actions">
+                          <button type="button" class="hero-save-btn">이 슬롯 저장</button>
+                          <button type="button" class="hero-reset-btn">초기 히어로 셋팅으로 되돌리기</button>
+                          <span class="hero-status"></span>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+              </th:block>
+            </section>
+          </th:block>
+        </div>
+      </main>
+    </div>
+
+    <!-- 초기 데이터 주입 (JS가 읽어서 각 슬롯에 바인딩) -->
+    <script th:inline="javascript">
+      window.__HERO_DATA__ = /*[[${heroList}]]*/ [];
+    </script>
+    <script src="/admin/js/hero.js?v=20260423b"></script>
+  </body>
+</html>

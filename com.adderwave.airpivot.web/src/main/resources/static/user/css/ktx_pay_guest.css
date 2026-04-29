@@ -1,0 +1,113 @@
+/* non_member_order.css */
+.nmo-page {
+  padding: 28px 0 48px;
+  background: #f0f2f5;
+  min-height: calc(100vh - 200px);
+}
+
+.nmo-panel {
+  width: 100%;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #dddddd;
+  border-top: 4px solid #0d6efd;
+  border-radius: 0 0 12px 12px;
+  padding: 22px 24px 26px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.nmo-section-title {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #333333;
+}
+
+.nmo-rule {
+  margin: 0 0 18px;
+  border: none;
+  border-top: 1px solid #e5e7eb;
+}
+
+/* KTX 전용 요약 카드 스타일 */
+.nmo-summary-card {
+  display: flex;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid #dddddd;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.nmo-ktx-badge {
+  width: 60px;
+  height: 60px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  text-align: center;
+}
+
+.nmo-ktx-badge.go { background: #0d6efd; } /* 파란색: 가는편 */
+.nmo-ktx-badge.return { background: #6c757d; } /* 회색: 오는편 */
+
+.nmo-summary-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.nmo-product-title {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #333;
+}
+
+.nmo-meta {
+  margin: 0;
+  font-size: 12px;
+  color: #888;
+  line-height: 1.5;
+}
+
+.nmo-total {
+  margin: 18px 0 0;
+  text-align: right;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.nmo-total-price {
+  font-size: 20px;
+  font-weight: 800;
+  color: #0d6efd;
+  margin-left: 8px;
+}
+
+/* 입력 폼 스타일 */
+.nmo-form { display: flex; flex-direction: column; gap: 14px; }
+.nmo-field { display: flex; flex-direction: column; gap: 6px; }
+.nmo-label { font-size: 12px; font-weight: 800; color: #4b5563; }
+.nmo-req { color: #dc2626; }
+.nmo-input, .nmo-textarea {
+  width: 100%; padding: 11px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px;
+}
+
+.nmo-row { display: flex; gap: 10px; }
+
+/* 스위치 스타일 */
+.nmo-switch-label { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; font-weight: 700; }
+.nmo-switch-input { display: none; }
+.nmo-switch-track { position: relative; width: 44px; height: 24px; border-radius: 999px; background: #d1d5db; transition: 0.2s; }
+.nmo-switch-knob { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: 0.2s; }
+.nmo-switch-input:checked + .nmo-switch-track { background: #0d6efd; }
+.nmo-switch-input:checked + .nmo-switch-track .nmo-switch-knob { transform: translateX(20px); }
+
+.nmo-btn-reserve {
+  width: 100%; height: 52px; background: #0d6efd; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 800; cursor: pointer; margin-top: 20px;
+}

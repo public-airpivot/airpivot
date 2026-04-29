@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>회원관리 — AirPivot 관리자</title>
+    <link rel="stylesheet" href="/admin/css/index.css" />
+    <link rel="stylesheet" href="/admin/css/member.css?v=20260405-1" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+
+        <div class="member-toolbar">
+          <form class="member-search-form" method="get" action="/admin/member">
+            <div class="member-search-grid member-search-grid--compact">
+              <div class="member-field">
+                <label for="searchField">검색 구분</label>
+                <select name="field">
+                  <option th:selected="${searchField == null or searchField == '전체'}">전체</option>
+                  <option th:selected="${searchField == '아이디'}">아이디</option>
+                  <option th:selected="${searchField == '이름'}">이름</option>
+                  <option th:selected="${searchField == '휴대폰번호'}">휴대폰번호</option>
+                  <option th:selected="${searchField == '이메일'}">이메일</option>
+                </select>
+              </div>
+              <div class="member-field member-field--grow">
+                <label for="searchKeyword">검색어</label>
+                <input type="text" name="keyword" th:value="${searchKeyword}" placeholder="검색어를 입력하세요">
+              </div>
+              <div class="member-field member-field--actions">
+                <span class="member-field-label-spacer" aria-hidden="true">&nbsp;</span>
+                <div class="member-field-buttons">
+                  <button type="submit" class="member-btn-primary">검색</button>
+                  <button type="button" class="member-btn-ghost" onclick="location.href='/admin/member'">초기화</button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <section class="member-table-panel">
+          <div class="panel-head">
+            <h3>회원 목록</h3>
+            <span>총 <span th:text="${memberCount}">0</span>명</span>
+          </div>
+          <table class="member-table">
+            <thead>
+              <tr>
+                <th style="text-align:center;">아이디</th>
+                <th style="text-align:center;">이름</th>
+                <th style="text-align:center;">휴대전화</th>
+                <th style="text-align:center;">이메일</th>
+                <th style="text-align:center;">가입일시</th>
+                <th style="text-align:center;">비고</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="m : ${members}">
+                <td style="text-align: center;" th:text="${m['id']}"></td>
+                <td style="text-align: center;" th:text="${m['name']}"></td>
+                <td style="text-align: center;" th:text="${m['phone']}"></td>
+                <td style="text-align: center;" th:text="${m['email']}"></td>
+                <td style="text-align: center;" th:text="${m['joinDate'] != null ? #strings.replace(#strings.substring(m['joinDate'], 0, 16), 'T', ' ') : '-'}"></td>
+                <td class="col-remark" style="text-align: center;">
+                  <a class="btn-detail" th:href="@{/admin/member-view(id=${m['id']})}">상세정보 보기</a>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(members)}">
+                <td colspan="6" style="text-align: center;">등록된 회원이 없습니다.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,243 @@
+/* 견적요청 리스트 (adm/estimate.html) */
+
+.est-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.est-select {
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text-main);
+  min-width: 140px;
+  cursor: pointer;
+}
+
+.est-input {
+  flex: 1 1 220px;
+  min-width: 200px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text-main);
+}
+
+.est-select:focus,
+.est-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.est-btn {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.est-btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.est-btn--primary:hover {
+  filter: brightness(1.05);
+}
+
+.est-btn--ghost {
+  background: #fff;
+  border-color: var(--border);
+  color: var(--text-main);
+}
+
+.est-btn--ghost:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.est-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.est-list-title {
+  margin: 0;
+}
+
+.est-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.est-table {
+  width: 100%;
+  min-width: 960px;
+  border-collapse: collapse;
+}
+
+.est-table th,
+.est-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+.est-table th {
+  background: #f9fafb;
+  color: var(--text-sub);
+  font-weight: 700;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.est-table tbody tr:hover {
+  background: #fafafa;
+}
+
+.est-center {
+  text-align: center;
+}
+
+.est-text {
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.est-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.est-badge--pending {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.est-badge--done {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+/* 페이지네이션 */
+.est-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.est-page-btn {
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 800;
+  font-family: inherit;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text-main);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.est-page-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.est-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.est-page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text-main);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 800;
+  box-sizing: border-box;
+}
+
+.est-page-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.est-page-current {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: #fff;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 900;
+  box-sizing: border-box;
+}
+
+@media (max-width: 720px) {
+  .est-search {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .est-select,
+  .est-input,
+  .est-btn {
+    width: 100%;
+  }
+
+  .est-table {
+    min-width: 760px;
+  }
+}

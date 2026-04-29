@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>항공권 검색 — 에어피벗</title>
+  <link rel="stylesheet" th:href="@{/user/css/index.css}" href="/user/css/index.css" />
+  <link rel="stylesheet" th:href="@{/user/css/air.css}" href="/user/css/air.css" />
+</head>
+<body class="front">
+  <header th:replace="~{user/top :: top}"></header>
+
+  <main>
+    <div class="yb-container oa-page">
+      <section class="oa-card" aria-label="항공권 검색">
+        <div class="oa-trip-tabs">
+          <button type="button" class="oa-trip-tab" id="oaRoundTripBtn">왕복</button>
+          <button type="button" class="oa-trip-tab is-active" id="oaOneWayBtn">편도</button>
+        </div>
+
+        <div class="oa-route-grid">
+          <div class="oa-field">
+            <label class="oa-label">출발지</label>
+            <button type="button" class="oa-trigger" id="oaDepartureTrigger">
+              출발지를 선택하세요
+            </button>
+          </div>
+
+          <div class="oa-field">
+            <label class="oa-label">도착지</label>
+            <button type="button" class="oa-trigger" id="oaArrivalTrigger" disabled>
+              먼저 출발지를 선택하세요
+            </button>
+          </div>
+        </div>
+
+        <div class="oa-date-grid is-one-way" id="oaDateGrid">
+          <div class="oa-field">
+            <label class="oa-label" for="oaDepartDateInput">가는 날</label>
+            <input type="date" id="oaDepartDateInput" class="oa-date-input" />
+          </div>
+
+          <div class="oa-field" id="oaReturnField" hidden>
+            <label class="oa-label" for="oaReturnDateInput">오는 날</label>
+            <input type="date" id="oaReturnDateInput" class="oa-date-input" />
+          </div>
+        </div>
+
+        <div class="oa-passenger-grid">
+          <div class="oa-field">
+            <label class="oa-label" for="oaAdultCnt">성인</label>
+            <input type="number" id="oaAdultCnt" class="oa-number-input" value="1" min="1" max="9" />
+          </div>
+
+          <div class="oa-field">
+            <label class="oa-label" for="oaChildCnt">소아</label>
+            <input type="number" id="oaChildCnt" class="oa-number-input" value="0" min="0" max="9" />
+          </div>
+
+          <div class="oa-field">
+            <label class="oa-label" for="oaInfantCnt">유아</label>
+            <input type="number" id="oaInfantCnt" class="oa-number-input" value="0" min="0" max="9" />
+          </div>
+        </div>
+
+        <div class="oa-actions">
+          <a href="/user/air/lookup" class="oa-lookup-btn">예약 조회</a>
+          <button type="button" class="oa-search-btn" id="oaSearchBtn">항공권 검색</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer th:replace="~{user/footer :: footer}"></footer>
+
+  <div class="oa-modal" id="oaDepartureModal" hidden>
+    <div class="oa-modal-panel">
+      <div class="oa-modal-head">
+        <h3>출발지 선택</h3>
+        <button type="button" class="oa-close-btn" data-oa-close aria-label="닫기">×</button>
+      </div>
+      <div class="oa-modal-body" id="oaDepartureGroups"></div>
+    </div>
+  </div>
+
+  <div class="oa-modal" id="oaArrivalModal" hidden>
+    <div class="oa-modal-panel oa-modal-panel--wide">
+      <div class="oa-modal-head">
+        <h3>도착지 선택</h3>
+        <button type="button" class="oa-close-btn" data-oa-close aria-label="닫기">×</button>
+      </div>
+
+      <div class="oa-modal-body oa-region-layout">
+        <aside class="oa-region-tabs" id="oaArrivalRegionTabs"></aside>
+
+        <section class="oa-region-main">
+          <h4 class="oa-region-title" id="oaArrivalRegionTitle">도착지</h4>
+          <ul class="oa-airport-list" id="oaArrivalAirportList"></ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script th:src="@{/user/js/air.js(v=6)}"
+          src="/user/js/air.js?v=6"
+          defer></script>
+</body>
+</html>

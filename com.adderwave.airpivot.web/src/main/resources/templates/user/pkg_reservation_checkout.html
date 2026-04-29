@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>예약하기 — 에어피벗</title>
+    <link rel="stylesheet" href="./css/index.css" />
+    <link rel="stylesheet" href="./css/reservation_checkout.css?v=1" />
+</head>
+<body class="front">
+    <header th:replace="~{user/top :: top}"></header>
+
+    <main class="checkout-page">
+        <div class="checkout-container">
+            
+            <form action="/reservation/submit" method="post" class="checkout-main">
+                <div class="notice-box">
+                    <ul style="padding-left: 20px; margin: 0;">
+                        <li>홈페이지를 통한 예약은 확정이 아닌 접수 상태이며, 담당자 확인 후 최종 요금 및 예약 확정이 진행됩니다.</li>
+                        <li>예약금은 예약 확정 후 담당자를 통해 안내되며, 지정 시간 내 예약금을 결제하지 않으신 경우 예약이 임의 취소될 수 있습니다.</li>
+                        <li>항공권 또는 항공권이 포함된 상품의 경우 세금 및 예상 유류할증료가 포함된 가격이며, 환율에 따라 변동될 수 있습니다.</li>
+                        <li>아동/유아 기준은 항공사마다 상이하여 예약 후 최종 확정됩니다.</li>
+                    </ul>
+                </div>
+
+                <section class="checkout-section">
+                    <h2>상품 정보</h2>
+                    <table class="product-table">
+                        <tr>
+                            <th>상품명</th>
+                            <td colspan="3"><strong>[옐로팡딜] 다낭/호이안 4일 #노옵션#호이안야경#한시장#아오자이</strong></td>
+                        </tr>
+                        <tr>
+                            <th>예약유형</th>
+                            <td>일반예약 (10명 예약가능)</td>
+                            <th>예약금</th>
+                            <td>인당 200,000원</td>
+                        </tr>
+                        <tr>
+                            <th>이용 교통</th>
+                            <td>제주항공 (7C2211)</td>
+                            <th>여행 기간</th>
+                            <td>3박 4일</td>
+                        </tr>
+                        <tr>
+                            <th>일정</th>
+                            <td colspan="3">
+                                한국출발: 2026.04.15 (수) 09:10 → 현지도착: 12:10 <br>
+                                현지출발: 2026.04.18 (토) 13:10 → 한국도착: 19:55
+                            </td>
+                        </tr>
+                    </table>
+                </section>
+
+                <section class="checkout-section">
+                    <h2>예약자 정보 <span style="font-size:14px; color:#e50020; font-weight:normal;">* 필수입력 항목입니다.</span></h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>이름</label>
+                            <input type="text" name="bookerName" class="form-control" placeholder="홍길동" required>
+                        </div>
+                        <div class="form-group">
+                            <label>생년월일 (YYYYMMDD)</label>
+                            <input type="text" name="bookerBirthDate" class="form-control" placeholder="19900101" required>
+                        </div>
+                        <div class="form-group">
+                            <label>성별</label>
+                            <select name="bookerGender" class="form-control" required>
+                                <option value="M">남</option>
+                                <option value="F">여</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>휴대폰번호</label>
+                            <input type="tel" name="bookerPhone" class="form-control" placeholder="010-1234-5678" required>
+                        </div>
+                        <div class="form-group">
+                            <label>전화번호</label>
+                            <input type="tel" name="bookerTel" class="form-control" placeholder="선택사항">
+                        </div>
+                        <div class="form-group">
+                            <label>이메일</label>
+                            <input type="email" name="bookerEmail" class="form-control" placeholder="email@domain.com" required>
+                        </div>
+                    </div>
+                    <p style="font-size: 13px; color: #666; margin-top: 10px;">외국 국적자(외국인)의 경우 국내 거소번호 혹은 외국인 등록번호를 하단의 요청사항에 기입 바랍니다.<br>만 14세 미만은 예약하실 수 없습니다.</p>
+                </section>
+
+                <section class="checkout-section">
+                    <h2>인원 상세 정보</h2>
+                    <div class="traveler-match">
+                        <strong>예약자 고객님도 여행에 참여하십니까?</strong>
+                        <label style="margin-left: 15px;"><input type="radio" name="isBookerTraveling" value="Y" checked> 예</label>
+                        <label style="margin-left: 10px;"><input type="radio" name="isBookerTraveling" value="N"> 아니오</label>
+                    </div>
+
+                    <div class="traveler-box">
+                        <h3>성인 1</h3>
+                        <input type="hidden" name="travelers[0].travelerType" value="ADULT">
+                        <div class="form-row">
+                            <div class="form-group"><label>이름</label><input type="text" name="travelers[0].travelerName" class="form-control" required></div>
+                            <div class="form-group"><label>생년월일</label><input type="text" name="travelers[0].birthDate" class="form-control" placeholder="YYYYMMDD" required></div>
+                            <div class="form-group"><label>성별</label>
+                                <select name="travelers[0].gender" class="form-control" required><option value="M">남</option><option value="F">여</option></select>
+                            </div>
+                            <div class="form-group"><label>휴대폰번호</label><input type="text" name="travelers[0].phone" class="form-control" required></div>
+                        </div>
+                    </div>
+
+                    <div class="traveler-box">
+                        <h3>성인 2</h3>
+                        <input type="hidden" name="travelers[1].travelerType" value="ADULT">
+                        <div class="form-row">
+                            <div class="form-group"><label>이름</label><input type="text" name="travelers[1].travelerName" class="form-control" required></div>
+                            <div class="form-group"><label>생년월일</label><input type="text" name="travelers[1].birthDate" class="form-control" placeholder="YYYYMMDD" required></div>
+                            <div class="form-group"><label>성별</label>
+                                <select name="travelers[1].gender" class="form-control" required><option value="M">남</option><option value="F">여</option></select>
+                            </div>
+                            <div class="form-group"><label>휴대폰번호</label><input type="text" name="travelers[1].phone" class="form-control" required></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="checkout-section">
+                    <h2>요청사항 및 상담지사</h2>
+                    <div class="form-group">
+                        <label>요청사항</label>
+                        <textarea name="requestMemo" class="form-control" rows="3" placeholder="요청사항을 입력해주세요."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>상담지사 선택</label>
+                        <select name="branchName" class="form-control">
+                            <option value="본사">본사</option>
+                            <option value="부산 지사">부산 지사 (부산/경남 지역 고객)</option>
+                        </select>
+                    </div>
+                </section>
+
+                <section class="checkout-section">
+                    <h2>약관동의</h2>
+                    <label style="display:block; font-weight:700; margin-bottom:15px; border-bottom:1px solid #222; padding-bottom:10px; cursor: pointer;">
+                        <input type="checkbox" id="checkAll" style="width:16px; height:16px; vertical-align:middle;"> 모든 필수 약관에 동의합니다.
+                    </label>
+                    
+                    <div class="terms-item">
+                        <label><input type="checkbox" class="terms-chk" required> [필수] 특별약관</label>
+                        <button type="button" class="btn-terms" onclick="openModal('modal-term-special')">자세히보기</button>
+                    </div>
+                    <div class="terms-item">
+                        <label><input type="checkbox" class="terms-chk" required> [필수] 개인정보 수집 및 이용 동의</label>
+                        <button type="button" class="btn-terms" onclick="openModal('modal-term-privacy1')">자세히보기</button>
+                    </div>
+                    <div class="terms-item">
+                        <label><input type="checkbox" class="terms-chk" required> [필수] 고유식별정보 수집 및 이용동의</label>
+                        <button type="button" class="btn-terms" onclick="openModal('modal-term-unique')">자세히보기</button>
+                    </div>
+                    <div class="terms-item">
+                        <label><input type="checkbox" class="terms-chk" required> [필수] 개인정보 제3자 제공 동의</label>
+                        <button type="button" class="btn-terms" onclick="openModal('modal-term-3rd')">자세히보기</button>
+                    </div>
+                    <div class="terms-item">
+                        <label><input type="checkbox"> [선택] 개인정보 수집 및 이용 동의 (마케팅)</label>
+                        <button type="button" class="btn-terms" onclick="openModal('modal-term-privacy2')">자세히보기</button>
+                    </div>
+                </section>
+            </form>
+
+            <aside class="checkout-sidebar">
+                <div class="summary-box">
+                    <div class="summary-head">
+                        <h3>최종 결제 정보</h3>
+                    </div>
+                    <div class="summary-body">
+                        <div class="price-row"><span>성인 (2명)</span><span>1,799,800원</span></div>
+                        <div class="price-row"><span>아동 (0명)</span><span>0원</span></div>
+                        <div class="price-row"><span>유아 (0명)</span><span>200,000원</span></div>
+                        <div class="price-row" style="color:#0052cc;"><span>쿠폰할인</span><span>-0원</span></div>
+                        
+                        <div class="price-total">
+                            <span>총 결제금액</span>
+                            <strong>1,999,800원</strong>
+                        </div>
+                        <p style="text-align:right; font-size:12px; color:#888; margin-top:5px;">8,999 P 적립예정</p>
+                    </div>
+                    <button type="button" class="btn-pay" onclick="document.querySelector('form').submit();">예약하기</button>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="modal-term-special">
+        <div class="modal-content">
+            <button type="button" class="modal-close" onclick="closeModal('modal-term-special')">&times;</button>
+            <h2>특별약관</h2>
+            <div class="modal-text-content">■ 약관
+해당 여행상품은 [국외여행 특별약관]이 적용됩니다.
+상기 상품은 국외여행표준약관(소비자분쟁해결기준)과 달리 특별약관이 적용되어 별도로 아래와 같은 취소수수료 특약이 적용되며, 별도의 동의 절차를 거치게 됩니다.
+
+*** 항공권 선발권 이후 항공요금의 인상 또는 인하로 상품가 변동시 취소 및 변경 불가 합니다. ***
+*** 출발일로 부터 30일 이전에 취소를 하더라도 항공권 선발권 이후에 취소할 경우엔 발권 취소 수수료가 부과됩니다 ***
+
+[ 항공사별 단체항공권 환불패널티 안내 ]
+▶ 대한항공, 아시아나항공, 베트남항공, 제주항공 등
+=> 항공료 환불패널티 1장당 150,000원
+▶ 비엣젯항공
+=> 항공권 발권 후 100% 환불불가
+
+■ 취소수수료 규정
+[여행자 및 여행사의 계약 해제 시]
+- 여행개시 30일전까지 취소 통보시 - 계약금 환불
+- 여행개시 29일 ~ 20일 전까지 취소 통보시 - 여행요금의 30% 배상
+- 여행개시 19일 ~ 15일 전까지 취소 통보시 - 여행요금의 60% 배상
+- 여행개시 14일 ~ 11일 전까지 취소 통보시 - 여행요금의 80% 배상
+- 여행개시 10일 전부터 당일 취소 통보시 - 여행요금의 100% 배상</div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-term-privacy1">
+        <div class="modal-content">
+            <button type="button" class="modal-close" onclick="closeModal('modal-term-privacy1')">&times;</button>
+            <h2>개인정보 수집 및 이용 동의 (필수)</h2>
+            <table class="modal-table">
+                <tr><th>서비스</th><th>수집 목적</th><th>수집 항목</th><th>보유기간</th></tr>
+                <tr>
+                    <td>패키지 여행</td>
+                    <td>국내외 패키지여행 상품 상담 및 예약, 제공, 여행 고객 관리, 항공권 예약, 발권, 입력 여권 정보 검수</td>
+                    <td>[예약자] 이름(국문), 생년월일, 성별, 휴대폰번호<br>[여행자] 이름(국문), 생년월일, 성별<br>* 국외 여행 상품 예약 시: [여행자] 이름(영문), 여권정보</td>
+                    <td>회원: 회원 탈퇴 시까지<br>비회원: 목적 달성 후 파기</td>
+                </tr>
+            </table>
+            <div class="modal-text-content"><strong>동의를 거부할 권리 및 동의 거부에 따른 불이익</strong>
+귀하는 위의 (필수) 개인정보 수집 및 이용 동의를 거부할 권리가 있습니다. 그러나 동의를 거부할 경우 서비스 이용에 제한이 있을 수 있습니다.</div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-term-unique">
+        <div class="modal-content">
+            <button type="button" class="modal-close" onclick="closeModal('modal-term-unique')">&times;</button>
+            <h2>고유식별정보 수집 및 이용동의</h2>
+            <table class="modal-table">
+                <tr><th>수집·이용 목적</th><th>수집·이용 항목</th><th>보유 및 이용 기간</th></tr>
+                <tr>
+                    <td>여행 상품 및 항공권 예약, 발권</td>
+                    <td>[여행자] 여권정보(여권번호, 여권만료일), 여권사본</td>
+                    <td>상품 이용 종료 후 5일 이내 파기</td>
+                </tr>
+            </table>
+            <div class="modal-text-content"><strong>동의를 거부할 권리 및 동의 거부에 따른 불이익</strong>
+귀하는 위의 (필수) 고유식별정보 수집 및 이용 동의를 거부할 권리가 있습니다. 그러나 동의를 거부할 경우 예약 서비스 이용이 제한됩니다.</div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-term-3rd">
+        <div class="modal-content" style="max-width: 900px;">
+            <button type="button" class="modal-close" onclick="closeModal('modal-term-3rd')">&times;</button>
+            <h2>개인정보 제3자 제공 동의</h2>
+            <table class="modal-table">
+                <tr><th>제공받는 자</th><th>이용 목적</th><th>제공 항목</th></tr>
+                <tr>
+                    <td>토파스여행정보, 아시아나세이버</td>
+                    <td>국내외 항공권 예약, 발권, 결제 및 서비스 제공</td>
+                    <td>[예약자] 이름, 이메일, 휴대폰번호, 카드정보<br>[여행자] 이름, 생년월일, 성별, 여권정보</td>
+                </tr>
+                <tr>
+                    <td>호텔 및 숙박 업체</td>
+                    <td>국내외 숙박시설 예약, 서비스 제공</td>
+                    <td>[여행자] 이름, 생년월일, 여권정보</td>
+                </tr>
+                <tr>
+                    <td>랜드사</td>
+                    <td>국내외 행사 진행 및 고객 관리</td>
+                    <td>[여행자] 이름, 생년월일, 여권정보 등</td>
+                </tr>
+            </table>
+            <div class="modal-text-content"><strong>동의를 거부할 권리 및 동의 거부에 따른 불이익</strong>
+귀하는 위의 개인정보 제3자 제공 동의를 거부할 권리가 있습니다. 그러나 동의를 거부할 경우 예약 서비스 이용이 제한됩니다. 개인정보는 이용하시는 서비스에 따라 제공되는 항목이 다를 수 있으며, 이용하지 않는 서비스에 대해서는 정보를 제공하지 않습니다.</div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-term-privacy2">
+        <div class="modal-content">
+            <button type="button" class="modal-close" onclick="closeModal('modal-term-privacy2')">&times;</button>
+            <h2>개인정보 수집 및 이용 동의 (선택)</h2>
+            <table class="modal-table">
+                <tr><th>서비스</th><th>수집 목적</th><th>수집 항목</th><th>보유기간</th></tr>
+                <tr>
+                    <td>패키지 여행</td>
+                    <td>여행 상품 상담 및 예약 안내, 만족도 조사</td>
+                    <td>[예약자] 전화번호<br>[여행자] 휴대폰번호</td>
+                    <td>회원: 회원 탈퇴 시까지<br>비회원: 목적 달성 후 파기</td>
+                </tr>
+            </table>
+            <div class="modal-text-content"><strong>동의를 거부할 권리 및 동의 거부에 따른 불이익</strong>
+귀하는 위의 (선택) 개인정보 수집 및 이용 동의를 거부할 권리가 있습니다. 그러나 동의를 거부할 경우 서비스 여행 상품 상담 및 예약 안내에 제한이 있을 수 있습니다.</div>
+        </div>
+    </div>
+<footer th:replace="~{user/footer :: footer}"></footer>
+<script th:inline="javascript">
+        window.CURRENT_LOGIN_ID = /*[[${loginId}]]*/ 'GUEST';
+</script>
+    
+<script th:src="@{/user/js/pkg_reservation_checkout.js(v=5)}" src="/user/js/pkg_reservation_checkout.js?v=5" defer></script>
+</body>
+</html>

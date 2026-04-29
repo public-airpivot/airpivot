@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>숙소 상세 — AirPivot 관리자</title>
+    <link rel="stylesheet" href="/admin/css/index.css" />
+    <link rel="stylesheet" href="/admin/css/hotel.css?v=20260416" />
+    <style>
+      .htl-inline-field { display: block; }
+      .htl-inline-value { display: inline; }
+      .htl-inline-btn { display: inline-block; margin-left: 12px; height: 28px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: #fff; color: var(--text-main); font-size: 12px; font-weight: 800; font-family: inherit; cursor: pointer; vertical-align: middle; }
+      .htl-inline-btn:hover { border-color: var(--accent); color: var(--accent); }
+      .htl-inline-btn.htl-btn--primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .htl-inline-input { display: block; width: 300px; max-width: 100%; height: 34px; margin-top: 6px; padding: 0 10px; border-radius: 8px; border: 2px solid var(--accent); font-size: 14px; font-family: inherit; box-sizing: border-box; }
+      .htl-inline-textarea { display: block; width: 100%; max-width: 500px; margin-top: 6px; padding: 8px 10px; border-radius: 8px; border: 2px solid var(--accent); font-size: 14px; font-family: inherit; resize: vertical; box-sizing: border-box; }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+
+        <div class="htl-view-header">
+          <a href="/admin/hotel" class="htl-btn htl-btn--sm">&larr; 목록으로</a>
+          <h2 class="htl-view-title" id="viewTitle">숙소 상세</h2>
+        </div>
+
+        <!-- 기본 정보 -->
+        <section class="pn-section">
+          <h3 class="pn-section-title">기본 정보</h3>
+          <div class="htl-detail-grid" id="basicInfo">로딩 중...</div>
+        </section>
+
+        <!-- 객실 목록 -->
+        <section class="pn-section">
+          <h3 class="pn-section-title">객실 목록</h3>
+          <div id="roomList">로딩 중...</div>
+        </section>
+
+        <!-- 시설 정보 -->
+        <section class="pn-section">
+          <h3 class="pn-section-title">시설 정보</h3>
+          <div id="facilityList">로딩 중...</div>
+        </section>
+
+        <!-- 주변 관광지 / 교통 -->
+        <section class="pn-section">
+          <h3 class="pn-section-title">주변 관광지 / 교통</h3>
+          <div id="poiList">로딩 중...</div>
+        </section>
+
+        <!-- 이미지 -->
+        <section class="pn-section">
+          <h3 class="pn-section-title">이미지 (<span id="imageCount">0</span>장)</h3>
+          <div class="htl-image-grid" id="imageGrid"></div>
+        </section>
+
+      </main>
+    </div>
+
+    <script th:inline="javascript">
+      const API_BASE = '/api/hotel';
+      const hotelCode = /*[[${hotelCode}]]*/ 0;
+      let hotelData = null;
+
+      document.addEventListener('DOMContentLoaded', loadDetail);
+
+      async function loadDetail() {
+        try {
+          const res = await fetch(API_BASE + '/admin/' + hotelCode);
+          hotelData = await res.json();
+          renderBasicInfo(hotelData.info, hotelData.exchangeRate);
+          renderRooms(hotelData.rooms);
+          renderFacilities(hotelData.facilities);
+          renderPoi(hotelData.interestPoints, hotelData.terminals);
+          renderImages(hotelData.images);
+        } catch(e) {
+          document.getElementById('basicInfo').innerHTML = '<p>데이터를 불러올 수 없습니다</p>';
+        }
+      }
+
+      function renderBasicInfo(h, rate) {
+        const exRate = parseFloat(rate);
+        const costEur = h.costPrice ? '€' + parseFloat(h.costPrice).toFixed(2) : '-';
+        const costKrw = h.costPrice ? '₩' + Math.round(parseFloat(h.costPrice) * exRate).toLocaleString() : '-';
+        const saleKrw = h.salePrice && parseFloat(h.salePrice) > 0 ? '₩' + parseFloat(h.salePrice).toLocaleString() : '-';
+        const stars = '★'.repeat(h.starRating || 0) + '☆'.repeat(5 - (h.starRating || 0));
+
+        document.getElementById('viewTitle').textContent = (h.nameKo || h.nameEn || 'Hotel ' + h.hotelCode);
+
+        const nameKoBtnLabel = h.nameKo ? '한글명 수정' : '한글명 추가';
+        const descKoBtnLabel = h.descriptionKo ? '한글설명 수정' : '한글설명 추가';
+        const notesBtnLabel = h.notesKo ? '메모 수정' : '메모 추가';
+
+        document.getElementById('basicInfo').innerHTML = `
+          <div class="htl-detail-row"><span class="htl-detail-label">호텔코드</span><span>${h.hotelCode}</span></div>
+          <div class="htl-detail-row"><span class="htl-detail-label">영문명</span><span>${h.nameEn || '-'}</span></div>
+          <div class="htl-detail-row"><span class="htl-detail-label">한글명</span><span id="field-nameKo">${h.nameKo || '<em class="htl-empty">미입력</em>'}<br/><button style="margin-top:4px;height:26px;padding:0 10px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit" id="btn-nameKo" onclick="toggleInline('nameKo')">${nameKoBtnLabel}</button><input type="text" id="input-nameKo" value="${h.nameKo || ''}" style="display:none;margin-top:6px;width:300px;height:34px;padding:0 10px;border-radius:8px;border:2px solid #2563eb;font-size:14px;font-family:inherit;box-sizing:border-box" /></span></div>
+          <div class="htl-detail-row"><span class="htl-detail-label">국가/도시</span><span>${h.countryCode || ''} / ${h.destinationName || ''} (${h.destinationCode || ''})</span></div>
+          <div class="htl-detail-row"><span class="htl-detail-label">지역</span><span>${h.zoneName || '-'} / ${h.city || ''}</span></div>
+          <div class="htl-detail-row"><span class="htl-detail-label">주소</span><span>${h.address || '-'}</span></div>
+          <div class="htl-detail-row"><span class="htl-detail-label">성급</span><span class="htl-stars">${stars}</span></div>
+          <div class="htl-detail-row"><span class="htl-detail-label">숙소유형</span><span><span class="htl-type-tag">${h.accommodationTag || '호텔'}</span> (${h.accommodationType || ''})</span></div>
+          <div class="htl-detail-row"><span class="htl-detail-label">조식</span><span>${h.hasBreakfast ? '포함' : '미포함'}</span></div>
+          <div class="htl-detail-row"><span class="htl-detail-label">체인</span><span>${h.chainName || '-'}</span></div>
+          <div class="htl-detail-row"><span class="htl-detail-label">연락처</span><span>${h.phone || '-'} / ${h.email || '-'}</span></div>
+          <div class="htl-detail-row"><span class="htl-detail-label">웹사이트</span><span>${h.web ? '<a href="'+h.web+'" target="_blank">'+h.web+'</a>' : '-'}</span></div>
+          <div class="htl-detail-row"><span class="htl-detail-label">Ranking</span><span>${h.ranking || '-'}</span></div>
+          <div class="htl-detail-row"><span class="htl-detail-label">태그</span><span>${h.segmentsCsv || '-'}</span></div>
+          <hr/>
+          <div class="htl-detail-row"><span class="htl-detail-label">원가</span><span>${costEur} (${costKrw})</span></div>
+          <div class="htl-detail-row"><span class="htl-detail-label">수익률</span><span>${h.profitRate || 0}%</span></div>
+          <div class="htl-detail-row"><span class="htl-detail-label">판매가</span><span><strong>${saleKrw}</strong></span></div>
+          <div class="htl-detail-row"><span class="htl-detail-label">노출</span><button class="htl-eye-btn" onclick="toggleActiveDetail()" style="display:inline-flex;align-items:center;gap:4px;background:none;border:1px solid #e2e8f0;border-radius:8px;padding:4px 12px;cursor:pointer" title="클릭하여 전환">${h.isActive ? '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span style="color:#166534;font-weight:700;font-size:13px">표시</span>' : '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#991b1b" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg><span style="color:#991b1b;font-weight:700;font-size:13px">숨김</span>'}</button></div>
+          <hr/>
+          <div class="htl-detail-row"><span class="htl-detail-label">설명 (영문)</span><span class="htl-desc-text">${h.description ? h.description.substring(0, 500) + '...' : '-'}</span></div>
+          <div class="htl-detail-row"><span class="htl-detail-label">설명 (한글)</span><span id="field-descKo" class="htl-desc-text">${h.descriptionKo || '<em class="htl-empty">미입력</em>'}<br/><button style="margin-top:4px;height:26px;padding:0 10px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit" id="btn-descKo" onclick="toggleInline('descKo')">${descKoBtnLabel}</button><textarea id="input-descKo" rows="4" style="display:none;margin-top:6px;width:100%;max-width:500px;padding:8px 10px;border-radius:8px;border:2px solid #2563eb;font-size:14px;font-family:inherit;resize:vertical;box-sizing:border-box">${h.descriptionKo || ''}</textarea></span></div>
+          <div class="htl-detail-row"><span class="htl-detail-label">관리자 메모</span><span id="field-notesKo" class="htl-desc-text">${h.notesKo || '<em class="htl-empty">미입력</em>'}<br/><button style="margin-top:4px;height:26px;padding:0 10px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit" id="btn-notesKo" onclick="toggleInline('notesKo')">${notesBtnLabel}</button><textarea id="input-notesKo" rows="3" style="display:none;margin-top:6px;width:100%;max-width:500px;padding:8px 10px;border-radius:8px;border:2px solid #2563eb;font-size:14px;font-family:inherit;resize:vertical;box-sizing:border-box">${h.notesKo || ''}</textarea></span></div>
+        `;
+      }
+
+      function renderRooms(rooms) {
+        if (!rooms || rooms.length === 0) { document.getElementById('roomList').innerHTML = '<p>객실 정보 없음</p>'; return; }
+        let html = '<table class="htl-table"><thead><tr><th>객실코드</th><th>객실명</th><th>유형</th><th>특성</th><th>면적</th><th>인원</th><th>원가(EUR)</th><th>잔여</th></tr></thead><tbody>';
+        rooms.forEach(r => {
+          html += `<tr>
+            <td class="htl-center htl-mono">${r.roomCode}</td>
+            <td>${r.roomName || '-'}</td>
+            <td class="htl-center">${r.roomTypeName || r.roomType || '-'}</td>
+            <td class="htl-center">${r.characteristicName || '-'}</td>
+            <td class="htl-center">${r.roomSize ? r.roomSize + '㎡' : '-'}</td>
+            <td class="htl-center">${r.minPax || 1}~${r.maxPax || 2}명</td>
+            <td class="htl-right htl-mono">${r.baseNetPrice ? '€' + parseFloat(r.baseNetPrice).toFixed(2) : '-'}</td>
+            <td class="htl-center">${r.availableRooms || 0}실</td>
+          </tr>`;
+        });
+        html += '</tbody></table>';
+        document.getElementById('roomList').innerHTML = html;
+      }
+
+      function renderFacilities(facilities) {
+        if (!facilities || facilities.length === 0) { document.getElementById('facilityList').innerHTML = '<p>시설 정보 없음</p>'; return; }
+        const groups = {};
+        const groupNames = {10:'건물정보',20:'숙소유형',30:'결제수단',40:'거리정보',70:'일반시설',71:'식음료',72:'비즈니스',73:'엔터테인먼트',74:'스파/웰니스',80:'식사',85:'정책',90:'스포츠'};
+        facilities.forEach(f => {
+          const g = f.facilityGroup || 0;
+          if (!groups[g]) groups[g] = [];
+          groups[g].push(f);
+        });
+
+        let html = '';
+        Object.keys(groups).sort((a,b) => a-b).forEach(g => {
+          const name = groupNames[g] || '기타(' + g + ')';
+          html += `<details class="htl-facility-group"><summary>${name} (${groups[g].length})</summary><ul class="htl-facility-list">`;
+          groups[g].forEach(f => {
+            let val = f.description || '';
+            if (f.timeFrom) val += ' ' + f.timeFrom + (f.timeTo ? '~' + f.timeTo : '');
+            if (f.valueNumber) val += ' ' + f.valueNumber + (f.valueCurrency ? ' ' + f.valueCurrency : '');
+            if (f.yesOrNo === false) val += ' (No)';
+            html += `<li>${val}</li>`;
+          });
+          html += '</ul></details>';
+        });
+        document.getElementById('facilityList').innerHTML = html;
+      }
+
+      function renderPoi(points, terminals) {
+        let html = '';
+        if (points && points.length > 0) {
+          html += '<h4>주변 관광지</h4><ul class="htl-poi-list">';
+          points.forEach(p => { html += `<li>${p.poiName || ''} — ${p.distance}m</li>`; });
+          html += '</ul>';
+        }
+        if (terminals && terminals.length > 0) {
+          html += '<h4>공항/역</h4><ul class="htl-poi-list">';
+          terminals.forEach(t => { html += `<li>${t.terminalName || t.terminalCode || ''} (${t.terminalType === 'A' ? '공항' : '항구'}) — ${t.distance}km</li>`; });
+          html += '</ul>';
+        }
+        if (!html) html = '<p>주변 정보 없음</p>';
+        document.getElementById('poiList').innerHTML = html;
+      }
+
+      function renderImages(images) {
+        document.getElementById('imageCount').textContent = images ? images.length : 0;
+        if (!images || images.length === 0) { document.getElementById('imageGrid').innerHTML = '<p>이미지 없음</p>'; return; }
+
+        const typeNames = {GEN:'외관',HAB:'객실',RES:'레스토랑',COM:'로비',PIS:'수영장',BAR:'바',DEP:'스포츠',TER:'테라스',PLA:'해변',CON:'회의실'};
+        let html = images.slice(0, 50).map(img => {
+          const src = img.imagePath || '';
+          const typeName = typeNames[img.imageType] || img.imageType;
+          return `<div class="htl-img-card">
+            <img src="${src}" alt="${typeName}" loading="lazy" />
+            <span class="htl-img-type">${typeName}</span>
+          </div>`;
+        }).join('');
+        document.getElementById('imageGrid').innerHTML = html;
+      }
+
+      // 인라인 편집: 상태 관리
+      const inlineState = { nameKo: false, descKo: false, notesKo: false };
+      const fieldMap = { nameKo: 'nameKo', descKo: 'descriptionKo', notesKo: 'notesKo' };
+
+      async function toggleActiveDetail() {
+        try {
+          await fetch(API_BASE + '/admin/' + hotelCode + '/toggle-active', { method: 'PUT' });
+          location.reload();
+        } catch(e) { alert('노출 전환 실패'); }
+      }
+
+      function toggleInline(field) {
+        if (!inlineState[field]) {
+          const inputEl = document.getElementById('input-' + field);
+          const btnEl = document.getElementById('btn-' + field);
+          inputEl.style.display = '';
+          inputEl.focus();
+          btnEl.textContent = field === 'nameKo' ? '한글명 저장' : field === 'descKo' ? '한글설명 저장' : '메모 저장';
+          btnEl.style.background = '#2563eb';
+          btnEl.style.color = '#fff';
+          btnEl.style.borderColor = '#2563eb';
+          inlineState[field] = true;
+        } else {
+          saveInline(field);
+        }
+      }
+
+      async function saveInline(field) {
+        const inputEl = document.getElementById('input-' + field);
+        const value = inputEl.value;
+        const body = {};
+        body[fieldMap[field]] = value;
+
+        try {
+          await fetch(API_BASE + '/admin/' + hotelCode + '/edit', {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(body)
+          });
+          inlineState[field] = false;
+          loadDetail();
+        } catch(e) { alert('저장 실패'); }
+      }
+    </script>
+  </body>
+</html>

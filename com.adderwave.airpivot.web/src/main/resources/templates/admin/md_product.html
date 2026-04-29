@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MD추천상품 관리 — AirPivot 관리자</title>
+    <link rel="stylesheet" href="/admin/css/index.css" />
+    <link rel="stylesheet" href="/admin/css/md_product.css?v=2" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+        <p class="pn-page-title">메인에 노출할 MD추천 상품을 설정할 수 있습니다.</p>
+
+        <div class="md-pick">
+          <div class="md-pick-row">
+            <!-- 왼쪽: 상품 검색 -->
+            <section class="md-panel md-panel--search" aria-label="상품 검색">
+              <div class="md-panel-head">
+                <span class="md-panel-icon" aria-hidden="true">
+                  <svg class="md-ico" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="2" />
+                    <path d="M20 20l-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <h3 class="md-panel-title">상품검색</h3>
+              </div>
+
+              <div class="md-controls">
+                <label class="md-field">
+                  <span class="md-field-label">카테고리</span>
+                  <span class="md-select-wrap">
+                    <select class="md-select" id="searchCategory">
+                      <option value="">전체</option>
+                      <option th:each="c : ${categories}" th:value="${c['category_name']}" th:text="${c['category_name']}"></option>
+                    </select>
+                  </span>
+                </label>
+                <label class="md-field">
+                  <span class="md-field-label">정렬</span>
+                  <span class="md-select-wrap">
+                    <select class="md-select" id="searchSort">
+                      <option value="latest">최근 등록순</option>
+                      <option value="updated">최근 수정순</option>
+                      <option value="deadline">마감일 임박순</option>
+                      <option value="name">상품명순</option>
+                      <option value="price_desc">가격 높은순</option>
+                      <option value="price_asc">가격 낮은순</option>
+                    </select>
+                  </span>
+                </label>
+                <div class="md-search-row">
+                  <input type="search" class="md-search-input" id="searchKeyword" placeholder="상품명 검색" autocomplete="off" />
+                  <button type="button" class="md-search-trigger" id="searchBtn">
+                    <svg class="md-ico md-ico--sm" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="2" />
+                      <path d="M20 20l-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <ul class="md-list" id="searchResultList">
+                <li class="md-empty">검색어를 입력하세요.</li>
+              </ul>
+            </section>
+
+            <div class="md-transfer" aria-hidden="true">
+              <svg class="md-transfer-ico" viewBox="0 0 24 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 5v10M8 9l4-4 4 4M12 35V25M8 31l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+
+            <!-- 오른쪽: 선택된 상품 -->
+            <section class="md-panel md-panel--picked" aria-label="선택된 상품">
+              <div class="md-panel-head">
+                <span class="md-panel-icon md-panel-icon--ok" aria-hidden="true">
+                  <svg class="md-ico" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+                    <path d="M8 12l2.5 2.5L16 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+                <h3 class="md-panel-title">선택된 상품 <span class="md-count" th:text="${#lists.size(displayList)}">0</span></h3>
+              </div>
+              <p class="md-panel-desc">드래그하여 순서를 변경할 수 있습니다.</p>
+
+              <ul class="md-list md-list--scroll" id="selectedList">
+                <li th:each="d : ${displayList}" class="md-item" th:data-display-id="${d['display_id']}" th:data-product-id="${d['product_id']}">
+                  <span class="md-drag-handle" title="드래그">&#9776;</span>
+                  <div class="md-thumb" th:if="${d['product_thumbnail'] != null}">
+                    <img th:src="${d['product_thumbnail']}" alt="" width="120" height="120" loading="lazy" />
+                  </div>
+                  <div class="md-item-main">
+                    <span class="md-badge" th:text="${d['product_status']}">판매중</span>
+                    <div class="md-title-row">
+                      <span class="md-title" th:text="${d['product_name']}"></span>
+                    </div>
+                    <div class="md-tags">
+                      <span class="md-tag md-tag--navy" th:text="${d['category_name']}"></span>
+                      <span class="md-tag md-tag--teal" th:if="${d['product_subtitle']}" th:text="${d['product_subtitle']}"></span>
+                    </div>
+                  </div>
+                  <button type="button" class="md-action md-action--remove" th:data-product-id="${d['product_id']}">제거</button>
+                </li>
+              </ul>
+              <div class="md-empty" th:if="${#lists.isEmpty(displayList)}">등록된 추천상품이 없습니다.</div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div id="toast" class="product-toast"></div>
+    <script th:inline="none">
+      var DISPLAY_TYPE = 'MD';
+      var CATEGORY_ID = null;
+    </script>
+    <script src="/admin/js/product_display.js?v=3"></script>
+  </body>
+</html>

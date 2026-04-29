@@ -1,0 +1,388 @@
+/* 관리자 대시보드 전용 — 좌측 사이드바와 같은 플럼 브랜드 톤으로 정리 */
+/* body.admin-dashboard 스코프에서만 적용해 다른 팀원 페이지에는 영향 없음 */
+
+body.admin-dashboard {
+  /* 미세한 라벤더 틴트 — 기본 #f3f5f9 위에 플럼 기운을 얹는다 */
+  background:
+    radial-gradient(900px 420px at 20% -10%, rgba(94, 61, 150, 0.05), transparent 60%),
+    radial-gradient(700px 340px at 100% 100%, rgba(217, 83, 110, 0.035), transparent 60%),
+    #f5f3fa;
+}
+
+/* 대시보드 전용 브랜드 토큰 */
+body.admin-dashboard {
+  --db-brand: #5e3d96;
+  --db-brand-deep: #3d2573;
+  --db-brand-ink: #1a0f36;
+  --db-brand-sub: #6b5b8c;
+  --db-brand-rose: #d9536e;
+  --db-surface: #ffffff;
+  --db-surface-soft: #f8f6fc;
+  --db-surface-hover: #efeaf7;
+  --db-line: #ece4f7;
+  --db-line-soft: #f2ecfa;
+}
+
+/* ── 상단바 ─────────────────────────────── */
+body.admin-dashboard .main {
+  padding: 26px 28px 32px;
+}
+
+body.admin-dashboard .topbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  margin-bottom: 22px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--db-line);
+}
+
+body.admin-dashboard .topbar h2 {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  color: var(--db-brand-ink);
+}
+
+body.admin-dashboard .topbar h2::before {
+  content: "";
+  display: block;
+  width: 4px;
+  height: 20px;
+  margin-right: 12px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--db-brand) 0%, var(--db-brand-deep) 100%);
+  flex-shrink: 0;
+}
+
+body.admin-dashboard .admin-session {
+  align-items: center;
+}
+
+body.admin-dashboard .admin-meta {
+  justify-content: center;
+}
+
+body.admin-dashboard .admin-meta strong {
+  color: var(--db-brand-ink);
+}
+
+body.admin-dashboard .admin-chip-pw {
+  color: var(--db-brand-sub);
+  background: #fff;
+  border-color: var(--db-line);
+}
+
+body.admin-dashboard .admin-chip-pw:hover {
+  background: var(--db-surface-hover);
+  color: var(--db-brand-deep);
+  border-color: #d9cbef;
+}
+
+body.admin-dashboard .logout-btn {
+  border-color: var(--db-line);
+  color: var(--db-brand-sub);
+}
+
+body.admin-dashboard .logout-btn:hover {
+  border-color: var(--db-brand);
+  color: var(--db-brand);
+}
+
+/* ── KPI 카드 ─────────────────────────────── */
+body.admin-dashboard .cards {
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+body.admin-dashboard .card {
+  background: var(--db-surface);
+  border: 1px solid var(--db-line);
+  border-radius: 14px;
+  padding: 16px 18px 18px;
+  box-shadow: 0 6px 18px rgba(26, 15, 54, 0.04);
+  transition: box-shadow 0.15s ease, transform 0.08s ease, border-color 0.15s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+body.admin-dashboard .card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, rgba(94, 61, 150, 0.6) 0%, rgba(94, 61, 150, 0) 80%);
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+body.admin-dashboard .card:hover {
+  border-color: #dbc9f0;
+  box-shadow: 0 10px 26px rgba(26, 15, 54, 0.08);
+}
+
+body.admin-dashboard .card:hover::before {
+  opacity: 1;
+}
+
+body.admin-dashboard .card h4 {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: var(--db-brand-sub);
+  margin: 0 0 10px;
+}
+
+body.admin-dashboard .card .value {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--db-brand-ink);
+  margin-bottom: 10px;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+body.admin-dashboard .card .action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--db-brand);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 6px;
+  transition: color 0.12s ease;
+}
+
+body.admin-dashboard .card .action::after {
+  content: "›";
+  font-size: 14px;
+  line-height: 1;
+  transition: transform 0.15s ease;
+}
+
+body.admin-dashboard .card .action:hover {
+  color: var(--db-brand-deep);
+}
+
+body.admin-dashboard .card .action:hover::after {
+  transform: translateX(3px);
+}
+
+/* ── 통합 신규예약 카드 ─────────────────────── */
+body.admin-dashboard .card--summary {
+  background: linear-gradient(160deg, #ffffff 0%, #faf7ff 100%);
+}
+
+body.admin-dashboard .card--summary .value {
+  background: linear-gradient(135deg, var(--db-brand-ink) 0%, var(--db-brand) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+body.admin-dashboard .sub-kpi-list {
+  gap: 6px;
+  margin-top: 2px;
+}
+
+body.admin-dashboard .sub-kpi {
+  gap: 4px;
+  padding: 8px 4px 7px;
+  border-radius: 8px;
+  background: var(--db-surface-soft);
+  border: 1px solid transparent;
+}
+
+body.admin-dashboard a.sub-kpi:hover {
+  background: var(--db-surface-hover);
+  border-color: #d9cbef;
+}
+
+body.admin-dashboard .sub-kpi-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--db-brand-sub);
+  letter-spacing: 0.1px;
+}
+
+body.admin-dashboard .sub-kpi-count {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--db-brand-ink);
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+body.admin-dashboard .sub-kpi--nolink {
+  background: #f3f0f9;
+  opacity: 0.7;
+}
+
+/* ── 패널 공통 ─────────────────────────────── */
+body.admin-dashboard .panel {
+  background: var(--db-surface);
+  border: 1px solid var(--db-line);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: 0 6px 18px rgba(26, 15, 54, 0.04);
+}
+
+body.admin-dashboard .panel-head {
+  margin-bottom: 14px;
+}
+
+body.admin-dashboard .panel-head h3 {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--db-brand-ink);
+  letter-spacing: -0.2px;
+}
+
+body.admin-dashboard .panel-head span.panel-sub {
+  font-size: 12px;
+  color: var(--db-brand-sub);
+  font-weight: 500;
+}
+
+body.admin-dashboard .panel-row {
+  gap: 18px;
+  margin-top: 18px;
+}
+
+body.admin-dashboard .panel--chart {
+  padding: 20px 22px 22px;
+}
+
+body.admin-dashboard .panel--chart .panel-head {
+  margin-bottom: 18px;
+}
+
+/* ── 피드 섹션 ─────────────────────────────── */
+body.admin-dashboard .feed-grid {
+  gap: 14px;
+  margin-top: 18px;
+}
+
+body.admin-dashboard .panel--feed {
+  padding: 14px 16px 10px;
+}
+
+body.admin-dashboard .panel--feed .panel-head {
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--db-line-soft);
+  justify-content: space-between;
+}
+
+body.admin-dashboard .panel--feed .panel-head h3 {
+  font-size: 13.5px;
+}
+
+body.admin-dashboard .panel-more {
+  color: var(--db-brand);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 0.12s ease, letter-spacing 0.12s ease;
+}
+
+body.admin-dashboard .panel-more:hover {
+  color: var(--db-brand-deep);
+  text-decoration: none;
+  letter-spacing: 0.4px;
+}
+
+body.admin-dashboard .feed-item {
+  border-top: 1px solid var(--db-line-soft);
+}
+
+body.admin-dashboard .feed-link {
+  padding: 9px 6px;
+  border-radius: 6px;
+}
+
+body.admin-dashboard .feed-link:hover {
+  background: var(--db-surface-soft);
+}
+
+body.admin-dashboard .feed-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--db-brand-ink);
+}
+
+body.admin-dashboard .feed-link:hover .feed-title {
+  color: var(--db-brand-deep);
+}
+
+body.admin-dashboard .feed-meta {
+  font-size: 11px;
+  color: var(--db-brand-sub);
+}
+
+body.admin-dashboard .feed-sub {
+  color: var(--db-brand-sub);
+  font-weight: 500;
+}
+
+body.admin-dashboard .feed-empty {
+  padding: 18px 4px;
+  font-size: 12px;
+  color: var(--db-brand-sub);
+  text-align: center;
+}
+
+/* ── 만료 알림 배너 (미세 보정) ──────────────── */
+body.admin-dashboard #expiredDisplayAlert {
+  border: 1px solid #f8e1a3;
+}
+
+/* ── 반응형 보정 ─────────────────────────────── */
+@media (max-width: 1200px) {
+  body.admin-dashboard .cards {
+    grid-template-columns: repeat(3, minmax(180px, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  body.admin-dashboard .main {
+    padding: 20px 18px 24px;
+  }
+
+  body.admin-dashboard .cards {
+    grid-template-columns: repeat(2, minmax(170px, 1fr));
+    gap: 12px;
+  }
+
+  body.admin-dashboard .card .value {
+    font-size: 26px;
+  }
+
+  body.admin-dashboard .panel-row,
+  body.admin-dashboard .feed-grid {
+    gap: 14px;
+  }
+}
+
+@media (max-width: 720px) {
+  body.admin-dashboard .main {
+    padding: 16px 14px 20px;
+  }
+
+  body.admin-dashboard .cards {
+    grid-template-columns: 1fr;
+  }
+
+  body.admin-dashboard .panel,
+  body.admin-dashboard .card {
+    padding: 14px 16px;
+  }
+}

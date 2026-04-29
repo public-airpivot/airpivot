@@ -1,0 +1,220 @@
+.ar-page {
+  padding: 32px 0 80px;
+}
+
+.ar-card {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  padding: 24px;
+  margin-bottom: 18px;
+}
+
+.ar-title {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 900;
+  color: #111;
+}
+
+.ar-desc {
+  margin: 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.ar-section-title {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-weight: 900;
+  color: #111;
+}
+
+.ar-summary-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.ar-summary-counts {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.ar-summary-counts span {
+  background: #f5f7fa;
+  border-radius: 999px;
+  min-height: 30px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ar-segment-box {
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.ar-segment-box + .ar-segment-box {
+  margin-top: 12px;
+}
+
+.ar-segment-head {
+  font-size: 13px;
+  color: #00b14f;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+
+.ar-segment-airline {
+  font-size: 18px;
+  font-weight: 900;
+  color: #111;
+  margin-bottom: 6px;
+}
+
+.ar-segment-route {
+  font-size: 14px;
+  color: #444;
+  margin-bottom: 8px;
+}
+
+.ar-segment-meta {
+  display: flex;
+  gap: 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #666;
+}
+
+.ar-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.ar-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ar-field--full {
+  grid-column: 1 / -1;
+}
+
+.ar-field label {
+  font-size: 13px;
+  font-weight: 800;
+  color: #333;
+}
+
+.ar-field input,
+.ar-field select {
+  height: 46px;
+  border: 1px solid #dcdcdc;
+  border-radius: 12px;
+  padding: 0 12px;
+  font-size: 14px;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.ar-passenger-box {
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.ar-passenger-box + .ar-passenger-box {
+  margin-top: 14px;
+}
+
+.ar-passenger-head {
+  margin-bottom: 14px;
+  font-size: 15px;
+  font-weight: 900;
+  color: #111;
+}
+
+.ar-bottom-bar {
+  position: sticky;
+  bottom: 12px;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18);
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.ar-total-label {
+  font-size: 13px;
+  color: #666;
+  font-weight: 700;
+}
+
+.ar-total-value {
+  margin-top: 4px;
+  font-size: 28px;
+  color: #00b14f;
+  font-weight: 900;
+}
+
+.ar-bottom-right {
+  display: flex;
+  gap: 10px;
+}
+
+.ar-btn {
+  min-width: 140px;
+  height: 50px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.ar-btn--line {
+  border: 1px solid #d1d5db;
+  background: #fff;
+  color: #111;
+}
+
+.ar-btn--primary {
+  border: none;
+  background: #00b14f;
+  color: #fff;
+}
+
+@media (max-width: 900px) {
+  .ar-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ar-field--full {
+    grid-column: auto;
+  }
+
+  .ar-bottom-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ar-bottom-right {
+    flex-direction: column;
+  }
+
+  .ar-btn {
+    width: 100%;
+  }
+}

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.adderwave.airpivot.user.mapper.AdminMapper">
+
+    <select id="findById" resultType="Admin">
+        SELECT AID, APW, ANAME, AEMAIL, APHONE, AROLE, PASSWORD_CHANGED, CREATED_AT
+        FROM ADMIN
+        WHERE AID = #{aid}
+    </select>
+
+    <select id="findAllAdmins" resultType="Admin">
+        SELECT AID, ANAME, AEMAIL, APHONE, AROLE, CREATED_AT
+        FROM ADMIN
+        WHERE AROLE = 'ADMIN'
+        ORDER BY CREATED_AT DESC
+    </select>
+
+    <insert id="insert">
+        INSERT INTO ADMIN (AID, APW, ANAME, AEMAIL, APHONE, AROLE, PASSWORD_CHANGED, CREATED_AT)
+        VALUES (#{aid}, #{apw}, #{aname},
+                #{aemail,jdbcType=VARCHAR}, #{aphone,jdbcType=VARCHAR},
+                #{arole,jdbcType=VARCHAR}, #{passwordChanged,jdbcType=VARCHAR}, SYSDATE)
+    </insert>
+
+    <update id="update">
+        UPDATE ADMIN
+        SET ANAME = #{aname},
+            AEMAIL = #{aemail,jdbcType=VARCHAR},
+            APHONE = #{aphone,jdbcType=VARCHAR}
+        WHERE AID = #{aid} AND AROLE = 'ADMIN'
+    </update>
+
+    <delete id="delete">
+        DELETE FROM ADMIN WHERE AID = #{aid} AND AROLE = 'ADMIN'
+    </delete>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM ADMIN
+    </select>
+
+    <update id="updatePassword">
+        UPDATE ADMIN SET APW = #{apw}, PASSWORD_CHANGED = 'Y' WHERE AID = #{aid}
+    </update>
+
+</mapper>

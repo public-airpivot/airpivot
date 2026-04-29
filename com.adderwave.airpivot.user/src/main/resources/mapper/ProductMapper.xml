@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.adderwave.airpivot.user.mapper.ProductMapper">
+
+    <select id="search" resultType="Product">
+        SELECT P.*, C.CATEGORY_NAME, C.CATEGORY_CODE, R.REGION_NAME, PD_REC.REC_ORDER
+        FROM PRODUCT P
+        LEFT JOIN PRODUCT_CATEGORY C ON P.CATEGORY_ID = C.CATEGORY_ID
+        LEFT JOIN PRODUCT_REGION R ON P.REGION_ID = R.REGION_ID
+        LEFT JOIN (SELECT PRODUCT_ID, MIN(DISPLAY_ORDER) AS REC_ORDER FROM PRODUCT_DISPLAY WHERE DISPLAY_TYPE = 'CATEGORY' GROUP BY PRODUCT_ID) PD_REC ON PD_REC.PRODUCT_ID = P.PRODUCT_ID
+        <where>
+            AND P.DELETED_AT IS NULL
+            <if test="hiddenOnly">AND P.VISIBLE = 'N'</if>
+            <if test="!hiddenOnly and !includeHidden">AND P.VISIBLE = 'Y'</if>
+            <if test="status != null">AND P.STATUS = #{status}</if>
+            <if test="closeReason != null">
+                <choose>
+                    <when test="closeReason == '기타'">
+                        AND P.CLOSE_REASON IN ('기타', '수동마감')
+                    </when>
+                    <otherwise>
+                        AND P.CLOSE_REASON = #{closeReason}
+                    </otherwise>
+                </choose>
+            </if>
+            <if test="categoryName != null">AND C.CATEGORY_NAME = #{categoryName}</if>
+            <if test="regionName != null">AND R.REGION_NAME = #{regionName}</if>
+            <if test="keyword != null">AND (P.NAME LIKE '%' || #{keyword} || '%' OR P.KEYWORDS LIKE '%' || #{keyword} || '%')</if>
+            <if test="departure != null">AND EXISTS (SELECT 1 FROM PRODUCT_DEPARTURE PD WHERE PD.PRODUCT_ID = P.PRODUCT_ID AND PD.DEPARTURE_DATE = TO_DATE(#{departure}, 'YYYY-MM-DD'))</if>
+            <if test="expiringDays != null">
+                AND P.STATUS = '판매중'
+                AND P.SALE_END_DATE IS NOT NULL
+                AND P.SALE_END_DATE <![CDATA[>=]]> TRUNC(SYSDATE)
+                AND P.SALE_END_DATE <![CDATA[<=]]> TRUNC(SYSDATE) + #{expiringDays}
+            </if>
+            <if test="userVisible">
+                AND P.VISIBLE = 'Y'
+                AND P.STATUS != '삭제됨'
+            </if>
+        </where>
+        <choose>
+            <when test="expiringDays != null">ORDER BY P.SALE_END_DATE ASC, P.CREATED_AT DESC</when>
+            <when test="sort == 'updated'">ORDER BY P.UPDATED_AT DESC</when>
+            <when test="sort == 'deadline'">ORDER BY P.SALE_END_DATE ASC NULLS LAST, P.CREATED_AT DESC</when>
+            <when test="sort == 'name'">ORDER BY P.NAME ASC</when>
+            <when test="sort == 'latest'">ORDER BY P.CREATED_AT DESC</when>
+            <when test="sort == 'price_asc'">ORDER BY P.OPTION1_SALE_PRICE ASC NULLS LAST</when>
+            <when test="sort == 'price_desc'">ORDER BY P.OPTION1_SALE_PRICE DESC NULLS LAST</when>
+            <when test="sort == 'recommend'">ORDER BY PD_REC.REC_ORDER ASC NULLS LAST, P.SALE_END_DATE ASC NULLS LAST</when>
+            <otherwise>ORDER BY P.CREATED_AT DESC</otherwise>
+        </choose>
+    </select>
+
+    <select id="findById" resultType="Product">
+        SELECT P.*, C.CATEGORY_NAME, C.CATEGORY_CODE, R.REGION_NAME,
+               C.DEFAULT_ADULT_QTY, C.LOCK_ADULT_QTY_YN, C.USE_CHILD_YN, C.USE_INFANT_YN, C.USE_DISABLED_YN, C.BOOKING_NOTICE
+        FROM PRODUCT P
+        LEFT JOIN PRODUCT_CATEGORY C ON P.CATEGORY_ID = C.CATEGORY_ID
+        LEFT JOIN PRODUCT_REGION R ON P.REGION_ID = R.REGION_ID
+        WHERE P.PRODUCT_ID = #{productId} AND P.DELETED_AT IS NULL
+    </select>
+
+    <select id="searchForMaster" resultType="Product">
+        SELECT P.*, C.CATEGORY_NAME, C.CATEGORY_CODE, R.REGION_NAME,
+               (SELECT COUNT(*) FROM PRODUCT_DEPARTURE D WHERE D.PRODUCT_ID = P.PRODUCT_ID) AS DEPARTURE_COUNT,
+               (SELECT COUNT(*) FROM PRODUCT_DISPLAY PD WHERE PD.PRODUCT_ID = P.PRODUCT_ID) AS DISPLAY_COUNT
+        FROM PRODUCT P
+        LEFT JOIN PRODUCT_CATEGORY C ON P.CATEGORY_ID = C.CATEGORY_ID
+        LEFT JOIN PRODUCT_REGION R ON P.REGION_ID = R.REGION_ID
+        <where>
+            <if test="deletedOnly">AND P.DELETED_AT IS NOT NULL</if>
+            <if test="!deletedOnly">AND P.DELETED_AT IS NULL</if>
+            <if test="categoryId != null">AND P.CATEGORY_ID = #{categoryId}</if>
+            <if test="keyword != null">
+                AND (P.NAME LIKE '%' || #{keyword} || '%' OR P.KEYWORDS LIKE '%' || #{keyword} || '%')
+            </if>
+        </where>
+        <choose>
+            <when test="sort == 'updated'">ORDER BY P.UPDATED_AT DESC, P.CREATED_AT DESC, P.PRODUCT_ID DESC</when>
+            <when test="sort == 'name'">ORDER BY P.NAME ASC, P.CREATED_AT DESC, P.PRODUCT_ID DESC</when>
+            <otherwise>
+                ORDER BY
+                    CASE
+                        WHEN P.STATUS = '판매중' AND P.VISIBLE = 'Y' THEN 0
+                        WHEN P.STATUS = '판매중' THEN 1
+                        WHEN P.VISIBLE = 'Y' THEN 2
+                        ELSE 3
+                    END,
+                    P.CREATED_AT DESC,
+                    P.PRODUCT_ID DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="findByIdForMaster" resultType="Product">
+        SELECT P.*, C.CATEGORY_NAME, C.CATEGORY_CODE, R.REGION_NAME,
+               (SELECT COUNT(*) FROM PRODUCT_DEPARTURE D WHERE D.PRODUCT_ID = P.PRODUCT_ID) AS DEPARTURE_COUNT,
+               (SELECT COUNT(*) FROM PRODUCT_DISPLAY PD WHERE PD.PRODUCT_ID = P.PRODUCT_ID) AS DISPLAY_COUNT
+        FROM PRODUCT P
+        LEFT JOIN PRODUCT_CATEGORY C ON P.CATEGORY_ID = C.CATEGORY_ID
+        LEFT JOIN PRODUCT_REGION R ON P.REGION_ID = R.REGION_ID
+        WHERE P.PRODUCT_ID = #{productId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="false">
+        <selectKey keyProperty="productId" resultType="long" order="BEFORE">
+            SELECT PRODUCT_SEQ.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO PRODUCT (PRODUCT_ID, CATEGORY_ID, REGION_ID, STATUS, VISIBLE, CLOSE_REASON, CLOSE_MEMO, NAME, SUBTITLE, KEYWORDS,
+            DEPARTURE_CONFIRMED, DEPARTURE_DAYS, SALE_START_DATE, SALE_END_DATE,
+            SUMMARY, THUMBNAIL, DESCRIPTION,
+            OPTION1_NAME, OPTION1_DESC, OPTION1_REGULAR_PRICE, OPTION1_SALE_PRICE,
+            OPTION2_NAME, OPTION2_DESC, OPTION2_REGULAR_PRICE, OPTION2_SALE_PRICE,
+            OPTION3_NAME, OPTION3_DESC, OPTION3_REGULAR_PRICE, OPTION3_SALE_PRICE,
+            OPTION4_NAME, OPTION4_DESC, OPTION4_REGULAR_PRICE, OPTION4_SALE_PRICE,
+            INCLUDE1, INCLUDE2, INCLUDE3, INCLUDE4, INCLUDE5,
+            EXCLUDE1, EXCLUDE2, EXCLUDE3, OPTIONAL_INFO,
+            GUIDE1, GUIDE2, GUIDE3, GUIDE4, PDF_FILE,
+            SCHEDULE_USE, SCHEDULE_CONTENT, OPTIONAL_TOUR_USE, OPTIONAL_TOUR_CONTENT,
+            NOTE_TITLE1, NOTE_DESC1, NOTE_TITLE2, NOTE_DESC2, NOTE_TITLE3, NOTE_DESC3,
+            CREATED_AT, UPDATED_AT)
+        VALUES (#{productId}, #{categoryId,jdbcType=NUMERIC}, #{regionId,jdbcType=NUMERIC}, #{status}, #{visible,jdbcType=CHAR}, #{closeReason,jdbcType=VARCHAR}, #{closeMemo,jdbcType=VARCHAR},
+            #{name}, #{subtitle,jdbcType=VARCHAR}, #{keywords,jdbcType=VARCHAR},
+            #{departureConfirmed,jdbcType=VARCHAR}, #{departureDays,jdbcType=VARCHAR},
+            #{saleStartDate,jdbcType=DATE}, #{saleEndDate,jdbcType=DATE},
+            #{summary,jdbcType=VARCHAR}, #{thumbnail,jdbcType=VARCHAR},
+            #{description,jdbcType=CLOB},
+            #{option1Name,jdbcType=VARCHAR}, #{option1Desc,jdbcType=VARCHAR}, #{option1RegularPrice,jdbcType=NUMERIC}, #{option1SalePrice,jdbcType=NUMERIC},
+            #{option2Name,jdbcType=VARCHAR}, #{option2Desc,jdbcType=VARCHAR}, #{option2RegularPrice,jdbcType=NUMERIC}, #{option2SalePrice,jdbcType=NUMERIC},
+            #{option3Name,jdbcType=VARCHAR}, #{option3Desc,jdbcType=VARCHAR}, #{option3RegularPrice,jdbcType=NUMERIC}, #{option3SalePrice,jdbcType=NUMERIC},
+            #{option4Name,jdbcType=VARCHAR}, #{option4Desc,jdbcType=VARCHAR}, #{option4RegularPrice,jdbcType=NUMERIC}, #{option4SalePrice,jdbcType=NUMERIC},
+            #{include1,jdbcType=VARCHAR}, #{include2,jdbcType=VARCHAR}, #{include3,jdbcType=VARCHAR}, #{include4,jdbcType=VARCHAR}, #{include5,jdbcType=VARCHAR},
+            #{exclude1,jdbcType=VARCHAR}, #{exclude2,jdbcType=VARCHAR}, #{exclude3,jdbcType=VARCHAR}, #{optionalInfo,jdbcType=VARCHAR},
+            #{guide1,jdbcType=VARCHAR}, #{guide2,jdbcType=VARCHAR}, #{guide3,jdbcType=VARCHAR}, #{guide4,jdbcType=VARCHAR}, #{pdfFile,jdbcType=VARCHAR},
+            #{scheduleUse,jdbcType=CHAR}, #{scheduleContent,jdbcType=CLOB}, #{optionalTourUse,jdbcType=CHAR}, #{optionalTourContent,jdbcType=CLOB},
+            #{noteTitle1,jdbcType=VARCHAR}, #{noteDesc1,jdbcType=CLOB}, #{noteTitle2,jdbcType=VARCHAR}, #{noteDesc2,jdbcType=CLOB}, #{noteTitle3,jdbcType=VARCHAR}, #{noteDesc3,jdbcType=CLOB},
+            SYSTIMESTAMP, SYSTIMESTAMP)
+    </insert>
+
+    <update id="update">
+        UPDATE PRODUCT SET
+            CATEGORY_ID = #{categoryId,jdbcType=NUMERIC}, REGION_ID = #{regionId,jdbcType=NUMERIC}, STATUS = #{status},
+            VISIBLE = #{visible,jdbcType=CHAR}, CLOSE_REASON = #{closeReason,jdbcType=VARCHAR},
+            CLOSE_MEMO = #{closeMemo,jdbcType=VARCHAR}, NAME = #{name},
+            SUBTITLE = #{subtitle,jdbcType=VARCHAR}, KEYWORDS = #{keywords,jdbcType=VARCHAR},
+            DEPARTURE_CONFIRMED = #{departureConfirmed,jdbcType=VARCHAR},
+            DEPARTURE_DAYS = #{departureDays,jdbcType=VARCHAR},
+            SALE_START_DATE = #{saleStartDate,jdbcType=DATE},
+            SALE_END_DATE = #{saleEndDate,jdbcType=DATE},
+            SUMMARY = #{summary,jdbcType=VARCHAR},
+            THUMBNAIL = #{thumbnail,jdbcType=VARCHAR},
+            DESCRIPTION = #{description,jdbcType=CLOB},
+            OPTION1_NAME = #{option1Name,jdbcType=VARCHAR}, OPTION1_DESC = #{option1Desc,jdbcType=VARCHAR},
+            OPTION1_REGULAR_PRICE = #{option1RegularPrice,jdbcType=NUMERIC}, OPTION1_SALE_PRICE = #{option1SalePrice,jdbcType=NUMERIC},
+            OPTION2_NAME = #{option2Name,jdbcType=VARCHAR}, OPTION2_DESC = #{option2Desc,jdbcType=VARCHAR},
+            OPTION2_REGULAR_PRICE = #{option2RegularPrice,jdbcType=NUMERIC}, OPTION2_SALE_PRICE = #{option2SalePrice,jdbcType=NUMERIC},
+            OPTION3_NAME = #{option3Name,jdbcType=VARCHAR}, OPTION3_DESC = #{option3Desc,jdbcType=VARCHAR},
+            OPTION3_REGULAR_PRICE = #{option3RegularPrice,jdbcType=NUMERIC}, OPTION3_SALE_PRICE = #{option3SalePrice,jdbcType=NUMERIC},
+            OPTION4_NAME = #{option4Name,jdbcType=VARCHAR}, OPTION4_DESC = #{option4Desc,jdbcType=VARCHAR},
+            OPTION4_REGULAR_PRICE = #{option4RegularPrice,jdbcType=NUMERIC}, OPTION4_SALE_PRICE = #{option4SalePrice,jdbcType=NUMERIC},
+            INCLUDE1 = #{include1,jdbcType=VARCHAR}, INCLUDE2 = #{include2,jdbcType=VARCHAR},
+            INCLUDE3 = #{include3,jdbcType=VARCHAR}, INCLUDE4 = #{include4,jdbcType=VARCHAR}, INCLUDE5 = #{include5,jdbcType=VARCHAR},
+            EXCLUDE1 = #{exclude1,jdbcType=VARCHAR}, EXCLUDE2 = #{exclude2,jdbcType=VARCHAR}, EXCLUDE3 = #{exclude3,jdbcType=VARCHAR},
+            OPTIONAL_INFO = #{optionalInfo,jdbcType=VARCHAR},
+            GUIDE1 = #{guide1,jdbcType=VARCHAR}, GUIDE2 = #{guide2,jdbcType=VARCHAR},
+            GUIDE3 = #{guide3,jdbcType=VARCHAR}, GUIDE4 = #{guide4,jdbcType=VARCHAR},
+            PDF_FILE = #{pdfFile,jdbcType=VARCHAR},
+            SCHEDULE_USE = #{scheduleUse,jdbcType=CHAR}, SCHEDULE_CONTENT = #{scheduleContent,jdbcType=CLOB},
+            OPTIONAL_TOUR_USE = #{optionalTourUse,jdbcType=CHAR}, OPTIONAL_TOUR_CONTENT = #{optionalTourContent,jdbcType=CLOB},
+            NOTE_TITLE1 = #{noteTitle1,jdbcType=VARCHAR}, NOTE_DESC1 = #{noteDesc1,jdbcType=CLOB},
+            NOTE_TITLE2 = #{noteTitle2,jdbcType=VARCHAR}, NOTE_DESC2 = #{noteDesc2,jdbcType=CLOB},
+            NOTE_TITLE3 = #{noteTitle3,jdbcType=VARCHAR}, NOTE_DESC3 = #{noteDesc3,jdbcType=CLOB},
+            LAST_MODIFIED_FIELDS = #{lastModifiedFields,jdbcType=VARCHAR},
+            UPDATED_AT = SYSTIMESTAMP
+        WHERE PRODUCT_ID = #{productId}
+    </update>
+
+    <update id="deleteById">
+        UPDATE PRODUCT SET DELETED_AT = SYSTIMESTAMP, STATUS = '삭제됨', VISIBLE = 'N' WHERE PRODUCT_ID = #{productId} AND DELETED_AT IS NULL
+    </update>
+
+    <update id="restoreById">
+        UPDATE PRODUCT
+        SET DELETED_AT = NULL,
+            STATUS = '판매일시중지',
+            VISIBLE = 'N',
+            CLOSE_REASON = NULL,
+            CLOSE_MEMO = NULL,
+            UPDATED_AT = SYSTIMESTAMP
+        WHERE PRODUCT_ID = #{productId}
+          AND DELETED_AT IS NOT NULL
+    </update>
+
+    <delete id="hardDeleteById">
+        DELETE FROM PRODUCT
+        WHERE PRODUCT_ID = #{productId}
+          AND DELETED_AT IS NOT NULL
+    </delete>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM PRODUCT WHERE DELETED_AT IS NULL
+    </select>
+
+    <select id="countByStatus" resultType="long">
+        SELECT COUNT(*) FROM PRODUCT WHERE STATUS = #{status} AND DELETED_AT IS NULL
+    </select>
+
+    <select id="countHidden" resultType="long">
+        SELECT COUNT(*) FROM PRODUCT WHERE VISIBLE = 'N' AND DELETED_AT IS NULL
+    </select>
+
+    <select id="countExpiringByDays" resultType="long">
+        SELECT COUNT(*)
+        FROM PRODUCT
+        WHERE STATUS = '판매중'
+          AND VISIBLE = 'Y'
+          AND DELETED_AT IS NULL
+          AND SALE_END_DATE IS NOT NULL
+          AND SALE_END_DATE <![CDATA[>=]]> TRUNC(SYSDATE)
+          AND SALE_END_DATE <![CDATA[<=]]> TRUNC(SYSDATE) + #{days}
+    </select>
+
+    <update id="updateStatus">
+        UPDATE PRODUCT SET STATUS = #{status},
+            CLOSE_REASON = CASE WHEN #{status} = '판매마감' THEN CLOSE_REASON ELSE NULL END,
+            CLOSE_MEMO = CASE WHEN #{status} = '판매마감' THEN CLOSE_MEMO ELSE NULL END,
+            UPDATED_AT = SYSTIMESTAMP
+        WHERE PRODUCT_ID = #{productId} AND DELETED_AT IS NULL
+    </update>
+
+    <update id="updateStatusWithReason">
+        UPDATE PRODUCT SET STATUS = #{status}, CLOSE_REASON = #{closeReason,jdbcType=VARCHAR},
+            CLOSE_MEMO = #{closeMemo,jdbcType=VARCHAR}, UPDATED_AT = SYSTIMESTAMP
+        WHERE PRODUCT_ID = #{productId} AND DELETED_AT IS NULL
+    </update>
+
+    <update id="updateVisible">
+        UPDATE PRODUCT SET VISIBLE = #{visible}, UPDATED_AT = SYSTIMESTAMP
+        WHERE PRODUCT_ID = #{productId} AND DELETED_AT IS NULL
+    </update>
+
+    <select id="findExpiredProductIds" resultType="long">
+        SELECT P.PRODUCT_ID FROM PRODUCT P
+        WHERE P.STATUS IN ('판매중', '판매대기')
+          AND P.DELETED_AT IS NULL
+          AND P.SALE_END_DATE IS NOT NULL
+          AND P.SALE_END_DATE <![CDATA[<]]> TRUNC(SYSDATE)
+          AND EXISTS (SELECT 1 FROM PRODUCT_DISPLAY PD WHERE PD.PRODUCT_ID = P.PRODUCT_ID)
+    </select>
+
+    <select id="findProductNameById" resultType="string">
+        SELECT NAME FROM PRODUCT WHERE PRODUCT_ID = #{productId}
+    </select>
+
+    <update id="expireOverdueProducts">
+        UPDATE PRODUCT SET STATUS = '판매마감', CLOSE_REASON = '기간만료', VISIBLE = 'N', UPDATED_AT = SYSTIMESTAMP
+        WHERE STATUS IN ('판매중', '판매대기')
+          AND DELETED_AT IS NULL
+          AND SALE_END_DATE IS NOT NULL
+          AND SALE_END_DATE <![CDATA[<]]> TRUNC(SYSDATE)
+    </update>
+
+    <update id="correctPreStartProducts">
+        UPDATE PRODUCT SET STATUS = '판매대기', VISIBLE = 'N', UPDATED_AT = SYSTIMESTAMP
+        WHERE STATUS = '판매중'
+          AND SALE_START_DATE IS NOT NULL
+          AND SALE_START_DATE <![CDATA[>]]> TRUNC(SYSDATE)
+          AND DELETED_AT IS NULL
+    </update>
+
+    <update id="correctFalseExpired">
+        UPDATE PRODUCT SET STATUS = CASE
+            WHEN SALE_START_DATE IS NOT NULL AND SALE_START_DATE <![CDATA[>]]> TRUNC(SYSDATE) THEN '판매대기'
+            ELSE '판매중'
+          END,
+          VISIBLE = CASE
+            WHEN SALE_START_DATE IS NOT NULL AND SALE_START_DATE <![CDATA[>]]> TRUNC(SYSDATE) THEN 'N'
+            ELSE 'Y'
+          END,
+          CLOSE_REASON = NULL, CLOSE_MEMO = NULL, UPDATED_AT = SYSTIMESTAMP
+        WHERE STATUS = '판매마감' AND CLOSE_REASON = '기간만료'
+          AND DELETED_AT IS NULL
+          AND (SALE_END_DATE IS NULL OR SALE_END_DATE <![CDATA[>=]]> TRUNC(SYSDATE))
+    </update>
+
+    <update id="activateReadyProducts">
+        UPDATE PRODUCT SET STATUS = '판매중', VISIBLE = 'Y', UPDATED_AT = SYSTIMESTAMP
+        WHERE STATUS = '판매대기'
+          AND SALE_START_DATE IS NOT NULL
+          AND SALE_START_DATE <![CDATA[<=]]> TRUNC(SYSDATE)
+          AND DELETED_AT IS NULL
+    </update>
+
+    <update id="updateThumbnail">
+        UPDATE PRODUCT SET THUMBNAIL = #{thumbnail,jdbcType=VARCHAR}, UPDATED_AT = SYSTIMESTAMP
+        WHERE PRODUCT_ID = #{productId}
+    </update>
+
+    <select id="isAccommodationCategory" resultType="int">
+        SELECT COUNT(*) FROM PRODUCT P
+        JOIN PRODUCT_CATEGORY PC ON P.CATEGORY_ID = PC.CATEGORY_ID
+        WHERE P.PRODUCT_ID = #{productId} AND PC.CATEGORY_NAME = '특가 숙소'
+    </select>
+
+</mapper>

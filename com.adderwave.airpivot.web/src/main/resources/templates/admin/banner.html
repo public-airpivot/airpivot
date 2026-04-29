@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>배너 관리 — AirPivot 관리자</title>
+    <link rel="stylesheet" href="/admin/css/index.css" />
+    <link rel="stylesheet" href="/admin/css/product_new.css" />
+    <link rel="stylesheet" href="/admin/css/banner.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+        <p class="pn-page-title">메인 상단 롤링 배너를 수정할 수 있습니다.</p>
+
+        <section class="bn-panel">
+          <div class="bn-layout">
+            <div class="bn-col bn-col--visual">
+              <div class="bn-visual-head">
+                <span class="bn-visual-title">이미지 <span class="bn-req">*</span></span>
+                <span class="bn-visual-hint">
+                  <span class="bn-info" title="권장 이미지 규격" aria-hidden="true">
+                    <svg class="bn-info-icon" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.2" />
+                      <path d="M8 11V10M8 4.5v3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+                    </svg>
+                  </span>
+                  <span class="bn-visual-hint-text">추천크기 : 1,920px × 500px 이상</span>
+                </span>
+              </div>
+              <div class="bn-visual-frame" id="visualFrame">
+              </div>
+            </div>
+
+            <div class="bn-col bn-col--form">
+              <label class="bn-field bn-field--stack">
+                <span class="bn-field-cap">작은글자</span>
+                <textarea class="bn-textarea" id="bsmall" name="BSMALL" rows="3"></textarea>
+              </label>
+
+              <label class="bn-field bn-field--stack">
+                <span class="bn-field-cap">큰글자</span>
+                <textarea class="bn-textarea bn-textarea--hero" id="blarge" name="BLARGE" rows="2"></textarea>
+              </label>
+
+              <div class="bn-split">
+                <label class="bn-field bn-field--stack bn-field--grow">
+                  <span class="bn-field-cap">URL</span>
+                  <input class="bn-input" type="text" id="burl" name="BURL" />
+                </label>
+                <label class="bn-field bn-field--stack bn-field--target">
+                  <span class="bn-field-cap">링크위치</span>
+                  <span class="bn-select-wrap">
+                    <select id="btarget" name="BTARGET"t class="bn-select">
+                      <option value="_self">현재창</option>
+                      <option value="_blank">새창</option>
+                    </select>
+                  </span>
+                </label>
+                
+                <div class="bn-field bn-field--stack" style="margin-top: 20px;">
+                  <span class="bn-field-cap">노출여부</span>
+                  <div style="display: flex; gap: 24px; padding-top: 8px;">
+                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                      <input type="radio" name="BUSE" value="Y" checked /> 
+                      <span>노출</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                      <input type="radio" name="BUSE" value="N" /> 
+                      <span>비노출</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="bn-toolbar">
+          <button type="button" class="pn-btn pn-btn--primary" onclick="updateBanner()">롤링 배너 수정완료</button>
+        </div>
+      </main>
+    </div>
+  </body>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+	    const urlParams = new URLSearchParams(window.location.search);
+	    const bidx = urlParams.get('bidx');
+
+	    if (!bidx) {
+	        alert("잘못된 접근입니다. 배너 번호가 없습니다.");
+	        location.href = '/admin/homepage';
+	        return;
+	    }
+
+	    loadBannerDetail(bidx);
+	});
+
+	function loadBannerDetail(bidx) {
+	    const serverBase = `${window.location.protocol}//${window.location.hostname}:14579`;
+	    const apiPath = `${serverBase}/banner/detail?bidx=${bidx}`;
+
+	    fetch(apiPath)
+	    .then(res => {
+	        if(!res.ok) throw new Error("데이터를 가져오지 못했습니다.");
+	        return res.json();
+	    })
+	    .then(data => {
+	        const visualFrame = document.getElementById('visualFrame');
+	        if (data.bimg) {
+	            visualFrame.innerHTML = `<img src="${serverBase}${data.bimg}" alt="배너 이미지" width="1200" height="500" style="object-fit: cover;">`;
+	        }
+
+	        document.getElementById('bsmall').value = data.bsmall || '';
+	        document.getElementById('blarge').value = data.blarge || '';
+	        document.getElementById('burl').value = data.burl || '';
+	        
+	        document.getElementById('btarget').value = data.btarget || '_self';
+	        const buseValue = data.buse || 'Y';
+	        const buseRadios = document.getElementsByName('BUSE');
+	        for (let radio of buseRadios) {
+	            if (radio.value === buseValue) {
+	                radio.checked = true;
+	                break;
+	            }
+	        }
+	    })
+	    .catch(err => {
+	        console.error(err);
+	        alert("정보 로딩 중 오류가 발생했습니다.");
+	    });
+	}
+	
+	function updateBanner() {
+	    const urlParams = new URLSearchParams(window.location.search);
+	    const bidx = urlParams.get('bidx');
+
+	    let buseValue = 'Y';
+	    const buseRadios = document.getElementsByName('BUSE');
+	    for (const radio of buseRadios) {
+	        if (radio.checked) {
+	            buseValue = radio.value;
+	            break;
+	        }
+	    }
+
+	    const updateData = {
+	        bidx: parseInt(bidx),
+	        bsmall: document.getElementById('bsmall').value,
+	        blarge: document.getElementById('blarge').value,
+	        burl: document.getElementById('burl').value,
+	        btarget: document.getElementById('btarget').value,
+	        buse: buseValue
+	    };
+
+	    if (!confirm("변경사항을 저장하시겠습니까?")) return;
+
+	    const serverBase = `${window.location.protocol}//${window.location.hostname}:14579`;
+	    fetch(`${serverBase}/banner/${bidx}`, {
+	        method: 'PUT',
+	        headers: {
+	            'Content-Type': 'application/json'
+	        },
+	        body: JSON.stringify(updateData)
+	    })
+	    .then(res => {
+	        if (!res.ok) throw new Error("수정 중 오류가 발생했습니다.");
+	        return res.json();
+	    })
+	    .then(data => {
+	        alert(data.result || "수정이 완료되었습니다.");
+	        location.href = '/admin/homepage';
+	    })
+	    .catch(err => {
+	        console.error(err);
+	        alert("수정에 실패했습니다: " + err.message);
+	    });
+	}
+  </script>
+</html>
+

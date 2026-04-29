@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>견적요청 상세 — 에어피벗 관리자</title>
+    <link rel="stylesheet" th:href="@{/admin/css/index.css}" />
+    <link rel="stylesheet" th:href="@{/admin/css/estimate_view.css}" />
+</head>
+<body>
+    <div class="layout">
+        <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+        <main class="main">
+            <header th:replace="~{admin/fragments :: topbar}"></header>
+
+            <section class="ev-detail" aria-label="견적요청 상세조회">
+                <h2 class="visually-hidden">견적요청 상세조회</h2>
+
+                <div th:if="${errorMessage}"
+                     class="ev-alert ev-alert--error"
+                     th:text="${errorMessage}">
+                    오류 메시지
+                </div>
+
+                <div th:if="${successMessage}"
+                     class="ev-alert ev-alert--success"
+                     th:text="${successMessage}">
+                    성공 메시지
+                </div>
+
+                <!-- 기본 정보 -->
+                <article class="ev-panel">
+                    <div class="ev-panel-head ev-panel-head--split">
+                        <div>
+                            <h3>견적 요청 상세</h3>
+                            <p class="ev-panel-sub">고객이 등록한 견적 요청의 상세 정보입니다.</p>
+                        </div>
+
+                        <div>
+                            <span th:if="${est.status == '대기중'}"
+                                  class="ev-status-badge ev-status-badge--pending">
+                                대기중
+                            </span>
+
+                            <span th:if="${est.status == '처리중'}"
+                                  class="ev-status-badge ev-status-badge--done">
+                                처리중
+                            </span>
+
+                            <span th:if="${est.status == '처리완료'}"
+                                  class="ev-status-badge ev-status-badge--done">
+                                처리완료
+                            </span>
+
+                            <span th:if="${est.status != '대기중' and est.status != '처리중' and est.status != '처리완료'}"
+                                  class="ev-status-badge ev-status-badge--done"
+                                  th:text="${est.status != null and est.status != '' ? est.status : '상태없음'}">
+                                상태없음
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="ev-panel-body">
+                        <div class="ev-row">
+                            <div class="ev-label">번호</div>
+                            <div class="ev-value"
+                                 th:text="${est.estimateNo != null ? est.estimateNo : '-'}">1</div>
+                        </div>
+
+                        <div class="ev-row">
+                            <div class="ev-label">예약자명</div>
+                            <div class="ev-value"
+                                 th:text="${est.customerName != null and est.customerName != '' ? est.customerName : '-'}">홍길동</div>
+                        </div>
+
+                        <div class="ev-row">
+                            <div class="ev-label">전화번호</div>
+                            <div class="ev-value"
+                                 th:text="${est.phone != null and est.phone != '' ? est.phone : '-'}">010-0000-0000</div>
+                        </div>
+
+                        <div class="ev-row">
+                            <div class="ev-label">이메일</div>
+                            <div class="ev-value"
+                                 th:text="${est.email != null and est.email != '' ? est.email : '-'}">-</div>
+                        </div>
+
+                        <div class="ev-row">
+                            <div class="ev-label">국가</div>
+                            <div class="ev-value"
+                                 th:text="${est.country != null and est.country != '' ? est.country : '-'}">-</div>
+                        </div>
+
+                        <div class="ev-row">
+                            <div class="ev-label">여행구분</div>
+                            <div class="ev-value"
+                                 th:text="${est.travelType != null and est.travelType != '' ? est.travelType : '-'}">-</div>
+                        </div>
+
+                        <div class="ev-row">
+                            <div class="ev-label">출발일</div>
+                            <div class="ev-value"
+                                 th:text="${est.startDate != null and est.startDate != '' ? est.startDate : '-'}">-</div>
+                        </div>
+
+                        <div class="ev-row">
+                            <div class="ev-label">도착일</div>
+                            <div class="ev-value"
+                                 th:text="${est.endDate != null and est.endDate != '' ? est.endDate : '-'}">-</div>
+                        </div>
+
+                        <div class="ev-row">
+                            <div class="ev-label">인원</div>
+                            <div class="ev-value">
+                                <p>성인 <strong th:text="${est.adultCount != null ? est.adultCount : 0}">0</strong>명</p>
+                                <p>아동 <strong th:text="${est.childCount != null ? est.childCount : 0}">0</strong>명</p>
+                                <p>유아 <strong th:text="${est.infantCount != null ? est.infantCount : 0}">0</strong>명</p>
+                            </div>
+                        </div>
+
+                        <div class="ev-row">
+                            <div class="ev-label">등록일</div>
+                            <div class="ev-value"
+                                 th:text="${est.regDate != null and est.regDate != '' ? #strings.replace(est.regDate, 'T', ' ') : '-'}">
+                                2026-04-21 10:30:00
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 선호 정보 -->
+                <article class="ev-panel">
+                    <div class="ev-panel-head">
+                        <h3>선호 정보</h3>
+                    </div>
+
+                    <div class="ev-panel-body">
+                        <div class="ev-row">
+                            <div class="ev-label">항공 선호</div>
+                            <div class="ev-value"
+                                 th:text="${est.flightPref != null and est.flightPref != '' ? est.flightPref : '-'}">-</div>
+                        </div>
+
+                        <div class="ev-row">
+                            <div class="ev-label">숙소 선호</div>
+                            <div class="ev-value"
+                                 th:text="${est.accomPref != null and est.accomPref != '' ? est.accomPref : '-'}">-</div>
+                        </div>
+
+                        <div class="ev-row">
+                            <div class="ev-label">차량 선호</div>
+                            <div class="ev-value"
+                                 th:text="${est.vehiclePref != null and est.vehiclePref != '' ? est.vehiclePref : '-'}">-</div>
+                        </div>
+
+                        <div class="ev-row">
+                            <div class="ev-label">일정 선호</div>
+                            <div class="ev-value"
+                                 th:text="${est.schedulePref != null and est.schedulePref != '' ? est.schedulePref : '-'}">-</div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 요청사항 -->
+                <article class="ev-panel">
+                    <div class="ev-panel-head">
+                        <h3>요청사항</h3>
+                    </div>
+
+                    <div class="ev-panel-body">
+                        <div class="ev-row">
+                            <div class="ev-label">고객 요청</div>
+                            <div class="ev-value ev-value--preline"
+                                 th:text="${est.requests != null and est.requests != '' ? est.requests : '등록된 요청사항이 없습니다.'}">
+                                요청사항 내용
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 관리자 처리 -->
+                <form th:action="@{/admin/estimate/update/{no}(no=${est.estimateNo})}" method="post">
+			    <input type="hidden" name="estimateNo" th:value="${est.estimateNo}" />
+			
+			    <article class="ev-panel">
+			        <div class="ev-panel-head">
+			            <h3>관리자 처리</h3>
+			        </div>
+			
+			        <div class="ev-panel-body">
+			            <div class="ev-row">
+			                <div class="ev-label">처리상태</div>
+			                <div class="ev-value">
+			                    <select name="status" class="ev-select">
+			                        <option value="대기중" th:selected="${est.status == '대기중'}">대기중</option>
+			                        <option value="처리중" th:selected="${est.status == '처리중'}">처리중</option>
+			                        <option value="처리완료" th:selected="${est.status == '처리완료'}">처리완료</option>
+			                    </select>
+			                </div>
+			            </div>
+			
+			            <div class="ev-row">
+			                <div class="ev-label">관리자 메모</div>
+			                <div class="ev-value ev-memo-wrap">
+			                    <textarea name="adminMemo"
+			                              class="ev-memo"
+			                              placeholder="처리 내용이나 메모를 입력하세요."
+			                              th:text="${est.adminMemo != null ? est.adminMemo : ''}"></textarea>
+			                </div>
+			            </div>
+			        </div>
+			    </article>
+			
+			    <div class="ev-actions">
+			        <a th:href="@{/admin/estimate/list}" class="ev-btn ev-btn--ghost">목록</a>
+			        <button type="submit" class="ev-btn ev-btn--primary">저장</button>
+			        <button type="submit"
+			                class="ev-btn ev-btn--danger"
+			                th:formaction="@{/admin/estimate/delete/{no}(no=${est.estimateNo})}"
+			                formmethod="post"
+			                onclick="return confirm('정말 삭제하시겠습니까?');">
+			            삭제
+			        </button>
+			    </div>
+			</form>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

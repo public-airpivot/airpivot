@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.adderwave.airpivot.user.mapper.NoticeMapper">
+
+<!-- 검색 파트에 필요한 공통 쿼리문 -->
+<sql id="searchCondition">
+	<where>
+		<if test="searchKeyword != null and searchKeyword != ''">
+			<if test="searchType == '제목'">
+				AND TITLE LIKE '%' || #{searchKeyword} || '%'
+			</if>		
+			<if test="searchType == '내용'">
+				AND CONTENT LIKE '%' || #{searchKeyword} || '%'
+			</if>
+		</if>
+	</where>
+</sql>
+
+<!-- 페이지 네이션에 필요한 갯수 세기 -->
+<select id="getNoticeCount" resultType="int">
+	SELECT COUNT(*) FROM NOTICE_INFO
+	<include refid="searchCondition"/>
+</select>
+
+<!-- 공지사항 리스트 출력 -->
+<select id="getNoticeList" resultType="com.adderwave.airpivot.user.dto.Notice">
+	SELECT NOTICE_NO, TITLE, AUTHOR, FILE_PATH, FILE_NAME, VIEW_COUNT, TO_CHAR(REG_DATE, 'YYYY-MM-DD') as REG_DATE 
+	FROM NOTICE_INFO 
+	<include refid="searchCondition"/>
+	ORDER BY NOTICE_NO DESC
+	OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+</select>
+
+<!-- 공지사항 삽입 -->
+<insert id="insertNotice">
+	INSERT INTO NOTICE_INFO (TITLE, AUTHOR, CONTENT, FILE_PATH, FILE_NAME) 
+	VALUES (#{title}, #{author}, #{content}, #{filePath, jdbcType=VARCHAR}, #{fileName, jdbcType=VARCHAR})
+</insert>
+
+
+<!-- 공지사항 상세보기 -->
+<select id="getNoticeDetail" resultType="com.adderwave.airpivot.user.dto.Notice">
+	SELECT * FROM NOTICE_INFO WHERE NOTICE_NO = #{noticeNo}
+</select>
+
+<!-- 조회수 파트 -->
+<update id="increaseViewCount">
+    UPDATE NOTICE_INFO SET VIEW_COUNT = VIEW_COUNT + 1 WHERE NOTICE_NO = #{noticeNo}
+</update>
+
+
+<!-- 공지사항 수정 파트 -->
+<update id="updateNotice">
+	UPDATE NOTICE_INFO SET TITLE = #{title}, AUTHOR = #{author}, CONTENT = #{content}
+		<if test="filePath != null">
+		, FILE_PATH = #{filePath}
+		, FILE_NAME = #{fileName}
+		</if>
+	WHERE NOTICE_NO = #{noticeNo}
+</update>
+
+<delete id="deleteNotice">
+    DELETE FROM NOTICE_INFO
+    WHERE NOTICE_NO = #{noticeNo}
+</delete>
+</mapper>

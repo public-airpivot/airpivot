@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AirPivot 관리자</title>
+    <link rel="stylesheet" href="/admin/css/index.css?v=20260423a" />
+    <link rel="stylesheet" href="/admin/css/admin_dashboard.css?v=3" />
+  </head>
+  <body class="admin-dashboard">
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+
+        <section class="cards" id="cards">
+          <article class="card card--summary">
+            <h4>오늘 신규예약 (통합)</h4>
+            <div class="value" id="kpiTotalNewReservations">—</div>
+            <ul class="sub-kpi-list">
+              <li><a href="/admin/package-reservations" class="sub-kpi">
+                <span class="sub-kpi-label">패키지</span>
+                <span class="sub-kpi-count" id="kpiNewPackage">—</span>
+              </a></li>
+              <li><a href="/admin/hotel-bookings" class="sub-kpi">
+                <span class="sub-kpi-label">호텔</span>
+                <span class="sub-kpi-count" id="kpiNewHotel">—</span>
+              </a></li>
+              <li><a href="/admin/air-bookings" class="sub-kpi">
+                <span class="sub-kpi-label">항공</span>
+                <span class="sub-kpi-count" id="kpiNewAir">—</span>
+              </a></li>
+              <li><span class="sub-kpi sub-kpi--nolink" title="KTX 관리 화면 준비중">
+                <span class="sub-kpi-label">KTX</span>
+                <span class="sub-kpi-count" id="kpiNewKtx">—</span>
+              </span></li>
+            </ul>
+          </article>
+          <article class="card">
+            <h4>15일이내 기간만료 상품</h4>
+            <div class="value" id="kpiExpiringProducts">—</div>
+            <a href="/admin/product?expiringDays=15" class="action">연장하기</a>
+          </article>
+          <article class="card">
+            <h4>오늘 가입한 신규회원</h4>
+            <div class="value" id="kpiNewMembers">—</div>
+            <a href="/admin/member" class="action">확인하기</a>
+          </article>
+          <article class="card">
+            <h4>답변하지 않은 1:1문의</h4>
+            <div class="value" id="kpiUnansweredQa">—</div>
+            <a href="/admin/qa?status=W" class="action">답변하기</a>
+          </article>
+          <article class="card">
+            <h4>답변하지 않은 견적요청</h4>
+            <div class="value" id="kpiPendingEstimates">—</div>
+            <a href="/admin/estimate/list" class="action">확인하기</a>
+          </article>
+
+        </section>
+
+        <div class="panel-row">
+          <section class="panel panel--chart">
+            <div class="panel-head">
+              <h3>최근 7일 예약 추이</h3>
+              <span class="panel-sub">신규 예약 vs 취소 예약</span>
+            </div>
+            <div class="chart-box"><canvas id="trendsChart"></canvas></div>
+          </section>
+
+          <section class="panel panel--chart">
+            <div class="panel-head">
+              <h3>최근 30일 예약 상태 분포</h3>
+              <span class="panel-sub">상태별 건수 비중</span>
+            </div>
+            <div class="chart-box chart-box--donut"><canvas id="statusChart"></canvas></div>
+          </section>
+        </div>
+
+        <div class="feed-grid">
+          <section class="panel panel--feed">
+            <div class="panel-head">
+              <h3>미답변 1:1 문의</h3>
+              <a class="panel-more" href="/admin/qa">전체 →</a>
+            </div>
+            <ul class="feed-list" id="feedQa"><li class="feed-empty">불러오는 중…</li></ul>
+          </section>
+
+          <section class="panel panel--feed">
+            <div class="panel-head">
+              <h3>최근 견적요청</h3>
+              <a class="panel-more" href="/admin/estimate/list">전체 →</a>
+            </div>
+            <ul class="feed-list" id="feedEstimates"><li class="feed-empty">불러오는 중…</li></ul>
+          </section>
+
+          <section class="panel panel--feed">
+            <div class="panel-head">
+              <h3>최근 패키지 예약</h3>
+              <a class="panel-more" href="/admin/package-reservations">전체 →</a>
+            </div>
+            <ul class="feed-list" id="feedPackages"><li class="feed-empty">불러오는 중…</li></ul>
+          </section>
+
+          <section class="panel panel--feed">
+            <div class="panel-head">
+              <h3>최근 호텔 예약</h3>
+              <a class="panel-more" href="/admin/hotel-bookings">전체 →</a>
+            </div>
+            <ul class="feed-list" id="feedHotels"><li class="feed-empty">불러오는 중…</li></ul>
+          </section>
+
+          <section class="panel panel--feed">
+            <div class="panel-head">
+              <h3>최근 신규회원</h3>
+              <a class="panel-more" href="/admin/member">전체 →</a>
+            </div>
+            <ul class="feed-list" id="feedMembers"><li class="feed-empty">불러오는 중…</li></ul>
+          </section>
+
+          <section class="panel panel--feed">
+            <div class="panel-head">
+              <h3>최근 공지사항</h3>
+              <a class="panel-more" href="/admin/notice">전체 →</a>
+            </div>
+            <ul class="feed-list" id="feedNotices"><li class="feed-empty">불러오는 중…</li></ul>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script src="/admin/js/lib/chart.umd.min.js?v=4.4.1"></script>
+    <script src="/admin/js/index.js?v=8"></script>
+  </body>
+</html>

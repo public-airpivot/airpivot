@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>공지사항 등록 — AirPivot 관리자</title>
+
+    <link rel="stylesheet" href="/admin/css/index.css" />
+    <link rel="stylesheet" href="/admin/css/product_new.css" />
+    <link rel="stylesheet" href="/admin/css/notice_write.css" />
+
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+        <p class="pn-page-title">공지사항 내용을 입력한 뒤 등록해 주세요.</p>
+
+        <form class="nw-form" id="noticeForm">
+          <section class="pn-section">
+            <h3 class="pn-section-title">공지사항 작성</h3>
+
+            <div class="nw-grid">
+              <div class="nw-field">
+                <label class="nw-label" for="notice_title">제목</label>
+                <input
+                  type="text"
+                  id="notice_title"
+                  name="title"
+                  class="nw-input"
+                  placeholder="제목을 입력하세요"
+                  required
+                />
+              </div>
+
+              <div class="nw-field">
+                <label class="nw-label" for="notice_author">글쓴이</label>
+                <input
+                  type="text"
+                  id="notice_author"
+                  name="author"
+                  class="nw-input"
+                  placeholder="글쓴이를 입력하세요"
+                  required
+                />
+              </div>
+
+              <div class="nw-field nw-field--full">
+                <label class="nw-label" for="editor">내용</label>
+
+                <!-- Quill 에디터가 들어갈 영역 -->
+                <div id="editor" style="height: 300px; background: #fff;"></div>
+
+                <!-- 서버로 실제 전송할 hidden 값 -->
+                <input type="hidden" id="notice_content" name="content" />
+              </div>
+
+              <div class="nw-field nw-field--full">
+                <label class="nw-label" for="notice_attachment">첨부파일</label>
+                <input
+                  type="file"
+                  id="notice_attachment"
+                  name="attachment"
+                  class="nw-file"
+                  accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.hwpx,.txt,.csv"
+                />
+                <p class="nw-hint">
+                  이미지·문서 파일만 등록 가능합니다. 파일당 최대 5MB까지 업로드할 수 있습니다.
+                </p>
+                <p id="notice_attachment_err" class="nw-file-err" hidden></p>
+              </div>
+            </div>
+          </section>
+
+          <div class="nw-actions">
+            <button type="submit" class="nw-btn nw-btn--primary">등록완료</button>
+            <a href="/admin/notice" class="nw-btn nw-btn--ghost">등록취소</a>
+          </div>
+        </form>
+      </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    
+    <script th:inline="javascript">
+      window.TOUR_API_URL = /*[[${@environment.getProperty('api.user-url')}]]*/ 'http://localhost:14579';
+    </script>
+    
+    <script src="/admin/js/notice_write.js?v=2"></script>
+    
+  </body>
+</html>

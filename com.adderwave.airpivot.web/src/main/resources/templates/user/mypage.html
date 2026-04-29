@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>마이페이지 — 에어피벗</title>
+    <link rel="stylesheet" href="./css/index.css" />
+    <link rel="stylesheet" href="./css/membership.css" />
+    <link rel="stylesheet" href="./css/mypage.css" />
+</head>
+<body class="front">
+    <header th:replace="~{user/top :: top}"></header>
+
+    <main>
+        <section class="mb-wrap mp-wrap">
+            <div class="yb-container">
+                <h1 class="mb-title">마이페이지</h1>
+                <p class="mb-subtitle">나의 회원 정보와 예약 내역을 한눈에 확인하실 수 있습니다.</p>
+
+                <div class="mp-profile-summary">
+                    <div class="summary-left">
+                        <div class="user-icon">👤</div>
+                        <div class="user-meta">
+                            <h2 class="user-name" th:text="${session.name}">홍길동</h2>
+                            <p class="user-id" th:text="${session.id}">touruser01</p>
+                        </div>
+                    </div>
+                    <div class="summary-right">
+                        <a href="/user/myinfo" class="mb-btn mb-btn--ghost">회원정보 수정</a>
+                    </div>
+                </div>
+
+                <section class="mb-section">
+                    <h2 class="mb-section-title">나의 예약 확인</h2>
+                    <div class="reservation-grid">
+                        <a href="/user/package/my" class="res-card">
+                            <div class="res-icon">📦</div>
+                            <div class="res-content">
+                                <h3>기획상품 예약확인</h3>
+                                <p>신청하신 패키지 여행 상품</p>
+                            </div>
+                        </a>
+
+                        <a href="/user/air/reservations" class="res-card">
+                            <div class="res-icon">✈️</div>
+                            <div class="res-content">
+                                <h3>항공 예약확인</h3>
+                                <p>항공권 예매 정보 및 여정</p>
+                            </div>
+                        </a>
+
+                        <a href="/user/hotel/lookup" class="res-card">
+                            <div class="res-icon">🏨</div>
+                            <div class="res-content">
+                                <h3>호텔 예약확인</h3>
+                                <p>숙박 예약 현황 및 바우처</p>
+                            </div>
+                        </a>
+
+                        <a href="/user/ktx-booking-list" class="res-card">
+                            <div class="res-icon">🚄</div>
+                            <div class="res-content">
+                                <h3>KTX 예약 확인</h3>
+                                <p>기차표 예매 내역 및 좌석</p>
+                            </div>
+                        </a>
+                    </div>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <footer th:replace="~{user/footer :: footer}"></footer>
+</body>
+</html>

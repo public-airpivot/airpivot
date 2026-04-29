@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>숙소 예약 상세 — AirPivot 관리자</title>
+  <link rel="stylesheet" th:href="@{/admin/css/index.css}" />
+  <link rel="stylesheet" th:href="@{/admin/css/hotel_booking.css?v=20260420b}" />
+</head>
+<body>
+  <div class="layout">
+    <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+    <main class="main">
+      <header th:replace="~{admin/fragments :: topbar}"></header>
+
+      <div class="hbk-detail-head">
+        <a class="hbk-back-link" th:href="@{/admin/hotel-bookings}">&laquo; 목록으로</a>
+        <h2 class="hbk-detail-title">숙소 예약 상세</h2>
+      </div>
+
+      <div th:if="${flashMessage != null}" class="hbk-flash hbk-flash--ok" th:text="${flashMessage}"></div>
+      <div th:if="${flashError != null}" class="hbk-flash hbk-flash--err" th:text="${flashError}"></div>
+      <div th:if="${errorMessage != null}" class="hbk-error" th:text="${errorMessage}"></div>
+
+      <div th:if="${detail != null}">
+
+        <section class="hbk-card hbk-detail-headcard">
+          <div>
+            <div class="hbk-detail-no">
+              <span class="hbk-mono" th:text="${detail['bookingNo']}">HTL-00000000</span>
+              <span class="hbk-badge"
+                    th:classappend="${detail['bookingStatus'] == '예약완료'} ? ' hbk-badge--ok' : ' hbk-badge--cancel'"
+                    th:text="${detail['bookingStatus']}">예약완료</span>
+              <span class="hbk-badge"
+                    th:classappend="${detail['isMember']} ? ' hbk-badge--member' : ' hbk-badge--guest'"
+                    th:text="${detail['isMember']} ? '회원' : '비회원'">회원</span>
+              <span class="hbk-badge"
+                    th:classappend="${detail['isRealtime']} ? ' hbk-badge--realtime' : ' hbk-badge--dummy'"
+                    th:text="${detail['isRealtime']} ? '실시간 연동' : '더미'">더미</span>
+            </div>
+            <p class="hbk-detail-sub">
+              <span th:text="${detail['hotelName']}">호텔명</span>
+              <span class="hbk-sub" th:text="' · 호텔코드 ' + ${detail['hotelCode']}">·</span>
+            </p>
+          </div>
+        </section>
+
+        <section class="hbk-card" th:if="${detail['isRealtime']}">
+          <div class="hbk-card-head">
+            <h3 class="hbk-card-title">외부 연동 정보 (Hotelbeds)</h3>
+          </div>
+          <div class="hbk-grid">
+            <div class="hbk-item">
+              <span class="hbk-label">예약 참조</span>
+              <strong class="hbk-mono" th:text="${detail['hotelbedsRef']}">REF</strong>
+            </div>
+            <div class="hbk-item">
+              <span class="hbk-label">연동 상태</span>
+              <strong th:text="${detail['hotelbedsStatus'] != null ? detail['hotelbedsStatus'] : '-'}">CONFIRMED</strong>
+            </div>
+            <div class="hbk-item">
+              <span class="hbk-label">취소 참조</span>
+              <strong class="hbk-mono" th:text="${detail['hotelbedsCancelRef'] != null ? detail['hotelbedsCancelRef'] : '-'}">-</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="hbk-card">
+          <div class="hbk-card-head">
+            <h3 class="hbk-card-title">예약 기본</h3>
+          </div>
+          <div class="hbk-grid">
+            <div class="hbk-item"><span class="hbk-label">예약번호</span><strong class="hbk-mono" th:text="${detail['bookingNo']}">-</strong></div>
+            <div class="hbk-item"><span class="hbk-label">회원ID</span><strong th:text="${detail['memberId'] != null ? detail['memberId'] : '비회원'}">-</strong></div>
+            <div class="hbk-item"><span class="hbk-label">한글 이름</span><strong th:text="${detail['guestNameKo']}">-</strong></div>
+            <div class="hbk-item"><span class="hbk-label">영문 이름</span><strong th:text="${detail['guestLastNameEn']} + ' / ' + ${detail['guestFirstNameEn']}">-</strong></div>
+            <div class="hbk-item"><span class="hbk-label">연락처</span><strong th:text="${detail['guestPhone']}">-</strong></div>
+            <div class="hbk-item"><span class="hbk-label">이메일</span><strong th:text="${detail['guestEmail']}">-</strong></div>
+            <div class="hbk-item"><span class="hbk-label">예약일시</span><strong th:text="${detail['createdAt']}">-</strong></div>
+            <div class="hbk-item"><span class="hbk-label">취소 기한</span><strong th:text="${detail['cancelDeadline']}">-</strong></div>
+          </div>
+        </section>
+
+        <section class="hbk-card">
+          <div class="hbk-card-head">
+            <h3 class="hbk-card-title">숙박 / 숙소</h3>
+          </div>
+          <div class="hbk-grid">
+            <div class="hbk-item"><span class="hbk-label">호텔</span><strong th:text="${detail['hotelName']}">-</strong></div>
+            <div class="hbk-item"><span class="hbk-label">호텔 코드</span><strong th:text="${detail['hotelCode']}">-</strong></div>
+            <div class="hbk-item"><span class="hbk-label">객실 코드</span><strong th:text="${detail['roomCode']}">-</strong></div>
+            <div class="hbk-item"><span class="hbk-label">객실명</span><strong th:text="${detail['roomName']}">-</strong></div>
+            <div class="hbk-item"><span class="hbk-label">체크인</span><strong th:text="${detail['checkIn']}">-</strong></div>
+            <div class="hbk-item"><span class="hbk-label">체크아웃</span><strong th:text="${detail['checkOut']}">-</strong></div>
+            <div class="hbk-item"><span class="hbk-label">인원</span><strong th:text="'성인 ' + ${detail['adults']} + ' / 아동 ' + ${detail['children']}">-</strong></div>
+            <div class="hbk-item"><span class="hbk-label">도착 예정</span><strong th:text="${detail['arrivalTime'] != null ? detail['arrivalTime'] : '-'}">-</strong></div>
+            <div class="hbk-item hbk-item--full"><span class="hbk-label">특별 요청</span><strong th:text="${detail['specialRequest'] != null ? detail['specialRequest'] : '-'}">-</strong></div>
+          </div>
+        </section>
+
+        <section class="hbk-card">
+          <div class="hbk-card-head">
+            <h3 class="hbk-card-title">결제</h3>
+          </div>
+          <div class="hbk-grid">
+            <div class="hbk-item"><span class="hbk-label">결제수단</span><strong th:text="${detail['paymentMethod']}">-</strong></div>
+            <div class="hbk-item"><span class="hbk-label">적용 환율</span><strong th:text="${detail['appliedRate'] != null ? detail['appliedRate'] : '-'}">-</strong></div>
+            <div class="hbk-item"><span class="hbk-label">총 결제금액</span><strong th:text="${detail['totalPrice'] != null} ? ${#numbers.formatInteger(detail['totalPrice'], 0, 'COMMA')} + '원' : '-'">0원</strong></div>
+          </div>
+        </section>
+
+        <section class="hbk-card" th:if="${detail['bookingStatus'] == '취소'}">
+          <div class="hbk-card-head">
+            <h3 class="hbk-card-title">취소 정보</h3>
+          </div>
+          <div class="hbk-grid">
+            <div class="hbk-item"><span class="hbk-label">취소 일시</span><strong th:text="${detail['cancelledAt'] != null ? detail['cancelledAt'] : '-'}">-</strong></div>
+            <div class="hbk-item hbk-item--full"><span class="hbk-label">취소 사유</span><strong th:text="${detail['cancelReason'] != null ? detail['cancelReason'] : '-'}">-</strong></div>
+          </div>
+        </section>
+
+        <section class="hbk-card" th:if="${detail['bookingStatus'] != '취소'}">
+          <div class="hbk-card-head">
+            <h3 class="hbk-card-title">관리 작업</h3>
+          </div>
+
+          <form method="post" th:action="@{/admin/hotel-bookings/{no}/status(no=${detail['bookingNo']})}" class="hbk-action-row">
+            <label class="hbk-action-label">상태 변경</label>
+            <select name="bookingStatus" class="hbk-select">
+              <option value="예약완료" th:selected="${detail['bookingStatus'] == '예약완료'}">예약완료</option>
+              <option value="취소" th:selected="${detail['bookingStatus'] == '취소'}">취소</option>
+            </select>
+            <button type="submit" class="hbk-btn hbk-btn--submit">상태 저장</button>
+          </form>
+
+          <form method="post" th:action="@{/admin/hotel-bookings/{no}/cancel(no=${detail['bookingNo']})}" class="hbk-action-row">
+            <label class="hbk-action-label">취소 사유</label>
+            <input type="text" name="cancelReason" class="hbk-input" placeholder="예: 고객 요청" />
+            <button type="submit" class="hbk-btn hbk-btn--danger"
+                    th:onclick="'return confirm(\'' + (${detail['isRealtime']} ? '실시간 연동 예약입니다. Hotelbeds 취소 API도 함께 호출됩니다. 진행하시겠습니까?' : '예약을 취소하시겠습니까?') + '\');'">
+              관리자 취소
+            </button>
+          </form>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</body>
+</html>

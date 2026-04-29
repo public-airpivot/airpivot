@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>개인정보 처리방침 — 에어피벗 데모</title>
+    <link rel="stylesheet" href="./css/index.css" />
+    <link rel="stylesheet" href="./css/corp.css" />
+    <link rel="stylesheet" href="./css/privacy.css" /> </head>
+  <body class="front">
+    <header th:replace="~{user/top :: top}"></header>
+    <main>
+      <div class="yb-container corp-page">
+        <article class="corp-box">
+          <div class="corp-inner">
+            <header class="corp-head">
+              <h1 class="corp-title" th:utext="${title}"></h1>
+              <p class="privacy-date">시행일자: 2026년 04월 26일</p>
+            </header>
+              <div class="privacy-db-content" th:utext="${content}"></div>
+          </div>
+        </article>
+      </div>
+    </main>
+    <footer th:replace="~{user/footer :: footer}"></footer>
+  </body>
+</html>

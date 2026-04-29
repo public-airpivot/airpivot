@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.adderwave.airpivot.user.mapper.BannerMapper">
+
+<!--
+  BANNER → Banner DTO 명시 매핑.
+  이유: application.properties 의 map-underscore-to-camel-case=true 설정 때문에
+  BSIZE_L / BFOCUS_X 같은 _언더스코어_대문자 컬럼이 bSizeL 로 자동 변환되어
+  DTO 의 대문자 필드 BSIZE_L 에 매핑되지 않는다. resultMap 으로 컬럼↔필드를 명시해
+  자동 매핑 규칙을 덮어쓴다.
+-->
+<resultMap id="bannerMap" type="com.adderwave.airpivot.user.dto.Banner">
+	<id column="BIDX" property="BIDX"/>
+	<result column="BTYPE" property="BTYPE"/>
+	<result column="BIMG" property="BIMG"/>
+	<result column="BSMALL" property="BSMALL"/>
+	<result column="BLARGE" property="BLARGE"/>
+	<result column="BURL" property="BURL"/>
+	<result column="BUSE" property="BUSE"/>
+	<result column="BTARGET" property="BTARGET"/>
+	<result column="BDATE" property="BDATE"/>
+	<result column="BTAB" property="BTAB"/>
+	<result column="BLAYER" property="BLAYER"/>
+	<result column="BFOCUS_X" property="BFOCUS_X"/>
+	<result column="BFOCUS_Y" property="BFOCUS_Y"/>
+	<result column="BROTATE" property="BROTATE"/>
+	<result column="BDARKEN" property="BDARKEN"/>
+	<result column="BSIZE_L" property="BSIZE_L"/>
+	<result column="BSIZE_S" property="BSIZE_S"/>
+	<result column="BPOSX" property="BPOSX"/>
+	<result column="BPOSY" property="BPOSY"/>
+</resultMap>
+
+<select id="userMainBanner" resultMap="bannerMap">
+SELECT * FROM BANNER WHERE BTYPE='MAIN' AND BUSE='Y' ORDER BY BIDX DESC
+</select>
+
+<delete id="bannerDelete">
+DELETE FROM BANNER WHERE BIDX = #{BIDX}
+</delete>
+
+<select id="bannerDetail" resultMap="bannerMap">
+SELECT * FROM BANNER WHERE BIDX = #{BIDX}
+</select>
+
+<select id="bannerSelect" resultMap="bannerMap">
+SELECT * FROM BANNER WHERE BTYPE=#{BTYPE} ORDER BY BIDX DESC
+</select>
+
+<select id="mainBannerCount" resultType="int">
+SELECT COUNT(*) FROM BANNER WHERE BTYPE = 'MAIN'
+</select>
+
+<insert id="bannerInsert">
+INSERT INTO BANNER (BTYPE, BIMG, BSMALL, BLARGE, BURL, BUSE, BTARGET, BDATE) 
+VALUES (#{BTYPE}, #{BIMG, jdbcType=VARCHAR}, #{BSMALL, jdbcType=VARCHAR}, #{BLARGE, jdbcType=VARCHAR}, #{BURL}, #{BUSE}, #{BTARGET}, SYSDATE)
+</insert>
+
+<update id="bannerUpdate">
+UPDATE BANNER SET
+	BSMALL=#{BSMALL, jdbcType=VARCHAR},
+	BLARGE=#{BLARGE, jdbcType=VARCHAR},
+	BURL=#{BURL},
+	BTARGET=#{BTARGET},
+	BUSE=#{BUSE}
+WHERE BIDX = #{BIDX}
+</update>
+
+<!-- ===== HERO 전용 쿼리 ===== -->
+
+<select id="heroList" resultMap="bannerMap">
+SELECT * FROM BANNER WHERE BTYPE='HERO' ORDER BY BTAB, BLAYER
+</select>
+
+<select id="heroBySlot" resultMap="bannerMap">
+SELECT * FROM BANNER WHERE BTYPE='HERO' AND BTAB=#{BTAB} AND BLAYER=#{BLAYER}
+</select>
+
+<update id="heroUpdate">
+UPDATE BANNER SET
+	BIMG=#{BIMG, jdbcType=VARCHAR},
+	BSMALL=#{BSMALL, jdbcType=VARCHAR},
+	BLARGE=#{BLARGE, jdbcType=VARCHAR},
+	BFOCUS_X=#{BFOCUS_X, jdbcType=NUMERIC},
+	BFOCUS_Y=#{BFOCUS_Y, jdbcType=NUMERIC},
+	BROTATE=#{BROTATE, jdbcType=NUMERIC},
+	BDARKEN=#{BDARKEN, jdbcType=NUMERIC},
+	BSIZE_L=#{BSIZE_L, jdbcType=NUMERIC},
+	BSIZE_S=#{BSIZE_S, jdbcType=NUMERIC},
+	BPOSX=#{BPOSX, jdbcType=NUMERIC},
+	BPOSY=#{BPOSY, jdbcType=NUMERIC}
+WHERE BTYPE='HERO' AND BTAB=#{BTAB} AND BLAYER=#{BLAYER}
+</update>
+
+<update id="heroReset">
+UPDATE BANNER SET
+	BIMG=' ',
+	BSMALL=NULL,
+	BLARGE=NULL,
+	BFOCUS_X=50,
+	BFOCUS_Y=50,
+	BROTATE=0,
+	BDARKEN=0,
+	BSIZE_L=0,
+	BSIZE_S=0,
+	BPOSX=0,
+	BPOSY=0
+WHERE BTYPE='HERO' AND BTAB=#{BTAB} AND BLAYER=#{BLAYER}
+</update>
+
+</mapper>

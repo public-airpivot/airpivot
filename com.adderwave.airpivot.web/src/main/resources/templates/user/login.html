@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>로그인 — 에어피벗</title>
+    <link rel="stylesheet" href="./css/index.css" />
+    <link rel="stylesheet" href="./css/login.css" />
+  </head>
+  <body class="front">
+    <header th:replace="~{user/top :: top}"></header>
+    <main class="lg-main">
+      <div class="yb-container lg-wrap">
+        <section class="lg-card" aria-label="로그인">
+          <h2 class="lg-card-title">로그인</h2>
+          <form class="frm" autocomplete="on">
+            <div class="lg-field">
+              <label class="lg-field-inner">
+                <span class="lg-label">아이디</span>
+                <input type="text" name="id" class="lg-input" required />
+              </label>
+            </div>
+            <div class="lg-field">
+              <label class="lg-field-inner">
+                <span class="lg-label">비밀번호</span>
+                <input type="password" name="password" class="lg-input" required />
+              </label>
+            </div>
+            <label class="lg-check">
+              <input type="checkbox" class="lg-check-input" />
+              <span class="lg-check-label">아이디 저장</span>
+            </label>
+            <button type="submit" class="lg-btn lg-btn--primary">로그인</button>
+          </form>
+
+          <div class="lg-sns-block">
+            <p class="lg-sns-caption">SNS 계정으로 로그인</p>
+            <!-- 카카오·네이버: 페이지 하단 스크립트 cfg 또는 아래 href를 실제 키·콜백 URL로 교체 -->
+            <a class="lg-sns lg-sns--kakao" href="javascript:loginWithKakao()" role="button">
+              <span class="lg-sns-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    fill-rule="evenodd"
+                    clip-rule="evenodd"
+                    d="M10 3.5c-3.59 0-6.5 2.24-6.5 5 0 1.78 1.17 3.35 2.94 4.25L5.5 16.5l2.55-1.4c.62.17 1.28.26 1.95.26 3.59 0 6.5-2.24 6.5-5s-2.91-5-6.5-5z"
+                    fill="#000"
+                  />
+                </svg>
+              </span>
+              카카오로 로그인
+            </a>
+            <a class="lg-sns lg-sns--naver" href="javascript:loginWithNaver()" role="button">
+              <span class="lg-sns-icon lg-sns-icon--naver" aria-hidden="true">N</span>
+              네이버로 로그인
+            </a>
+          </div>
+
+          <div class="lg-links">
+            <a href="/user/membership">회원가입</a>
+            <span class="lg-links-sep" aria-hidden="true">|</span>
+            <a href="/user/find-id">아이디 찾기</a>
+            <span class="lg-links-sep" aria-hidden="true">|</span>
+            <a href="/user/find-pw">비밀번호 변경</a>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer th:replace="~{user/footer :: footer}"></footer>
+  </body>
+  <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.1/kakao.min.js"></script>
+  <script>
+  const apiUrl = "/user";
+  
+  document.querySelector('.frm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const idInput = document.querySelector('input[name="id"]');
+    const saveCheckbox = document.querySelector('.lg-check-input');
+
+    if (saveCheckbox.checked) {
+        localStorage.setItem("savedId", idInput.value);
+    } else {
+        localStorage.removeItem("savedId");
+    }
+
+    const formData = new FormData(this);
+    
+    fetch(`${apiUrl}/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: new URLSearchParams(formData),
+    })
+    .then(async response => {
+      const data = await response.json();
+
+      if (response.ok) {
+        return data;
+      } else {
+        alert(data.message || '아이디 또는 비밀번호를 확인하십시오.');
+        return null;
+      }
+    })
+    .then(data => {
+      if (!data) return;
+
+      console.log('로그인 성공:', data);
+      alert(data.name + '님 환영합니다!');
+      location.href = '/';
+    })
+    .catch(error => {
+      console.error(error);
+      alert('로그인 처리 중 오류가 발생했습니다.');
+    });
+  });
+  
+  document.addEventListener("DOMContentLoaded", function() {
+	    const savedId = localStorage.getItem("savedId");
+	    const idInput = document.querySelector('input[name="id"]');
+	    const saveCheckbox = document.querySelector('.lg-check-input');
+
+	    if (savedId) {
+	        idInput.value = savedId;
+	        saveCheckbox.checked = true;
+	    }
+	});
+  
+  // 카카오 로그인
+  Kakao.init('f41a7393e974fe57157cabda96959ea7'); 
+  Kakao.isInitialized();
+
+  function loginWithKakao() {
+	  const REST_API_KEY = "9f415dcda8879eb0baae2327a1c51dda"; 
+	    const REDIRECT_URI = `${window.location.origin}/user/kakao/login`;
+	    
+	    const kakaoAuthUrl = `https://kauth.kakao.com/oauth/authorize?client_id=${REST_API_KEY}&redirect_uri=${REDIRECT_URI}&response_type=code`;
+
+	    window.open(kakaoAuthUrl, "kakaoLoginPopup", "width=500,height=600,left=200,top=100");
+  }
+  
+  // 네이버 로그인
+  function loginWithNaver() {
+	    const clientId = "ytIU70DGTK7cPxA8a37F";
+	    const redirectUri = `${window.location.origin}/user/naver/login`;
+	    const state = "airpivot_naver_login";
+	    
+	    const naverAuthUrl = `https://nid.naver.com/oauth2.0/authorize?response_type=code&client_id=${clientId}&redirect_uri=${redirectUri}&state=${state}`;
+	    
+	    window.open(naverAuthUrl, "naverLoginPopup", "width=500,height=600,left=200,top=100");
+	}
+</script>
+</html>
+

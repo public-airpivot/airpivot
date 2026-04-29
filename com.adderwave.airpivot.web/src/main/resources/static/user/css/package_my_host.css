@@ -1,0 +1,11 @@
+body.front {
+  background: #f8fafc;
+}
+
+.pkg-my-main {
+  min-height: 70vh;
+}
+
+#package-my-app {
+  min-height: 60vh;
+}

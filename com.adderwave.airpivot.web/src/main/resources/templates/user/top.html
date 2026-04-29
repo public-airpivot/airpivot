@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <header class="ap-header" th:fragment="top">
+    <div class="ap-header-inner yb-container">
+      <!-- 좌: 워드마크 -->
+      <a class="ap-logo" href="/" aria-label="AirPivot 메인">
+        <img src="/user/images/wordmark_en.svg?v=1" alt="AirPivot" class="ap-logo-img" />
+      </a>
+
+      <!-- 좌-중: 카테고리 메뉴 -->
+      <nav class="ap-nav" aria-label="카테고리 메뉴" id="apHeaderNav">
+        <a class="ap-nav-item ap-nav-item--home-tab" data-home-tab="hotel" href="/?heroTab=hotel"><span>숙소</span></a>
+        <a class="ap-nav-item ap-nav-item--home-tab" data-home-tab="air" href="/?heroTab=air"><span>항공</span></a>
+        <a class="ap-nav-item ap-nav-item--home-tab" data-home-tab="ktx" href="/?heroTab=ktx"><span>KTX</span></a>
+        <span class="ap-nav-divider" aria-hidden="true" id="apHeaderNavDivider">|</span>
+        <!-- 기획상품 카테고리: /api/categories 에서 동적 렌더 -->
+      </nav>
+
+      <!-- 우: 액션 클러스터 + 햄버거 -->
+      <div class="ap-actions">
+        <a class="ap-icon-btn ap-icon-btn--wish" href="/user/favorite" aria-label="찜 목록">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+        </a>
+        <a class="ap-link" href="/user/booking-lookup">예약확인</a>
+        <a class="ap-link" href="/user/estimate">견적요청</a>
+        <a class="ap-link" href="/user/cs">고객센터</a>
+        <th:block th:if="${session.loginMember == null}">
+          <a class="ap-auth-btn" href="/user/login">
+            <span>로그인</span>
+          </a>
+        </th:block>
+        <th:block th:if="${session.loginMember != null}">
+          <a class="ap-user-chip" href="/user/mypage">
+            <span class="ap-user-avatar" aria-hidden="true" th:text="${#strings.substring(session.name, 0, 1)}"></span>
+            <span class="ap-user-name" th:text="${session.name} + ' 님'"></span>
+          </a>
+        </th:block>
+
+        <details class="ap-burger">
+          <summary class="ap-burger-trigger" aria-label="메뉴 열기">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M3 6h18M3 12h18M3 18h18"/>
+            </svg>
+          </summary>
+          <div class="ap-burger-panel" role="menu">
+            <a class="ap-burger-item" href="/user/favorite" role="menuitem">찜 목록</a>
+            <a class="ap-burger-item" href="/user/booking-lookup" role="menuitem">예약확인</a>
+            <a class="ap-burger-item" href="/user/estimate" role="menuitem">견적요청</a>
+            <a class="ap-burger-item" href="/user/cs" role="menuitem">고객센터</a>
+            <div class="ap-burger-divider"></div>
+            <th:block th:if="${session.loginMember == null}">
+              <a class="ap-burger-item" href="/user/login" role="menuitem">로그인</a>
+            </th:block>
+            <th:block th:if="${session.loginMember != null}">
+              <a class="ap-burger-item" href="/user/mypage" role="menuitem">마이페이지</a>
+              <a class="ap-burger-item ap-burger-item--danger" href="/user/logout" role="menuitem">로그아웃</a>
+            </th:block>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <script>
+      (function() {
+        document.addEventListener('click', function(e) {
+          document.querySelectorAll('details.ap-burger[open]').forEach(function(el) {
+            if (!el.contains(e.target)) el.removeAttribute('open');
+          });
+        });
+      })();
+
+      // 기획상품 카테고리 동적 렌더 — 관리자에서 추가/수정한 카테고리를 즉시 반영
+      (function() {
+        var nav = document.getElementById('apHeaderNav');
+        var divider = document.getElementById('apHeaderNavDivider');
+        if (!nav || !divider) return;
+
+        // 현재 페이지가 /user/package 이고 category 파라미터가 있으면 해당 카테고리에 active 표시
+        var activeCategory = '';
+        try {
+          if (window.location.pathname === '/user/package') {
+            activeCategory = new URLSearchParams(window.location.search).get('category') || '';
+          }
+        } catch (e) { /* noop */ }
+
+        fetch('/api/categories', { credentials: 'same-origin' })
+          .then(function(r) { return r.ok ? r.json() : []; })
+          .then(function(list) {
+            if (!Array.isArray(list) || list.length === 0) return;
+            list.sort(function(a, b) {
+              var ao = a.display_order != null ? a.display_order : 999;
+              var bo = b.display_order != null ? b.display_order : 999;
+              return ao - bo;
+            });
+            // 카테고리 파라미터가 비어있으면 첫 번째(display_order 1번) 카테고리를 기본 활성으로 (2차 검색창의 기본 selectedIndex=0과 동기화)
+            var defaultActive = activeCategory;
+            if (!defaultActive && window.location.pathname === '/user/package' && list[0] && list[0].category_name) {
+              defaultActive = list[0].category_name;
+            }
+            var frag = document.createDocumentFragment();
+            list.forEach(function(c) {
+              var name = c.category_name;
+              if (!name) return;
+              var a = document.createElement('a');
+              a.className = 'ap-nav-item ap-nav-item--category';
+              if (defaultActive && name === defaultActive) a.classList.add('is-active');
+              a.setAttribute('data-category', name);
+              a.href = '/user/package?category=' + encodeURIComponent(name);
+              var span = document.createElement('span');
+              span.textContent = name;
+              a.appendChild(span);
+              frag.appendChild(a);
+            });
+            divider.parentNode.insertBefore(frag, divider.nextSibling);
+          })
+          .catch(function() { /* 네트워크 실패 시 조용히 무시 */ });
+      })();
+    </script>
+    <script src="/user/js/ap-modal.js?v=1"></script>
+  </header>
+</body>
+</html>

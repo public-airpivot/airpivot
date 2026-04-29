@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>비밀번호 찾기 — 에어피벗 데모</title>
+    <link rel="stylesheet" href="./css/index.css" />
+    <link rel="stylesheet" href="./css/login.css" />
+  </head>
+  <body class="front">
+    <header th:replace="~{user/top :: top}"></header>
+    <main class="lg-main">
+      <div class="yb-container lg-wrap">
+        <section class="lg-card" aria-label="비밀번호 찾기">
+		  <h2 class="lg-card-title">비밀번호 찾기</h2>
+		  
+		  <form class="frm" id="findPwForm" method="post" action="/user/find-pw">
+		    <p class="find-desc">가입 시 등록한 정보로 본인확인을 진행해주세요.</p>
+		    
+		    <div class="lg-field">
+		      <label class="lg-field-inner">
+		        <span class="lg-label">아이디</span>
+		        <input type="text" name="id" class="lg-input" placeholder="아이디 입력" required th:value="${userId}" />
+		      </label>
+		    </div>
+		
+		    <div class="lg-field">
+		      <label class="lg-field-inner">
+		        <span class="lg-label">이름</span>
+		        <input type="text" name="name" class="lg-input" placeholder="성함 입력" required th:value="${userName}" />
+		      </label>
+		    </div>
+		    
+		    <div class="lg-field">
+		      <label class="lg-field-inner">
+		        <span class="lg-label">전화번호</span>
+		        <input type="tel" name="phone" class="lg-input" placeholder="010-0000-0000" required th:value="${userPhone}" />
+		      </label>
+		    </div>
+		    
+		    <button type="submit" class="lg-btn lg-btn--primary" th:if="${findUser == null || findUser == 0}">회원 확인</button>
+		  </form>
+		
+		  <div id="changePwArea" th:style="${findUser != null and findUser != 0 ? 'display:block;' : 'display:none;'}">
+		    <form class="frm" method="post" action="/user/change-pw" style="margin-top: 20px; padding-top: 20px; border-top: 1px dashed #ddd;">
+		      <p class="find-desc" style="color: #007bff; font-weight: bold;">회원 정보가 확인되었습니다. 새 비밀번호를 입력하세요.</p>
+		      
+		      <input type="hidden" name="id" th:value="${userId}" />
+		
+		      <div class="lg-field">
+		        <label class="lg-field-inner">
+		          <span class="lg-label">새 비밀번호</span>
+		          <input type="password" name="newPw" class="lg-input" placeholder="새 비밀번호 입력" required />
+		        </label>
+		      </div>
+		      
+		      <div class="lg-field">
+		        <label class="lg-field-inner">
+		          <span class="lg-label">비밀번호 확인</span>
+		          <input type="password" name="newPw2" class="lg-input" placeholder="비밀번호 재입력" required />
+		        </label>
+		      </div>
+		      
+		      <button type="submit" class="lg-btn lg-btn--primary">비밀번호 수정완료</button>
+		    </form>
+		  </div>
+		
+		  <div th:if="${search and (findUser == null || findUser == 0)}" style="margin-top: 20px; text-align: center; padding: 15px; background: #fff0f0; border-radius: 8px;">
+		    <p style="margin: 0; font-size: 14px; color: #ff4d4d;">일치하는 정보가 없습니다. 다시 확인해주세요.</p>
+		  </div>
+		
+		  <div class="lg-links">
+		    <a href="/user/login">로그인으로 돌아가기</a>
+		    <span class="lg-links-sep" aria-hidden="true">|</span>
+		    <a href="/user/membership">회원가입</a>
+		  </div>
+		</section>
+      </div>
+    </main>
+    <footer th:replace="~{user/footer :: footer}"></footer>
+  </body>
+</html>

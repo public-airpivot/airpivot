@@ -1,0 +1,223 @@
+/* 메인 히어로 관리 */
+
+.hero-page-desc { font-size: 13px; color: #555; line-height: 1.7; margin: 0 0 16px; padding: 12px 14px; background: #f7f5fb; border: 1px solid #e6dff0; border-radius: 8px; }
+
+/* 상단 탭 */
+.hero-tabs { display: flex; gap: 4px; margin-bottom: 18px; border-bottom: 1px solid #ddd; }
+.hero-tab { padding: 10px 20px; border: none; background: transparent; font-size: 14px; font-weight: 700; color: #777; cursor: pointer; border-bottom: 3px solid transparent; font-family: inherit; transition: color .15s, border-color .15s; }
+.hero-tab:hover { color: #4a2e7a; }
+.hero-tab.is-active { color: #4a2e7a; border-bottom-color: #4a2e7a; }
+
+/* 패널 */
+.hero-panels { position: relative; }
+.hero-panel { display: none; }
+.hero-panel.is-active { display: block; }
+
+/* 슬롯 */
+.hero-slot { background: #fff; border: 1px solid #e6dff0; border-radius: 10px; padding: 20px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(74,46,122,.04); }
+.hero-slot-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.hero-slot-title { margin: 0; font-size: 15px; font-weight: 800; color: #1a0f36; }
+.hero-slot-hint { font-size: 12px; color: #888; }
+.hero-slot-body { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 1100px) { .hero-slot-body { grid-template-columns: 1fr; } }
+
+/* Focus Picker */
+.hero-picker-wrap { display: flex; flex-direction: column; gap: 10px; }
+.hero-picker { position: relative; width: 100%; aspect-ratio: 16/9; background: #f3f1f6 repeating-linear-gradient(45deg, #f3f1f6 0 10px, #e9e5ef 10px 20px); border: 1px dashed #c5bcd6; border-radius: 8px; overflow: hidden; cursor: crosshair; user-select: none; }
+.hero-picker-img { width: 100%; height: 100%; object-fit: contain; display: none; pointer-events: none; }
+.hero-picker.has-image .hero-picker-img { display: block; }
+.hero-picker.has-image { background: #000; }
+.hero-picker-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #888; font-size: 13px; pointer-events: none; }
+.hero-picker.has-image .hero-picker-empty { display: none; }
+.hero-picker-frame { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border: 2px solid #ffd400; box-shadow: 0 0 0 9999px rgba(0,0,0,.35); pointer-events: none; transition: transform .1s; }
+.hero-picker-frame--primary  { width: 78%; aspect-ratio: 3.7 / 1; }
+.hero-picker-frame--secondary { width: 90%; aspect-ratio: 9 / 1; }
+.hero-picker-frame-label { position: absolute; top: -22px; left: 0; background: #ffd400; color: #1a0f36; font-size: 11px; font-weight: 800; padding: 1px 8px; border-radius: 4px; }
+.hero-picker-actions { display: flex; align-items: center; gap: 10px; }
+.hero-upload-btn { display: inline-block; padding: 8px 14px; background: #4a2e7a; color: #fff; font-size: 13px; font-weight: 700; border-radius: 6px; cursor: pointer; }
+.hero-upload-btn:hover { background: #382259; }
+.hero-upload-btn input { display: none; }
+.hero-file-name { font-size: 12px; color: #666; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 설정 영역 */
+.hero-config { display: flex; flex-direction: column; gap: 12px; }
+.hero-preview-card { background: #fafafa; border: 1px solid #eee; border-radius: 8px; padding: 10px; }
+.hero-preview-label { font-size: 11px; color: #888; margin-bottom: 6px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+.hero-preview { width: 100%; background: #000; border-radius: 6px; overflow: hidden; position: relative; }
+.hero-preview--primary  { aspect-ratio: 3.7 / 1; }
+.hero-preview--secondary { aspect-ratio: 9 / 1; }
+.hero-preview-bg { position: absolute; inset: 0; background-color: #000; background-size: cover; background-position: center; background-repeat: no-repeat; transition: transform .15s, background-size .15s; }
+.hero-preview { position: relative; }
+.hero-preview::after { content: ''; position: absolute; inset: 0; background: rgba(0,0,0, var(--hero-darken, 0)); pointer-events: none; transition: background .15s; }
+
+.hero-control { display: flex; flex-direction: column; gap: 10px; }
+.hero-ctrl-row { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #444; }
+.hero-ctrl-cap { font-weight: 700; font-size: 12px; color: #555; }
+.hero-rotate { width: 100%; }
+.hero-ctrl-focus { font-size: 12px; color: #666; margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.hero-focus-hint { flex: 1; min-width: 200px; color: #555; }
+.hero-focus-hint strong { color: #1a0f36; }
+.hero-focus-reset { background: none; border: 1px solid #ccc; color: #444; padding: 3px 10px; font-size: 11px; border-radius: 4px; cursor: pointer; font-family: inherit; }
+.hero-focus-reset:hover { border-color: #4a2e7a; color: #4a2e7a; }
+
+/* 카피 */
+.hero-copy textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #d9d4e3; border-radius: 6px; font-size: 13px; font-family: inherit; resize: vertical; }
+.hero-copy textarea:focus { outline: none; border-color: #4a2e7a; box-shadow: 0 0 0 2px rgba(74,46,122,.1); }
+
+/* 카피 미세조정 버튼 (헤드라인/서브카피 라벨 옆 +/- 버튼 + 위치 조정 패드) */
+.hero-cap-with-tweak { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.hero-tweak-inline { display: inline-flex; align-items: center; gap: 4px; }
+.hero-tweak-btn { width: 22px; height: 22px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #c7b8dd; background: #fff; color: #4a2e7a; font-size: 13px; font-weight: 800; border-radius: 5px; cursor: pointer; font-family: inherit; line-height: 1; }
+.hero-tweak-btn:hover { background: #f5f0fb; }
+.hero-tweak-btn:disabled { opacity: .35; cursor: not-allowed; }
+.hero-tweak-val { min-width: 20px; text-align: center; font-size: 11px; font-weight: 800; color: #4a2e7a; }
+
+.hero-pos-row { display: flex; flex-direction: column; gap: 6px; }
+.hero-pos-pad { display: grid; grid-template-columns: repeat(3, 28px); grid-template-rows: repeat(3, 28px); gap: 4px; align-self: flex-start; }
+.hero-pos-btn { border: 1px solid #c7b8dd; background: #fff; color: #4a2e7a; font-size: 14px; font-weight: 800; border-radius: 5px; cursor: pointer; padding: 0; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; }
+.hero-pos-btn:hover { background: #f5f0fb; }
+.hero-pos-btn:disabled { opacity: .35; cursor: not-allowed; }
+.hero-pos-btn--up { grid-column: 2; grid-row: 1; }
+.hero-pos-btn--left { grid-column: 1; grid-row: 2; }
+.hero-pos-btn--center { grid-column: 2; grid-row: 2; color: #999; }
+.hero-pos-btn--right { grid-column: 3; grid-row: 2; }
+.hero-pos-btn--down { grid-column: 2; grid-row: 3; }
+
+/* 액션 */
+.hero-actions { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.hero-save-btn { background: #4a2e7a; color: #fff; border: none; padding: 10px 18px; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.hero-save-btn:hover { background: #382259; }
+.hero-save-btn:disabled { opacity: .5; cursor: not-allowed; }
+.hero-reset-btn { background: #fff; color: #4a2e7a; border: 1px solid #c7b8dd; padding: 10px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.hero-reset-btn:hover { background: #f5f0fb; border-color: #4a2e7a; }
+.hero-reset-btn:disabled { opacity: .5; cursor: not-allowed; }
+.hero-status { font-size: 12px; color: #4a2e7a; font-weight: 700; }
+.hero-status.is-error { color: #d0423e; }
+
+/* 상단: 현재 사이트 노출 중 뷰 */
+.hero-current-block { margin-bottom: 16px; }
+.hero-current-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.hero-current-label { font-size: 12px; font-weight: 800; color: #4a2e7a; text-transform: uppercase; letter-spacing: .5px; display: inline-flex; align-items: center; gap: 6px; }
+.hero-current-label::before { content: ''; width: 8px; height: 8px; background: #4a2e7a; border-radius: 50%; display: inline-block; }
+.hero-current-hint { font-size: 12px; color: #888; }
+/*
+  실제 사용자 사이트 히어로 재현 박스.
+  CSS 재현 대신 사용자 사이트에서 캡처해둔 PNG 를 오버레이로 얹는 방식.
+  - 1차: 실제 hero(1440×468) + 검색 shell 이 하단 경계를 가로지르며 삐져나옴(약 170px).
+          총 프리뷰 영역 비율 ≈ 1440 / 638 = 2.26:1
+          hero 배경은 상단 73.4% 영역에만 표시 + 좌하단 44px radius.
+  - 2차: subsearch 배경 1440×152 + 중앙에 흰 카드. 9.5:1.
+*/
+.hero-current-preview { position: relative; width: 100%; overflow: visible; }
+.hero-current-preview--primary  { aspect-ratio: 2.26 / 1; }
+.hero-current-preview--secondary { aspect-ratio: 9.5 / 1; }
+
+/* 히어로 배경 마스크 (radius + overflow hidden). 내부의 .hero-current-bg 가 rotate/scale 돼도 잘림. */
+.hero-current-bg-mask {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0f0a1f;
+}
+.hero-current-preview--primary .hero-current-bg-mask {
+  bottom: 26.6%;  /* 실제 사이트에서 검색 shell 이 hero 밖으로 삐져나오는 약 170px 영역을 프리뷰 박스 하단에 비워둠 */
+  border-radius: 0 0 0 44px;  /* 실제 .ap-hero-bg 의 좌하단 radius 완전 재현 */
+}
+.hero-current-preview--secondary .hero-current-bg-mask {
+  border-radius: 8px;
+}
+
+.hero-current-bg {
+  position: absolute;
+  inset: 0;
+  background-color: #000;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* 실제 사용자 사이트의 linear-gradient(180deg, rgba(26,15,54,0.42), rgba(51,32,87,0.56)) 오버레이 재현 */
+.hero-current-bg-mask::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(26,15,54,0.42) 0%, rgba(51,32,87,0.56) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 관리자가 새 이미지를 등록한 경우에는 기본 히어로 전용 gradient 를 걷고, darken 슬라이더 값만 반영한다. */
+.hero-current-preview.has-image .hero-current-bg-mask::before {
+  display: none;
+}
+
+/* 관리자가 조절하는 추가 검은 레이어(--hero-darken: 0~1) */
+.hero-current-bg-mask::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0, var(--hero-darken, 0));
+  pointer-events: none;
+  z-index: 1;
+  transition: background .15s;
+}
+
+/* 1차 히어로 헤드라인/서브카피 — 실제 사이트에서 탭바 위, hero 중상단에 배치. 관리자가 미세 조정한 위치(--hero-copy-x/y) 반영 */
+.hero-current-preview--primary .hero-current-copy {
+  position: absolute;
+  top: 16%;
+  left: 4%;
+  right: 4%;
+  text-align: center;
+  color: #fff;
+  z-index: 2;
+  pointer-events: none;
+  transform: translate(var(--hero-copy-x, 0px), var(--hero-copy-y, 0px));
+  transition: transform .12s;
+}
+.hero-current-headline { margin: 0; font-size: calc(clamp(13px, 1.7vw, 22px) * var(--hero-size-l, 1)); font-weight: 700; line-height: 1.25; letter-spacing: -0.3px; text-shadow: 0 2px 12px rgba(26,15,54,.55); }
+.hero-current-sub { margin: 4px 0 0; font-size: calc(clamp(10px, 1vw, 13px) * var(--hero-size-s, 1)); font-weight: 400; opacity: .92; text-shadow: 0 2px 10px rgba(26,15,54,.5); }
+.hero-current-copy:empty, .hero-current-headline:empty, .hero-current-sub:empty { display: none; }
+
+/* 검색 shell / 재검색 카드 PNG 오버레이 — 실제 사이트에서 탭별로 캡처한 이미지를 탭박스 + 패널 2장(1차) / 재검색카드 1장(2차) 구조로 얹음 */
+.hero-current-overlay {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  pointer-events: none;
+  max-width: none;
+  height: auto;
+}
+/* 1차 상단 탭 박스 (582/1440 ≈ 40.4%). 실제 사이트에서 hero 상단 ~34.5% 지점 */
+.hero-current-overlay--tabs {
+  top: 34.5%;
+  width: 40.4%;
+  filter: drop-shadow(0 3px 9px rgba(21,12,36,.2));
+}
+/* 1차 하단 검색 패널 (1040/1440 = 72.2%). 탭 박스 바로 아래 (~43.9%) */
+.hero-current-overlay--panel {
+  top: 43.9%;
+  width: 72.2%;
+  filter: drop-shadow(0 20px 36px rgba(26,15,54,.22)) drop-shadow(0 8px 18px rgba(26,15,54,.1));
+}
+/* 2차 subsearch-form (1180/1440 ≈ 81.9%). 중앙 정렬 */
+.hero-current-overlay--sub {
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 82%;
+  filter: drop-shadow(0 4px 10px rgba(26,15,54,.22));
+}
+.hero-current-copy { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 6%; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.6); z-index: 1; }
+.hero-current-headline { margin: 0; font-size: clamp(14px, 2.2vw, 24px); font-weight: 800; line-height: 1.25; }
+.hero-current-sub { margin: 4px 0 0; font-size: clamp(11px, 1.2vw, 14px); font-weight: 500; opacity: .92; }
+.hero-current-copy:empty, .hero-current-headline:empty, .hero-current-sub:empty { display: none; }
+/* 기본 이미지 뱃지: 사용자가 별도 업로드한 게 없어 하드코딩 fallback 이미지를 그대로 노출하고 있다는 표시.
+   관리자에게 "이 슬롯은 관리 대상 이미지가 없음"을 알려주되, 사용자 사이트에서 보이는 실제 모습(기본 이미지)은 그대로 유지 표시. */
+.hero-current-badge { position: absolute; top: 8px; right: 8px; z-index: 3; padding: 3px 9px; background: rgba(15, 10, 31, 0.78); color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .4px; border-radius: 12px; border: 1px solid rgba(255,255,255,.15); }
+.hero-current-preview.has-image .hero-current-badge { display: none; }
+
+/* 구분선 */
+.hero-slot-divider { display: flex; align-items: center; justify-content: center; margin: 12px 0 16px; position: relative; }
+.hero-slot-divider::before, .hero-slot-divider::after { content: ''; flex: 1; height: 1px; background: #e6dff0; }
+.hero-slot-divider-label { padding: 0 14px; font-size: 11px; font-weight: 700; color: #888; letter-spacing: .5px; }

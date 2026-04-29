@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>항공 예약 정보 입력 — 에어피벗</title>
+  <link rel="stylesheet" th:href="@{/user/css/index.css}" href="/user/css/index.css" />
+  <link rel="stylesheet" th:href="@{/user/css/air_reserve.css}" href="/user/css/air_reserve.css" />
+</head>
+<body class="front" th:attr="data-booking-code=${bookingCode},
+               data-session-member-id=${sessionMemberId},
+               data-session-booker-name=${sessionBookerName},
+               data-session-booker-phone=${sessionBookerPhone},
+               data-session-booker-email=${sessionBookerEmail}">
+  <header th:replace="~{user/top :: top}"></header>
+
+  <main>
+    <div class="yb-container ar-page">
+      <section class="ar-card">
+        <h2 class="ar-title">항공 예약 정보 입력</h2>
+        <p class="ar-desc">예약자 및 탑승객 정보를 입력한 뒤 결제 페이지로 이동합니다.</p>
+      </section>
+
+      <section class="ar-card" id="arSummaryCard">
+        <h3 class="ar-section-title">예약 요약</h3>
+        <div id="arSummaryContent">불러오는 중...</div>
+      </section>
+
+      <section class="ar-card">
+        <h3 class="ar-section-title">예약자 정보</h3>
+
+        <div class="ar-form-grid">
+          <div class="ar-field">
+            <label for="arBookerName">이름</label>
+            <input type="text" id="arBookerName" />
+          </div>
+
+          <div class="ar-field">
+            <label for="arBookerPhone">휴대폰</label>
+            <input type="text" id="arBookerPhone" />
+          </div>
+
+          <div class="ar-field ar-field--full">
+            <label for="arBookerEmail">이메일</label>
+            <input type="email" id="arBookerEmail" />
+          </div>
+        </div>
+      </section>
+
+      <section class="ar-card">
+        <h3 class="ar-section-title">탑승객 정보</h3>
+        <div id="arPassengerContainer"></div>
+      </section>
+
+      <section class="ar-bottom-bar">
+        <div class="ar-bottom-left">
+          <div class="ar-total-label">총 결제 예정 금액</div>
+          <div class="ar-total-value" id="arTotalPrice">0원</div>
+        </div>
+
+        <div class="ar-bottom-right">
+          <button type="button" class="ar-btn ar-btn--line" id="arSaveBtn">정보 저장</button>
+          <button type="button" class="ar-btn ar-btn--primary" id="arGoPaymentBtn">결제 페이지 이동</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer th:replace="~{user/footer :: footer}"></footer>
+
+  <script th:src="@{/user/js/air_reserve.js(v=20260414-payment-step)}"
+          src="/user/js/air_reserve.js?v=20260414-payment-step"
+          defer></script>
+</body>
+</html>

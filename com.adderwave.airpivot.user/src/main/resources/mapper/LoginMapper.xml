@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.adderwave.airpivot.user.mapper.LoginMapper">
+
+<select id="userLogin" resultType="com.adderwave.airpivot.user.dto.Member">
+SELECT * FROM MEMBER WHERE ID=#{ID}
+</select>
+
+<select id="findId" resultType="string">
+SELECT ID FROM MEMBER WHERE NAME=#{name} AND PHONE=#{phone}
+</select>
+
+<select id="findUser" resultType="Integer">
+SELECT COUNT(*) FROM MEMBER WHERE ID=#{id} AND NAME=#{name} AND PHONE=#{phone}
+</select>
+
+<update id="updatePw">
+UPDATE MEMBER SET PASSWORD=#{encodedPw} WHERE ID=#{id}
+</update>
+
+</mapper>

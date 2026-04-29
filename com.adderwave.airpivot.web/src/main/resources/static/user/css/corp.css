@@ -1,0 +1,145 @@
+/* 회사소개 (corp.html) */
+
+.corp-page {
+  padding: 32px 0 56px;
+}
+
+.corp-box {
+  width: 100%;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.corp-inner {
+  padding: 22px 24px 8px;
+  box-sizing: border-box;
+}
+
+.corp-head {
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.corp-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+  color: #111;
+  letter-spacing: -0.02em;
+}
+
+.corp-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.corp-brand-icon {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #1d7eea 0%, #0b5ec4 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(13, 94, 196, 0.25);
+}
+
+.corp-brand-icon svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.corp-brand-name {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.corp-brand-name__blue {
+  color: #0b5ec4;
+}
+
+.corp-brand-name__dark {
+  color: #111;
+}
+
+.corp-body {
+  margin-bottom: 28px;
+}
+
+.corp-body p {
+  margin: 0 0 18px;
+  font-size: 15px;
+  line-height: 1.85;
+  color: #4a4f55;
+  font-weight: 500;
+  text-align: justify;
+  word-break: keep-all;
+}
+
+.corp-body p:last-child {
+  margin-bottom: 0;
+}
+
+.corp-sign {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  margin-bottom: 28px;
+}
+
+.corp-sign-line {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #222;
+}
+
+.corp-sign-img {
+  height: 48px;
+  width: auto;
+  max-width: 160px;
+  object-fit: contain;
+  display: block;
+}
+
+.corp-hero {
+  margin: 0;
+  padding: 0;
+  line-height: 0;
+}
+
+.corp-hero img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media (max-width: 600px) {
+  .corp-inner {
+    padding: 18px 16px 8px;
+  }
+
+  .corp-title {
+    font-size: 20px;
+  }
+
+  .corp-body p {
+    font-size: 14px;
+    text-align: left;
+  }
+
+  .corp-brand-name {
+    font-size: 18px;
+  }
+}

@@ -1,0 +1,182 @@
+/* 바로예약 */
+
+.ord-page {
+  padding: 28px 0 48px;
+}
+
+.ord-panel {
+  background: #ffffff;
+  border: 1px solid #dddddd;
+  border-radius: 12px;
+  padding: 22px 24px 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.ord-title {
+  margin: 0 0 14px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.35px;
+  color: #111827;
+}
+
+.ord-rule {
+  margin: 0 0 20px;
+  padding: 0;
+  border: none;
+  border-top: 1px solid #e5e7eb;
+}
+
+.ord-summary-card {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid #e8e8e8;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.ord-thumb {
+  flex-shrink: 0;
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #e5e7eb;
+}
+
+.ord-summary-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ord-product-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: #111827;
+}
+
+.ord-meta {
+  margin: 0;
+  font-size: 13px;
+  color: #888888;
+  line-height: 1.45;
+}
+
+.ord-item-price {
+  margin: 8px 0 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #111827;
+}
+
+.ord-total {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.ord-total-price {
+  font-weight: 800;
+  color: #0d6efd;
+  margin-left: 6px;
+}
+
+.ord-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ord-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 800;
+  font-family: inherit;
+  text-decoration: none;
+  text-align: center;
+  box-sizing: border-box;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: filter 0.15s, background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.ord-btn--primary {
+  background: #0d6efd;
+  border-color: #0d6efd;
+  color: #ffffff !important;
+}
+
+.ord-btn--primary:hover {
+  filter: brightness(1.06);
+}
+
+.ord-btn--signup {
+  background: #ffffff;
+  border-color: #0d6efd;
+  color: #0d6efd;
+}
+
+.ord-btn--signup:hover {
+  background: #e7f1ff;
+}
+
+.ord-btn--guest {
+  background: #ffffff;
+  border: 1px solid #cccccc;
+  color: #374151;
+}
+
+.ord-btn--guest:hover {
+  border-color: #9ca3af;
+  background: #f9fafb;
+}
+
+.ord-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px rgba(13, 110, 253, 0.4);
+}
+
+@media (max-width: 560px) {
+  .ord-panel {
+    padding: 18px 16px 20px;
+  }
+
+  .ord-summary-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ord-thumb {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    max-height: 200px;
+  }
+
+  .ord-actions {
+    flex-direction: column;
+  }
+
+  .ord-btn {
+    flex: none;
+    width: 100%;
+  }
+}

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>호텔 — AirPivot</title>
+  <link rel="stylesheet" href="/user/css/index.css" />
+  <link href="/user/hotel/dist/css/app.css" rel="stylesheet" />
+</head>
+<body>
+  <div th:replace="~{user/top :: top}"></div>
+
+  <div id="hotel-app"></div>
+
+  <div th:replace="~{user/footer :: footer}"></div>
+
+  <script defer src="/user/hotel/dist/js/chunk-vendors.js"></script>
+  <script defer src="/user/hotel/dist/js/app.js"></script>
+</body>
+</html>

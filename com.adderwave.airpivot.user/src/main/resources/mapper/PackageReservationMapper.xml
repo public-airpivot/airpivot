@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.adderwave.airpivot.user.mapper.PackageReservationMapper">
+   <resultMap id="packageReservationMap" type="com.adderwave.airpivot.user.dto.PackageReservation">
+       <id property="reservationId" column="RESERVATION_ID"/>
+       <result property="reservationCode" column="RESERVATION_CODE"/>
+      
+       <result property="productId" column="PRODUCT_ID"/>
+       <result property="departureId" column="DEPARTURE_ID"/>
+       <result property="memberId" column="MEMBER_ID"/>
+       <result property="reserverName" column="RESERVER_NAME"/>
+       <result property="reserverPhone" column="RESERVER_PHONE"/>
+       <result property="option1Qty" column="OPTION1_QTY"/>
+       <result property="option2Qty" column="OPTION2_QTY"/>
+       <result property="option3Qty" column="OPTION3_QTY"/>
+       <result property="option4Qty" column="OPTION4_QTY"/>
+       <result property="headcount" column="HEADCOUNT"/>
+       <result property="totalPrice" column="TOTAL_PRICE"/>
+       <result property="reservationStatus" column="RESERVATION_STATUS"/>
+       <result property="holdExpiresAt" column="HOLD_EXPIRES_AT"/>
+       <result property="paymentConfirmedAt" column="PAYMENT_CONFIRMED_AT"/>
+       <result property="cancelReason" column="CANCEL_REASON"/>
+       <result property="createdAt" column="CREATED_AT"/>
+       <result property="updatedAt" column="UPDATED_AT"/>
+   </resultMap>
+   <resultMap id="packageTravelerMap" type="com.adderwave.airpivot.user.dto.PackageReservationTraveler">
+       <id property="travelerId" column="TRAVELER_ID"/>
+       <result property="reservationId" column="RESERVATION_ID"/>
+       <result property="travelerType" column="TRAVELER_TYPE"/>
+       <result property="lastNameKo" column="LAST_NAME_KO"/>
+       <result property="firstNameKo" column="FIRST_NAME_KO"/>
+       <result property="lastNameEn" column="LAST_NAME_EN"/>
+       <result property="firstNameEn" column="FIRST_NAME_EN"/>
+       <result property="birthDate" column="BIRTH_DATE"/>
+       <result property="sortOrder" column="SORT_ORDER"/>
+       <result property="createdAt" column="CREATED_AT"/>
+   </resultMap>
+  
+	<select id="countByReservationCode" resultType="int">
+	    SELECT COUNT (*) FROM PACKAGE_RESERVATION WHERE RESERVATION_CODE = #{reservationCode}
+	</select>
+   <sql id="adminReservationWhere">
+	    <where>
+	        <if test="status != null and status != ''">
+	            AND PR.RESERVATION_STATUS = #{status}
+	        </if>
+	
+	        <if test="searchKeyword != null and searchKeyword != ''">
+	            <choose>
+	                <when test='searchType == "reservationId"'>
+	                    AND TO_CHAR(PR.RESERVATION_ID) LIKE '%' || #{searchKeyword} || '%'
+	                </when>
+	                <when test='searchType == "reserverName"'>
+	                    AND PR.RESERVER_NAME LIKE '%' || #{searchKeyword} || '%'
+	                </when>
+	                <when test='searchType == "reserverPhone"'>
+	                    AND PR.RESERVER_PHONE LIKE '%' || #{searchKeyword} || '%'
+	                </when>
+	                <when test='searchType == "memberId"'>
+	                    AND NVL(PR.MEMBER_ID, '비회원') LIKE '%' || #{searchKeyword} || '%'
+	                </when>
+	            </choose>
+	        </if>
+	    </where>
+   </sql>
+   <update id="updateDepartureSeatsForHold">
+       UPDATE PRODUCT_DEPARTURE D
+          SET D.RESERVED_SEATS = D.RESERVED_SEATS + #{count},
+              D.STATUS = CASE
+                           WHEN D.RESERVED_SEATS + #{count} >= D.MAX_SEATS THEN '매진'
+                           ELSE '예약가능'
+                         END,
+              D.UPDATED_AT = SYSTIMESTAMP
+        WHERE D.DEPARTURE_ID = #{departureId}
+          AND D.STATUS = '예약가능'
+          AND D.RESERVED_SEATS + #{count} &lt;= D.MAX_SEATS
+          AND EXISTS (
+              SELECT 1
+                FROM PRODUCT P
+               WHERE P.PRODUCT_ID = D.PRODUCT_ID
+                 AND P.STATUS = '판매중'
+                 AND P.VISIBLE = 'Y'
+                 AND P.DELETED_AT IS NULL
+          )
+   </update>
+   <update id="updateDepartureSeatsForRelease">
+       UPDATE PRODUCT_DEPARTURE
+          SET RESERVED_SEATS = RESERVED_SEATS - #{count},
+              STATUS = '예약가능',
+              UPDATED_AT = SYSTIMESTAMP
+        WHERE DEPARTURE_ID = #{departureId}
+          AND RESERVED_SEATS &gt;= #{count}
+   </update>
+   <insert id="insertPackageReservation" parameterType="com.adderwave.airpivot.user.dto.PackageReservation">
+   <selectKey keyProperty="reservationId" resultType="long" order="BEFORE">
+       SELECT PACKAGE_RESERVATION_SEQ.NEXTVAL FROM DUAL
+   </selectKey>
+	    INSERT INTO PACKAGE_RESERVATION (
+	        RESERVATION_ID, RESERVATION_CODE, PRODUCT_ID, DEPARTURE_ID, MEMBER_ID, RESERVER_NAME, RESERVER_PHONE, RESERVER_EMAIL, OPTION1_QTY,
+	        OPTION2_QTY, OPTION3_QTY, OPTION4_QTY, HEADCOUNT, TOTAL_PRICE, RESERVATION_STATUS, HOLD_EXPIRES_AT, CREATED_AT, UPDATED_AT
+	    ) VALUES (#{reservationId}, #{reservationCode}, #{productId}, #{departureId}, #{memberId, jdbcType=VARCHAR},
+	        #{reserverName}, #{reserverPhone}, #{reserverEmail, jdbcType=VARCHAR}, #{option1Qty}, #{option2Qty}, #{option3Qty},
+	        #{option4Qty}, #{headcount}, #{totalPrice}, #{reservationStatus}, #{holdExpiresAt, jdbcType=TIMESTAMP},
+	        SYSTIMESTAMP, SYSTIMESTAMP
+	    )
+	</insert>
+   <insert id="insertPackageReservationTraveler" parameterType="com.adderwave.airpivot.user.dto.PackageReservationTraveler">
+       <selectKey keyProperty="travelerId" resultType="long" order="BEFORE">
+           SELECT PACKAGE_RESERVATION_TRAVELER_SEQ.NEXTVAL FROM DUAL
+       </selectKey>
+       INSERT INTO PACKAGE_RESERVATION_TRAVELER (TRAVELER_ID, RESERVATION_ID, TRAVELER_TYPE, LAST_NAME_KO, FIRST_NAME_KO,
+           LAST_NAME_EN, FIRST_NAME_EN, BIRTH_DATE, SORT_ORDER, CREATED_AT
+       ) VALUES (
+           #{travelerId}, #{reservationId}, #{travelerType}, #{lastNameKo}, #{firstNameKo}, #{lastNameEn}, #{firstNameEn}, #{birthDate}, #{sortOrder}, SYSTIMESTAMP
+       )
+   </insert>
+   <select id="selectPackageReservationById" resultMap="packageReservationMap">
+       SELECT
+           RESERVATION_ID, RESERVATION_CODE, PRODUCT_ID, DEPARTURE_ID, MEMBER_ID, RESERVER_NAME, RESERVER_PHONE, OPTION1_QTY, OPTION2_QTY, OPTION3_QTY,
+           OPTION4_QTY, HEADCOUNT, TOTAL_PRICE, RESERVATION_STATUS, HOLD_EXPIRES_AT, PAYMENT_CONFIRMED_AT,
+           CANCEL_REASON, CREATED_AT, UPDATED_AT
+       FROM PACKAGE_RESERVATION
+       WHERE RESERVATION_ID = #{reservationId}
+   </select>
+   <select id="selectPackageReservationTravelersByReservationId" resultMap="packageTravelerMap">
+       SELECT
+           TRAVELER_ID, RESERVATION_ID, TRAVELER_TYPE, LAST_NAME_KO, FIRST_NAME_KO, LAST_NAME_EN, FIRST_NAME_EN,
+           BIRTH_DATE, SORT_ORDER, CREATED_AT
+       FROM PACKAGE_RESERVATION_TRAVELER
+       WHERE RESERVATION_ID = #{reservationId}
+       ORDER BY SORT_ORDER ASC
+   </select>
+  
+  
+  
+  
+  
+   <select id="selectAdminPackageReservationCount" resultType="int">
+       SELECT COUNT(*)
+		    FROM PACKAGE_RESERVATION PR
+		    JOIN PRODUCT_DEPARTURE PD
+		      ON PD.DEPARTURE_ID = PR.DEPARTURE_ID
+		    LEFT JOIN PRODUCT P
+		      ON P.PRODUCT_ID = PR.PRODUCT_ID
+		<include refid="adminReservationWhere"/>
+   </select>
+   <select id="selectAdminPackageReservationList" resultType="hashmap">
+	    SELECT
+	        PR.RESERVATION_ID AS "reservation_id",
+	        PR.RESERVATION_CODE AS "reservation_code",
+	        PR.PRODUCT_ID AS "product_id",
+	        PR.DEPARTURE_ID AS "departure_id",
+	        TO_CHAR(PD.DEPARTURE_DATE, 'YYYY-MM-DD') AS "departure_date",
+	        NVL(PD.DEPARTURE_TIME, '추후 안내') AS "departure_time",
+	       
+	        CASE
+           WHEN PR.MEMBER_ID IS NULL OR TRIM(PR.MEMBER_ID) = '' THEN '비회원'
+           ELSE '회원'
+       	END AS "member_type",
+	
+	        NVL(PR.MEMBER_ID, '비회원') AS "member_id",
+	        PR.RESERVER_NAME AS "reserver_name",
+	        PR.RESERVER_PHONE AS "reserver_phone",
+	        CAST(NULL AS VARCHAR2(100)) AS "reserver_email",
+	
+	        PR.HEADCOUNT AS "headcount",
+	        PR.TOTAL_PRICE AS "total_price",
+	        PR.RESERVATION_STATUS AS "reservation_status",
+	        TO_CHAR(PR.HOLD_EXPIRES_AT, 'YYYY-MM-DD HH24:MI:SS') AS "hold_expires_at",
+	        TO_CHAR(PR.PAYMENT_CONFIRMED_AT, 'YYYY-MM-DD HH24:MI:SS') AS "payment_confirmed_at",
+	        TO_CHAR(PR.CREATED_AT, 'YYYY-MM-DD HH24:MI:SS') AS "created_at",
+	        TO_CHAR(PR.UPDATED_AT, 'YYYY-MM-DD HH24:MI:SS') AS "updated_at",
+	
+	        NVL(P.NAME, '상품ID ' || TO_CHAR(PR.PRODUCT_ID)) AS "product_name",
+	        NVL(P.SUBTITLE, '') AS "product_subtitle",
+	        NVL(P.THUMBNAIL, '') AS "product_thumbnail"
+	    FROM PACKAGE_RESERVATION PR
+	    JOIN PRODUCT_DEPARTURE PD
+	      ON PD.DEPARTURE_ID = PR.DEPARTURE_ID
+	    LEFT JOIN PRODUCT P
+	      ON P.PRODUCT_ID = PR.PRODUCT_ID
+	    <include refid="adminReservationWhere"/>
+	    ORDER BY PR.RESERVATION_ID DESC
+	    OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+	</select>
+   <select id="selectAdminPackageReservationDetail" resultType="hashmap">
+	    SELECT
+	        PR.RESERVATION_ID AS "reservation_id",
+	        PR.RESERVATION_CODE AS "reservation_code",
+	        PR.PRODUCT_ID AS "product_id",
+	        PR.DEPARTURE_ID AS "departure_id",
+	        TO_CHAR(PD.DEPARTURE_DATE, 'YYYY-MM-DD') AS "departure_date",
+	        NVL(PD.DEPARTURE_TIME, '추후 안내') AS "departure_time",
+	       
+	        CASE
+           WHEN PR.MEMBER_ID IS NULL OR TRIM(PR.MEMBER_ID) = '' THEN '비회원'
+           ELSE '회원'
+       	END AS "member_type",
+	
+	        NVL(PR.MEMBER_ID, '비회원') AS "member_id",
+	        PR.RESERVER_NAME AS "reserver_name",
+	        PR.RESERVER_PHONE AS "reserver_phone",
+	        CAST(NULL AS VARCHAR2(100)) AS "reserver_email",
+	
+	        PR.OPTION1_QTY AS "option1_qty",
+	        PR.OPTION2_QTY AS "option2_qty",
+	        PR.OPTION3_QTY AS "option3_qty",
+	        PR.OPTION4_QTY AS "option4_qty",
+	        PR.HEADCOUNT AS "headcount",
+	        PR.TOTAL_PRICE AS "total_price",
+	        PR.RESERVATION_STATUS AS "reservation_status",
+	        NVL(PR.CANCEL_REASON, '') AS "cancel_reason",
+	
+	        TO_CHAR(PR.HOLD_EXPIRES_AT, 'YYYY-MM-DD HH24:MI:SS') AS "hold_expires_at",
+	        TO_CHAR(PR.PAYMENT_CONFIRMED_AT, 'YYYY-MM-DD HH24:MI:SS') AS "payment_confirmed_at",
+	        TO_CHAR(PR.CREATED_AT, 'YYYY-MM-DD HH24:MI:SS') AS "created_at",
+	        TO_CHAR(PR.UPDATED_AT, 'YYYY-MM-DD HH24:MI:SS') AS "updated_at",
+	
+	        NVL(P.NAME, '상품ID ' || TO_CHAR(PR.PRODUCT_ID)) AS "product_name",
+	        NVL(P.SUBTITLE, '') AS "product_subtitle",
+	        NVL(P.THUMBNAIL, '') AS "product_thumbnail"
+	    FROM PACKAGE_RESERVATION PR
+	    JOIN PRODUCT_DEPARTURE PD
+	      ON PD.DEPARTURE_ID = PR.DEPARTURE_ID
+	    LEFT JOIN PRODUCT P
+	      ON P.PRODUCT_ID = PR.PRODUCT_ID
+	    WHERE PR.RESERVATION_ID = #{reservationId}
+	</select>
+   <update id="updatePackageReservationToPaid">
+       UPDATE PACKAGE_RESERVATION
+          SET RESERVATION_STATUS = '결제완료',
+              PAYMENT_CONFIRMED_AT = SYSTIMESTAMP,
+              HOLD_EXPIRES_AT = NULL,
+              UPDATED_AT = SYSTIMESTAMP
+        WHERE RESERVATION_ID = #{reservationId}
+          AND RESERVATION_STATUS = '결제대기'
+   </update>
+   <update id="updatePackageReservationToUserCanceled">
+       UPDATE PACKAGE_RESERVATION
+          SET RESERVATION_STATUS = '사용자취소',
+              CANCEL_REASON = #{cancelReason},
+              HOLD_EXPIRES_AT = NULL,
+              UPDATED_AT = SYSTIMESTAMP
+        WHERE RESERVATION_ID = #{reservationId}
+          AND RESERVATION_STATUS = '결제대기'
+   </update>
+   <update id="updatePackageReservationToAutoCanceled">
+       UPDATE PACKAGE_RESERVATION
+          SET RESERVATION_STATUS = '자동취소',
+              CANCEL_REASON = #{cancelReason},
+              HOLD_EXPIRES_AT = NULL,
+              UPDATED_AT = SYSTIMESTAMP
+        WHERE RESERVATION_ID = #{reservationId}
+          AND RESERVATION_STATUS = '결제대기'
+   </update>
+   <update id="updateAdminPackageReservationStatus">
+       UPDATE PACKAGE_RESERVATION
+          SET RESERVATION_STATUS = #{reservationStatus},
+              HOLD_EXPIRES_AT = #{holdExpiresAt, jdbcType=TIMESTAMP},
+              PAYMENT_CONFIRMED_AT = CASE
+                                       WHEN #{reservationStatus} = '결제완료' THEN SYSTIMESTAMP
+                                       ELSE NULL
+                                     END,
+              CANCEL_REASON = NULL,
+              UPDATED_AT = SYSTIMESTAMP
+        WHERE RESERVATION_ID = #{reservationId}
+          AND RESERVATION_STATUS NOT IN ('사용자취소', '자동취소', '관리자취소')
+   </update>
+   <update id="updatePackageReservationToAdminCanceled">
+       UPDATE PACKAGE_RESERVATION
+          SET RESERVATION_STATUS = '관리자취소',
+              CANCEL_REASON = #{cancelReason},
+              HOLD_EXPIRES_AT = NULL,
+              UPDATED_AT = SYSTIMESTAMP
+        WHERE RESERVATION_ID = #{reservationId}
+          AND RESERVATION_STATUS NOT IN ('사용자취소', '자동취소', '관리자취소')
+   </update>
+   <select id="selectExpiredPendingPackageReservations" resultMap="packageReservationMap">
+       SELECT
+           RESERVATION_ID, PRODUCT_ID, DEPARTURE_ID, MEMBER_ID, RESERVER_NAME, RESERVER_PHONE, OPTION1_QTY, OPTION2_QTY,
+           OPTION3_QTY, OPTION4_QTY, HEADCOUNT, TOTAL_PRICE, RESERVATION_STATUS, HOLD_EXPIRES_AT, PAYMENT_CONFIRMED_AT, CANCEL_REASON,
+           CREATED_AT, UPDATED_AT
+       FROM PACKAGE_RESERVATION
+       WHERE RESERVATION_STATUS = '결제대기'
+         AND HOLD_EXPIRES_AT IS NOT NULL
+         AND HOLD_EXPIRES_AT &lt; SYSTIMESTAMP
+   </select>
+  
+   <select id="selectPackageReservationViewById" resultType="hashmap">
+   SELECT PR.RESERVATION_ID AS "reservation_id",
+          NVL(PR.RESERVATION_CODE, 'PKG-' || TO_CHAR(PR.RESERVATION_ID)) AS "reservation_code",
+          PR.PRODUCT_ID AS "product_id",
+          PR.DEPARTURE_ID AS "departure_id",
+          PR.MEMBER_ID AS "member_id",
+          PR.RESERVER_NAME AS "reserver_name",
+          PR.RESERVER_PHONE AS "reserver_phone",
+          PR.RESERVER_EMAIL AS "reserver_email",
+          PR.OPTION1_QTY AS "option1_qty",
+          PR.OPTION2_QTY AS "option2_qty",
+          PR.OPTION3_QTY AS "option3_qty",
+          PR.OPTION4_QTY AS "option4_qty",
+          PR.HEADCOUNT AS "headcount",
+          PR.TOTAL_PRICE AS "total_price",
+          PR.RESERVATION_STATUS AS "reservation_status",
+          TO_CHAR(PR.HOLD_EXPIRES_AT, 'YYYY-MM-DD HH24:MI:SS') AS "hold_expires_at",
+          TO_CHAR(PR.PAYMENT_CONFIRMED_AT, 'YYYY-MM-DD HH24:MI:SS') AS "payment_confirmed_at",
+          PR.CANCEL_REASON AS "cancel_reason",
+          TO_CHAR(PR.CREATED_AT, 'YYYY-MM-DD HH24:MI:SS') AS "created_at",
+          TO_CHAR(PR.UPDATED_AT, 'YYYY-MM-DD HH24:MI:SS') AS "updated_at",
+          NVL(P.NAME, '상품명 미확인') AS "product_name",
+          NVL(P.SUBTITLE, '') AS "product_subtitle",
+          NVL(P.THUMBNAIL, '') AS "product_thumbnail",
+          TO_CHAR(PD.DEPARTURE_DATE, 'YYYY-MM-DD') AS "departure_date",
+          NVL(PD.DEPARTURE_TIME, '추후 안내') AS "departure_time",
+          GREATEST(NVL(PD.MAX_SEATS, 0) - NVL(PD.RESERVED_SEATS, 0), 0) AS "remaining_seats"
+     FROM PACKAGE_RESERVATION PR
+     JOIN PRODUCT_DEPARTURE PD
+       ON PD.DEPARTURE_ID = PR.DEPARTURE_ID
+     LEFT JOIN PRODUCT P
+       ON P.PRODUCT_ID = PR.PRODUCT_ID
+    WHERE PR.RESERVATION_ID = #{reservationId}
+	</select>
+  
+</mapper>

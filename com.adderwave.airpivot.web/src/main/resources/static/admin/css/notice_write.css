@@ -1,0 +1,170 @@
+/* 공지사항 등록 (notice_write.html) */
+
+.nw-form {
+  margin-bottom: 24px;
+}
+
+.nw-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
+}
+
+.nw-field--full {
+  grid-column: 1 / -1;
+}
+
+.nw-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-sub);
+}
+
+.nw-input {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text-main);
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.nw-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.nw-textarea {
+  width: 100%;
+  min-height: 200px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text-main);
+  line-height: 1.5;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.nw-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* CKEditor 영역이 섹션 너비에 맞도록 */
+.nw-field--full .cke {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.nw-file {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  padding: 10px 12px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text-main);
+  background: #fafafa;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.nw-file::file-selector-button {
+  margin-right: 12px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.nw-file::file-selector-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.nw-hint {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--text-sub);
+  line-height: 1.5;
+}
+
+.nw-file-err {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #dc2626;
+}
+
+.nw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.nw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text-main);
+  font-size: 14px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.nw-btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.nw-btn--primary:hover {
+  filter: brightness(0.95);
+}
+
+.nw-btn--ghost:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@media (max-width: 720px) {
+  .nw-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .nw-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .nw-btn {
+    width: 100%;
+  }
+}

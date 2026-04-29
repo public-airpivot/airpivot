@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>메인 레이아웃 관리 — AirPivot 관리자</title>
+    <link rel="stylesheet" href="./css/index.css" />
+    <link rel="stylesheet" href="./css/homepage.css" />
+    <style>
+      .hp-section { scroll-margin-top: 80px; }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+        <p class="hp-page-title">메인 화면의 구조, 노출 순서, 주요 비주얼 요소를 한곳에서 관리합니다.</p>
+
+        <section class="hp-section" id="section-gnb">
+          <h3 class="hp-section-title">GNB 기획상품 메뉴</h3>
+          <p class="hp-section-desc">사용자 상단 GNB에 노출되는 기획상품 메뉴 구성을 관리합니다.</p>
+          <button type="button" class="hp-btn hp-btn--primary" onclick="location.href='/admin/product-category'">기획상품 메뉴·지역 관리</button>
+
+          <div class="hp-gnb-mock" aria-label="현재 사용자 사이트 상단 GNB 카테고리 미리보기"
+               style="margin-top:12px; background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:18px 24px; display:flex; flex-wrap:wrap; align-items:center; gap:10px 22px; font-size:15px; color:#1a0f36; font-weight:600; line-height:1.4;">
+            <span>숙소</span>
+            <span>항공</span>
+            <span>KTX</span>
+            <span aria-hidden="true" style="color:#d1d5db; font-weight:400;">|</span>
+            <span th:each="c : ${categories}" th:text="${c['category_name']}"></span>
+            <span th:if="${#lists.isEmpty(categories)}" style="color:#999; font-weight:400;">등록된 기획상품 카테고리가 없습니다.</span>
+          </div>
+        </section>
+
+        <section class="hp-section" id="section-hero">
+          <h3 class="hp-section-title">메인 히어로 관리</h3>
+          <p class="hp-section-desc">메인/결과 페이지 상단의 대형 배경 이미지를 숙소/항공/KTX/기획상품 탭별로 관리합니다. 1차 히어로(메인 검색창)와 2차 히어로(결과 페이지 상단) 합쳐 8개 슬롯이며, 업로드한 이미지는 자동으로 webp로 변환 저장됩니다.</p>
+          <button type="button" class="hp-btn hp-btn--primary" onclick="location.href='/admin/hero'">메인 히어로 관리</button>
+          <div id="heroPreview" class="hp-hero-preview" aria-label="현재 메인 1차 히어로(숙소 탭)" style="margin-top:12px;"></div>
+        </section>
+
+        <section class="hp-section" id="section-md">
+          <h3 class="hp-section-title">MD추천상품 설정</h3>
+          <p class="hp-section-desc">메인에 노출할 MD추천 상품을 구성합니다.</p>
+          <button type="button" class="hp-btn hp-btn--primary" onclick="location.href='/admin/md-product'">MD추천상품 관리</button>
+
+          <div class="hp-md-preview" aria-label="MD추천상품 미리보기">
+            <div class="hp-md-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+              <a th:href="@{/admin/product-view(id=${d['product_id']})}" class="hp-md-card" th:each="d : ${mdList}" style="text-decoration:none; color:inherit;">
+                <div class="hp-md-card-media" th:if="${d['product_thumbnail'] != null}">
+                  <img th:src="${d['product_thumbnail']}" alt="" width="480" height="360" loading="lazy" />
+                </div>
+                <div class="hp-md-card-media" th:if="${d['product_thumbnail'] == null}">
+                  <img src="https://picsum.photos/seed/default/480/360" alt="" width="480" height="360" loading="lazy" />
+                </div>
+                <div class="hp-md-card-body">
+                  <span class="hp-md-status" th:text="${d['product_status']}">판매중</span>
+                  <h4 class="hp-md-title" th:text="${d['product_name']}"></h4>
+                  <div class="hp-md-tags">
+                    <span class="hp-md-tag" th:if="${d['category_name']}" th:text="${d['category_name']}"></span>
+                    <span class="hp-md-tag" th:if="${d['product_subtitle']}" th:text="${d['product_subtitle']}"></span>
+                  </div>
+                </div>
+              </a>
+            </div>
+            <p th:if="${#lists.isEmpty(mdList)}" style="color:#999; font-size:14px; padding:20px;">등록된 MD추천상품이 없습니다.</p>
+          </div>
+        </section>
+
+        <section class="hp-section" id="section-hotel-themes">
+          <h3 class="hp-section-title">메인 숙소테마 노출 관리</h3>
+          <p class="hp-section-desc">숙소관리에서 만든 추천숙소 테마로 만든 섹션들 중 사용자 메인화면에 노출할 섹션과 노출 순서를 지정합니다. 섹션 자체 생성/수정/삭제는 <a th:href="@{/admin/hotel/sections}" style="text-decoration:underline;">숙소관리</a>에서 진행합니다.</p>
+          <button type="button" class="hp-btn hp-btn--primary" onclick="location.href='/admin/homepage/hotel-sections'">호텔 추천 메인 노출 관리</button>
+          <div id="hotelSectionsPreview" class="hp-cat-preview" aria-label="현재 메인 노출 중 호텔 추천 섹션" style="margin-top:12px;"></div>
+        </section>
+
+        <section class="hp-section" id="section-main-banner">
+          <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 16px;">
+            <div>
+              <h3 class="hp-section-title" style="margin-bottom: 8px;">메인 롤링이미지</h3>
+              <p class="hp-section-desc" style="margin-bottom: 0;">메인 상단 롤링 배너 이미지와 문구를 최대 5개까지 설정할 수 있습니다.</p>
+            </div>
+            <button type="button" class="hp-btn hp-btn--primary" onclick="location.href='/admin/banner-new'">메인 롤링이미지 등록</button>
+          </div>
+
+          <div class="hp-table-wrap">
+            <table class="hp-table">
+              <thead>
+                <tr>
+                  <th>번호</th>
+                  <th>이미지</th>
+                  <th>링크 URL</th>
+                  <th>노출여부</th>
+                  <th>설정관리</th>
+                </tr>
+              </thead>
+              <tbody id="bannerListBody">
+              </tbody>
+            </table>
+          </div>
+          <p class="hp-hint">※ 롤링이미지는 최대 5개까지 등록 가능합니다.</p>
+        </section>
+
+        <section class="hp-section" id="section-live">
+          <h3 class="hp-section-title">PIVOT LIVE! 관리</h3>
+          <p class="hp-section-desc">메인 PIVOT LIVE! 영역에 노출할 영상과 연결 상품을 관리합니다.</p>
+          <button type="button" class="hp-btn hp-btn--primary" onclick="location.href='/admin/live-videos'">PIVOT LIVE! 관리</button>
+          <div id="livePreview" class="hp-cat-preview" aria-label="현재 노출 중 PIVOT LIVE! 영상" style="margin-top:12px;"></div>
+        </section>
+
+        <section class="hp-section" id="section-ad-banner">
+          <h3 class="hp-section-title">메인 하단 배너</h3>
+          <p class="hp-section-desc">메인 화면 하단에 노출되는 배너를 관리합니다.</p>
+          <button type="button" class="hp-btn hp-btn--primary" onclick="location.href='/admin/ad-banner'">AD 배너 관리</button>
+          <div id="adPreview" class="hp-ad-preview" aria-label="AD 배너 미리보기">
+          </div>
+        </section>
+
+        <section class="hp-section" id="section-fl-banner">
+          <h3 class="hp-section-title">우측 플로팅 배너 관리</h3>
+          <p class="hp-section-desc">우측 플로팅 영역에 노출되는 배너를 관리합니다.</p>
+          <button type="button" class="hp-btn hp-btn--primary" onclick="location.href='/admin/fl-banner'">FL 배너 관리</button>
+          <div id="flPreview" class="hp-ad-preview" aria-label="AD 배너 미리보기">
+          </div>
+        </section>
+
+        <section class="hp-section" id="section-popup">
+		  <h3 class="hp-section-title">팝업관리</h3>
+		  <p class="hp-section-desc">메인 페이지 진입 시 노출되는 팝업을 관리합니다.</p>
+		  <button type="button" class="hp-btn hp-btn--primary" onclick="location.href='/admin/popup'">팝업 관리</button>
+		  <div id="popupPreview" class="hp-ad-preview" aria-label="팝업 이미지 미리보기"></div>
+		</section>
+      </main>
+      
+    </div>
+  </body>
+  <script>
+  const userApiBase = `${window.location.protocol}//${window.location.hostname}:14579`;
+  const apiApiBase = `${window.location.protocol}//${window.location.hostname}:14580`;
+
+  document.addEventListener('DOMContentLoaded', () => {
+	    loadBannerList('MAIN');
+	    loadBannerPreview('AD', 'adPreview');
+	    loadBannerPreview('FL', 'flPreview');
+	    loadHeroPreview();
+	    loadMainHotelSectionsPreview();
+	    loadLivePreview();
+	    loadPopupPreview();
+	});
+
+  function pickField(obj, ...keys) {
+      for (const k of keys) {
+          if (obj[k] != null) return obj[k];
+          const lower = k.toLowerCase();
+          if (obj[lower] != null) return obj[lower];
+          const upper = k.toUpperCase();
+          if (obj[upper] != null) return obj[upper];
+      }
+      return null;
+  }
+
+  function loadHeroPreview() {
+      fetch(`${userApiBase}/banner/hero`)
+      .then(res => res.json())
+      .then(data => {
+          const container = document.getElementById('heroPreview');
+          if (!container) return;
+          container.innerHTML = '';
+          const fallbackImage = '/user/images/airpivot_hero1.png';
+          const list = Array.isArray(data) ? data : [];
+          const item = list.find(d => {
+              const tab = pickField(d, 'btab');
+              const layer = pickField(d, 'blayer');
+              return String(tab).toLowerCase() === 'hotel' && String(layer).toLowerCase() === 'primary';
+          });
+          const img = document.createElement('img');
+          const bimg = item ? (pickField(item, 'bimg') || '').toString().trim() : '';
+          img.src = bimg ? `${userApiBase}${bimg}` : fallbackImage;
+          img.alt = bimg ? '메인 1차 히어로(숙소 탭)' : '기본 메인 1차 히어로(숙소 탭)';
+          img.loading = 'lazy';
+          img.style.maxWidth = '480px';
+          img.style.width = '100%';
+          img.style.height = 'auto';
+          img.style.borderRadius = '8px';
+          img.style.border = '1px solid #eee';
+          img.style.objectFit = 'cover';
+          container.appendChild(img);
+      })
+      .catch(err => console.error('hero 로드 실패:', err));
+  }
+
+  function loadMainHotelSectionsPreview() {
+      fetch(`${apiApiBase}/api/hotel/admin/display/sections`)
+      .then(res => res.json())
+      .then(data => {
+          const container = document.getElementById('hotelSectionsPreview');
+          if (!container) return;
+          container.innerHTML = '';
+          const list = Array.isArray(data) ? data : [];
+          const visible = list
+              .filter(s => s.showOnMain === true || s.showOnMain === 'Y')
+              .sort((a, b) => (a.mainDisplayOrder || 0) - (b.mainDisplayOrder || 0));
+          if (visible.length === 0) {
+              container.innerHTML = '<p style="color:#999;font-size:14px;padding:12px;">메인에 노출 중인 추천 섹션이 없습니다.</p>';
+              return;
+          }
+          const ul = document.createElement('ul');
+          ul.className = 'hp-cat-list';
+          visible.forEach((s, i) => {
+              const li = document.createElement('li');
+              li.className = 'hp-cat-row';
+              const order = s.mainDisplayOrder || (i + 1);
+              const title = s.title || '(제목 없음)';
+              li.innerHTML = `<span class="hp-cat-name">${order}. ${escapeHtml(title)}</span>`;
+              ul.appendChild(li);
+          });
+          container.appendChild(ul);
+      })
+      .catch(err => console.error('hotel sections 로드 실패:', err));
+  }
+
+  function loadLivePreview() {
+      fetch(`${userApiBase}/live-videos/display`)
+      .then(res => res.json())
+      .then(data => {
+          const container = document.getElementById('livePreview');
+          if (!container) return;
+          container.innerHTML = '';
+          const list = Array.isArray(data) ? data : [];
+          if (list.length === 0) {
+              container.innerHTML = '<p style="color:#999;font-size:14px;padding:12px;">노출 중인 PIVOT LIVE! 영상이 없습니다.</p>';
+              return;
+          }
+          const ul = document.createElement('ul');
+          ul.className = 'hp-cat-list';
+          list.forEach((v, i) => {
+              const li = document.createElement('li');
+              li.className = 'hp-cat-row';
+              const order = pickField(v, 'displayOrder') || (i + 1);
+              const title = pickField(v, 'title') || '(제목 없음)';
+              li.innerHTML = `<span class="hp-cat-name">${order}. ${escapeHtml(String(title))}</span>`;
+              ul.appendChild(li);
+          });
+          container.appendChild(ul);
+      })
+      .catch(err => console.error('live videos 로드 실패:', err));
+  }
+
+  function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function loadBannerList(btype) {
+      const bannerApiUrl = `${window.location.protocol}//${window.location.hostname}:14579/banner`;
+      
+      fetch(`${bannerApiUrl}/${btype}`)
+      .then(res => res.json())
+      .then(data => {
+          const tbody = document.getElementById('bannerListBody');
+          tbody.innerHTML = '';
+          
+          if (data.length === 0) {
+              tbody.innerHTML = '<tr><td colspan="5" class="hp-center">등록된 배너가 없습니다.</td></tr>';
+              return;
+          }
+
+          data.forEach((banner, index) => {
+              const tr = document.createElement('tr');
+              const serverBase = `${window.location.protocol}//${window.location.hostname}:14579`;
+              const fullImgPath = `${serverBase}${banner.bimg}`;
+              
+              const useStatus = banner.buse === 'Y' ? '노출' : '비노출';
+              
+              tr.innerHTML = `
+                  <td class="hp-center">${index + 1}</td>
+                  <td class="hp-thumb-cell">
+                      <img src="${fullImgPath}" alt="배너" style="max-width: 80px; height: auto; border-radius: 4px;">
+                  </td>
+                  <td class="hp-url">${banner.burl || '-'}</td>
+                  <td class="hp-center">${useStatus}</td>
+                  <td class="hp-center">
+                      <button type="button" class="hp-btn hp-btn--ghost" onclick="location.href='/admin/banner/detail?bidx=${banner.bidx}'">수정</button>
+                      <button type="button" class="hp-btn hp-btn--ghost" style="color: #dc3545;" onclick="deleteBanner(${banner.bidx})">삭제</button>
+                  </td>
+              `;
+              tbody.appendChild(tr);
+          });
+      })
+      .catch(err => {
+          console.error('목록 로드 실패:', err);
+      });
+  }
+  
+  function loadBannerPreview(btype, targetId) {
+	    const bannerApiUrl = `${window.location.protocol}//${window.location.hostname}:14579/banner`;
+	    const serverBase = `${window.location.protocol}//${window.location.hostname}:14579`;
+
+	    fetch(`${bannerApiUrl}/${btype}`)
+	    .then(res => res.json())
+	    .then(data => {
+	        const container = document.getElementById(targetId);
+	        if (!container) return;
+
+	        container.innerHTML = '';
+
+	        if (data.length === 0) {
+	            container.innerHTML = '<p style="color:#999; font-size:14px; padding:20px;">등록된 데이터가 없습니다.</p>';
+	            return;
+	        }
+
+	        data.forEach((banner) => {
+	            const img = document.createElement('img');
+	            img.src = `${serverBase}${banner.bimg}`;
+	            img.alt = btype + " 미리보기";
+	            img.style.width = '300px';
+	            img.style.height = 'auto';
+	            img.style.maxHeight = '100px';
+	            img.style.marginRight = '12px';
+	            img.style.objectFit = 'contain';
+	            img.style.borderRadius = '6px';
+	            img.style.border = '1px solid #eee';
+
+	            container.appendChild(img);
+	        });
+	    })
+	    .catch(err => console.error(`${btype} 로드 실패:`, err));
+	}
+  
+  function deleteBanner(bidx) {
+	    if (!confirm("정말 이 배너를 삭제하시겠습니까?\n삭제 후에는 복구할 수 없습니다.")) {
+	        return;
+	    }
+
+	    const serverBase = `${window.location.protocol}//${window.location.hostname}:14579`;
+
+	    fetch(`${serverBase}/banner/${bidx}`, {
+	        method: 'DELETE',
+	    })
+	    .then(res => {
+	        if (!res.ok) {
+	            throw new Error("삭제 작업 중 오류가 발생했습니다.");
+	        }
+	        
+	        alert("정상적으로 삭제되었습니다.");
+	        location.reload(); 
+	    })
+	    .catch(err => {
+	        console.error(err);
+	        alert("삭제 실패: " + err.message);
+	    });
+	}
+  
+  function loadPopupPreview() {
+	    fetch(`${userApiBase}/popups/active`)
+	    .then(res => {
+	        if (!res.ok) {
+	            throw new Error('팝업 목록 조회 실패');
+	        }
+	        return res.json();
+	    })
+	    .then(data => {
+	        const container = document.getElementById('popupPreview');
+	        if (!container) return;
+
+	        container.innerHTML = '';
+
+	        if (!Array.isArray(data) || data.length === 0) {
+	            container.innerHTML = '<p style="color:#999; font-size:14px; padding:20px;">현재 활성화된 팝업이 없습니다.</p>';
+	            return;
+	        }
+
+	        data.forEach(popup => {
+	            const imagePath = popup.imagePath || popup.IMAGE_PATH;
+	            if (!imagePath) return;
+
+	            const imgUrl = /^https?:\/\//.test(imagePath)
+	                ? imagePath
+	                : `${userApiBase}${imagePath}`;
+
+	            const img = document.createElement('img');
+	            img.src = imgUrl;
+	            img.alt = '팝업 이미지';
+	            img.width = 300;
+	            img.height = 300;
+	            img.loading = 'lazy';
+	            img.style.width = '300px';
+	            img.style.height = '300px';
+	            img.style.objectFit = 'contain';
+	            img.style.marginRight = '12px';
+	            img.style.marginBottom = '12px';
+	            img.style.border = '1px solid #eee';
+	            img.style.borderRadius = '6px';
+	            img.style.background = '#fff';
+
+	            container.appendChild(img);
+	        });
+
+	        if (container.innerHTML.trim() === '') {
+	            container.innerHTML = '<p style="color:#999; font-size:14px; padding:20px;">팝업 이미지 경로가 없습니다.</p>';
+	        }
+	    })
+	    .catch(err => {
+	        console.error('popup 로드 실패:', err);
+	        const container = document.getElementById('popupPreview');
+	        if (container) {
+	            container.innerHTML = '<p style="color:#dc3545; font-size:14px; padding:20px;">팝업 미리보기를 불러오지 못했습니다.</p>';
+	        }
+	    });
+	}
+  </script>
+</html>
+

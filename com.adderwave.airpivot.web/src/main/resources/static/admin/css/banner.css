@@ -1,0 +1,235 @@
+/* 배너 관리 — 편집 패널 */
+
+.bn-panel {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 22px 22px;
+  margin-bottom: 16px;
+}
+
+.bn-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(300px, 1fr);
+  gap: 24px 28px;
+  align-items: start;
+}
+
+.bn-col--visual {
+  min-width: 0;
+}
+
+.bn-visual-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-bottom: 12px;
+}
+
+.bn-visual-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.bn-req {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+.bn-visual-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.bn-info {
+  display: inline-flex;
+  color: #9ca3af;
+}
+
+.bn-info-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.bn-visual-frame {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #f3f4f6;
+  line-height: 0;
+}
+
+.bn-visual-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  vertical-align: middle;
+}
+
+/* 오른쪽: 테두리 안 상단 라벨 필드 */
+.bn-col--form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.bn-field--stack {
+  position: relative;
+  display: block;
+  margin: 0;
+  padding: 16px 12px 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.bn-field-cap {
+  position: absolute;
+  top: -9px;
+  left: 10px;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9ca3af;
+  background: #ffffff;
+  line-height: 1.2;
+}
+
+.bn-textarea,
+.bn-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  border: none;
+  padding: 4px 2px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text-main);
+  background: transparent;
+  resize: vertical;
+  min-height: 0;
+}
+
+.bn-textarea:focus,
+.bn-input:focus,
+.bn-select:focus {
+  outline: none;
+}
+
+.bn-textarea {
+  min-height: 72px;
+  line-height: 1.5;
+}
+
+.bn-textarea--hero {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  min-height: 56px;
+}
+
+.bn-input {
+  resize: none;
+  min-height: auto;
+  padding: 6px 2px;
+}
+
+.bn-split {
+  display: grid;
+  grid-template-columns: 1fr minmax(140px, 200px);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.bn-field--grow {
+  min-width: 0;
+}
+
+.bn-field--target {
+  min-width: 0;
+}
+
+.bn-select-wrap {
+  position: relative;
+  display: block;
+  padding: 6px 2px 4px;
+}
+
+.bn-select-wrap::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid #9ca3af;
+  pointer-events: none;
+}
+
+.bn-select {
+  width: 100%;
+  box-sizing: border-box;
+  appearance: none;
+  border: none;
+  padding: 0 28px 0 0;
+  font-size: 14px;
+  font-family: inherit;
+  font-weight: 500;
+  color: var(--text-main);
+  background: transparent;
+  cursor: pointer;
+}
+
+.bn-toolbar {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 960px) {
+  .bn-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .bn-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.adbn-file-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 320px; 
+  max-height: 480px; 
+  
+  border: 2px dashed #ddd;
+  border-radius: 6px;
+  background-color: #fafafa;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.adbn-file-frame:hover {
+  border-color: var(--primary, #007bff);
+}
+
+.adbn-file-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain; 
+  display: block;
+}

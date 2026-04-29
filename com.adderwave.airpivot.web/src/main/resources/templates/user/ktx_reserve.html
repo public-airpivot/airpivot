@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KTX 비회원 바로예약 — 에어피벗</title>
+    <link rel="stylesheet" th:href="@{/user/css/index.css}" />
+    <link rel="stylesheet" th:href="@{/user/css/non_member_order.css}" />
+</head>
+<body class="front">
+    <header th:replace="~{user/top :: top}"></header>
+
+    <main>
+        <div class="nmo-page">
+            <div class="yb-container">
+                <div class="nmo-panel">
+                    <section class="nmo-summary-section" aria-labelledby="nmo-summary-heading">
+                        <h1 class="nmo-section-title" id="nmo-summary-heading">KTX 예약</h1>
+                        <hr class="nmo-rule" />
+
+                        <div class="nmo-summary-card">
+                            <div class="nmo-ktx-badge go">가는편</div>
+                            <div class="nmo-summary-body">
+                                <p class="nmo-product-title" th:text="${payInfo.trainNo + ' (' + payInfo.seatClass + ')'}">열차번호 (좌석등급)</p>
+                                <p class="nmo-meta"><span th:text="${payInfo.start}">서울</span> → <span th:text="${payInfo.end}">부산</span></p>
+                                <p class="nmo-meta" th:text="${'선택 좌석: ' + payInfo.selectedSeats}">선택 좌석 정보</p>
+                                <p class="nmo-meta" th:text="${'인원: 성인 ' + payInfo.adult + ', 아동 ' + payInfo.child + ', 유아 ' + payInfo.infant}">인원 정보</p>
+                                <p class="nmo-meta">
+								    일시: 
+								    <span th:text="${payInfo.goDate}">2026-04-14</span>
+								    <strong th:text="${payInfo.bgotime}" style="margin-left:5px;">14:30 출발</strong>
+								</p>
+                            </div>
+                        </div>
+
+                        <div class="nmo-summary-card" th:if="${payInfo.tripType == 'round'}" style="margin-top:12px;">
+                            <div class="nmo-ktx-badge return">오는편</div>
+                            <div class="nmo-summary-body">
+                                <p class="nmo-product-title" th:text="${payInfo.returnTrainNo + ' (' + payInfo.returnSeatClass + ')'}">열차번호 (좌석등급)</p>
+                                <p class="nmo-meta"><span th:text="${payInfo.end}">부산</span> → <span th:text="${payInfo.start}">서울</span></p>
+                                <p class="nmo-meta" th:text="${'선택 좌석: ' + payInfo.returnSelectedSeats}">선택 좌석 정보</p>
+                                <p class="nmo-meta" th:text="${'인원: 성인 ' + payInfo.adult + ', 아동 ' + payInfo.child + ', 유아 ' + payInfo.infant}">인원 정보</p>
+                                <p class="nmo-meta">
+								    일시: 
+								    <span th:text="${payInfo.returnDate}">2026-04-14</span>
+								    <strong th:text="${payInfo.breturntime}" style="margin-left:5px;">09:15 출발</strong>
+								</p>
+                            </div>
+                        </div>
+
+                        <p class="nmo-total">총 결제 금액 <span class="nmo-total-price" th:text="${#numbers.formatInteger(payInfo.totalPrice, 0, 'COMMA') + '원'}">0원</span></p>
+                    </section>
+
+                    <section class="nmo-form-block" aria-labelledby="nmo-form-heading">
+                        <h2 class="nmo-section-title" id="nmo-form-heading">예약정보</h2>
+                        <hr class="nmo-rule" />
+
+                        <form class="nmo-form" id="bookingfrm">
+                            <div class="nmo-field">
+                                <label class="nmo-label" for="nmoName">성함 <span class="nmo-req">*</span></label>
+                                <input class="nmo-input" id="nmoName" name="bname" type="text" placeholder="성함을 입력하세요" required />
+                            </div>
+
+                            <div class="nmo-row">
+                                <div class="nmo-field nmo-field--phone" style="flex:1;">
+                                    <label class="nmo-label" for="nmoPhone">휴대전화 <span class="nmo-req">*</span></label>
+                                    <input class="nmo-input" id="nmoPhone" name="btel" type="tel" placeholder="'-' 포함하여 입력" required />
+                                </div>
+                            </div>
+                            
+                            <div class="nmo-row">
+                                <div class="nmo-field nmo-field--phone" style="flex:1;">
+                                    <label class="nmo-label" for="nmoPhone">이메일 <span class="nmo-req">*</span></label>
+                                    <input class="nmo-input" id="nmoPhone" name="bemail" type="email" placeholder="이메일을 입력하세요" required />
+                                </div>
+                            </div>
+
+                        </form>
+                    </section>
+
+                    <section class="nmo-terms-section">
+                        <h2 class="nmo-terms-title">약관동의</h2>
+                        <hr class="nmo-rule" />
+                        <div class="nmo-terms-agree">
+                            <label class="nmo-switch-label">
+                                <input type="checkbox" class="nmo-switch-input" id="nmoAgreeAll" required />
+                                <span class="nmo-switch-track"><span class="nmo-switch-knob"></span></span>
+                                <span class="nmo-switch-text">개인정보 수집 및 이용약관에 동의합니다.</span>
+                            </label>
+                        </div>
+                    </section>
+
+                    <button type="submit" class="nmo-btn-reserve" form="bookingfrm">결제페이지 이동</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{user/footer :: footer}"></footer>
+    <script th:inline="javascript">
+        const payInfo = [[${payInfo}]];
+    </script>
+    <script src="./js/ktx_reserve.js"></script>
+</body>
+</html>

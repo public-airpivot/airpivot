@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>팝업관리 — AirPivot 관리자</title>
+    <link rel="stylesheet" href="/admin/css/index.css" />
+    <link rel="stylesheet" href="/admin/css/product_new.css" />
+    <link rel="stylesheet" href="/admin/css/popup.css?v=1" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+
+        <p class="pn-page-title">팝업을 관리할 수 있습니다.</p>
+
+        <section class="po-top" aria-label="팝업관리 안내 및 신규 팝업생성">
+          <p class="po-note">
+            팝업창 생성은 최대 5개까지 생성이 되며, 추가 생성시 기존 팝업창을 삭제 하셔야만 신규 팝업창을 생성할 수 있습니다.
+          </p>
+
+          <details class="po-add" aria-label="신규 팝업생성" open>
+            <summary class="pn-btn pn-btn--primary" id="formTitle">신규 팝업생성</summary>
+
+            <div class="po-add-body">
+              <input type="hidden" id="popupNo" />
+
+              <div class="po-form-grid">
+                <div class="po-form-field">
+                  <div class="po-form-cap">
+                    팝업이미지 <span class="po-req">*</span>
+                  </div>
+                  <div class="po-file-frame" id="fileLabelFrame" style="position: relative; min-height: 150px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #fafafa;">
+					  <span id="fileLabelText" style="color: #999; z-index: 1;">파일을 선택해 주세요</span>
+					  <img id="imagePreview" class="po-hidden" src="" alt="미리보기" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; z-index: 2;" />
+				  </div>
+				  
+				  <input class="po-file" id="popupImage" type="file" accept="image/*" style="margin-top: 8px;" />
+                </div>
+
+                <div class="po-form-field">
+                  <div class="po-form-cap">팝업링크주소</div>
+                  <input class="po-input" id="linkUrl" type="text" placeholder="URL" value="" />
+                </div>
+
+                <div class="po-form-field">
+                  <div class="po-form-cap">가로크기</div>
+                  <input class="po-input po-input--num" id="width" type="number" placeholder="예: 600" value="" />
+                </div>
+
+                <div class="po-form-field">
+                  <div class="po-form-cap">세로크기</div>
+                  <input class="po-input po-input--num" id="height" type="number" placeholder="예: 400" value="" />
+                </div>
+
+                <div class="po-form-field">
+                  <div class="po-form-cap">시작일</div>
+                  <input class="po-input" id="startDate" type="date" />
+                </div>
+
+                <div class="po-form-field">
+                  <div class="po-form-cap">종료일</div>
+                  <input class="po-input" id="endDate" type="date" />
+                </div>
+
+                <div class="po-form-field po-form-field--full">
+                  <div class="po-form-cap">팝업 출력 유/무</div>
+                  <div class="po-select-wrap">
+                    <select class="po-select" id="isDisplay">
+                      <option value="Y" selected>출력</option>
+                      <option value="N">미출력</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="po-add-actions">
+                <button type="button" class="pn-btn pn-btn--primary" id="saveBtn">팝업 등록</button>
+                <button type="button" class="pn-btn" id="resetBtn">초기화</button>
+              </div>
+
+              <p class="po-message" id="message"></p>
+            </div>
+          </details>
+        </section>
+
+        <section class="po-list" aria-label="팝업관리 리스트">
+          <div class="po-table-wrap">
+            <table class="po-table">
+              <thead>
+                <tr>
+                  <th>팝업이미지</th>
+                  <th>팝업링크주소</th>
+                  <th>가로크기</th>
+                  <th>세로크기</th>
+                  <th>팝업기간</th>
+                  <th>팝업 출력 유/무</th>
+                  <th>관리 형태</th>
+                </tr>
+              </thead>
+              <tbody id="popupTableBody">
+                <tr>
+                  <td colspan="7" style="text-align: center;">데이터를 불러오는 중입니다...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+ 
+      </main>
+    </div>
+
+    <script th:inline="javascript">
+		  const apiBaseUrl = /*[[${@environment.getProperty('api.user-url')}]]*/ 'http://localhost:14579';
+		  const cdnBaseUrl = /*[[${@environment.getProperty('cdn.base-url')}]]*/ 'http://localhost:14579';
+		  const API_BASE = apiBaseUrl + "/popups";
+		
+		  // DOM 헬퍼 함수
+		  const $ = id => document.getElementById(id);
+		  let editMode = false, currentImagePath = "";
+		
+		  document.addEventListener("DOMContentLoaded", () => {
+		    loadList();
+		    $('popupImage').addEventListener("change", previewImage);
+		    $('saveBtn').addEventListener("click", savePopup);
+		    $('resetBtn').addEventListener("click", resetForm);
+		  });
+		
+		  // 1. 공통 API 호출 함수
+		  const apiCall = async (url, options = {}) => {
+		    const res = await fetch(url, options);
+		    const text = await res.text();
+		    const data = text ? JSON.parse(text) : {};
+		    if (!res.ok) throw new Error(data.result || data.message || "요청 처리 실패");
+		    return data;
+		  };
+		
+		  // 2. 메시지 출력 헬퍼
+		  const showMsg = (msg, isErr = false) => {
+		    $('message').textContent = msg;
+		    $('message').style.color = isErr ? "crimson" : "#333";
+		  };
+		
+		  // 3. 목록 로드 및 렌더링
+		  const loadList = async () => {
+		    try {
+		      const list = await apiCall(API_BASE);
+		      const tbody = $('popupTableBody');
+		      
+		      if (!list?.length) {
+		        return tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">등록된 팝업이 없습니다.</td></tr>`;
+		      }
+		
+		      tbody.innerHTML = list.map(p => {
+		        const imgUrl = p.imagePath?.match(/^https?:\/\//) ? p.imagePath : cdnBaseUrl + p.imagePath;
+		        return `
+		          <tr>
+		            <td><img class="po-thumb" src="${imgUrl}" width="150" height="90" loading="lazy" /></td>
+		            <td class="po-url">${p.linkUrl ?? ""}</td>
+		            <td class="po-num">${p.width ?? ""}px</td>
+		            <td class="po-num">${p.height ?? ""}px</td>
+		            <td class="po-date">${p.startDate ?? ""} ~ ${p.endDate ?? ""}</td>
+		            <td>${p.isDisplay === 'Y' ? '출력' : '미출력'}</td>
+		            <td class="po-actions">
+		              <button class="po-btn po-btn--edit" onclick="startEdit(${p.popupNo})">수정</button>
+		              <button class="po-btn po-btn--del" onclick="removePopup(${p.popupNo})">삭제</button>
+		            </td>
+		          </tr>`;
+		      }).join("");
+		    } catch (e) { showMsg("목록을 불러오지 못했습니다.", true); }
+		  };
+		
+		  // 4. 이미지 미리보기 (수정됨: 박스 안으로 이미지 쏙!)
+		  const previewImage = (e) => {
+		    const file = e.target.files[0];
+		    
+		    if (file) {
+		      $('fileLabelText').classList.add("po-hidden"); // 글자 숨김
+		      $('imagePreview').classList.remove("po-hidden"); // 이미지 보임
+		      const r = new FileReader();
+		      r.onload = ev => $('imagePreview').src = ev.target.result;
+		      r.readAsDataURL(file);
+		    } else if (currentImagePath) {
+		      $('fileLabelText').classList.add("po-hidden");
+		      $('imagePreview').classList.remove("po-hidden");
+		      $('imagePreview').src = currentImagePath.match(/^https?:\/\//) ? currentImagePath : cdnBaseUrl + currentImagePath;
+		    } else {
+		      $('fileLabelText').classList.remove("po-hidden");
+		      $('fileLabelText').textContent = "파일을 선택해 주세요";
+		      $('imagePreview').classList.add("po-hidden");
+		      $('imagePreview').src = "";
+		    }
+		  };
+		
+		  // 5. 저장 및 수정
+		  const savePopup = async () => {
+		    try {
+		      const fields = ['width', 'height', 'startDate', 'endDate'];
+		      if (fields.some(id => !$(id).value.trim())) throw new Error("크기와 날짜는 필수 입력입니다.");
+		      if ($('startDate').value > $('endDate').value) throw new Error("종료일이 시작일보다 빠를 수 없습니다.");
+		
+		      const file = $('popupImage').files[0];
+		      if (!editMode && !file) throw new Error("신규 등록 시 이미지는 필수입니다.");
+		
+		      const fd = new FormData();
+		      ['linkUrl', 'width', 'height', 'startDate', 'endDate', 'isDisplay'].forEach(id => fd.append(id, $(id).value.trim()));
+		      if (file) fd.append("file", file);
+		
+		      const res = await apiCall(editMode ? `${API_BASE}/${$('popupNo').value}` : API_BASE, {
+		        method: editMode ? "PUT" : "POST",
+		        body: fd
+		      });
+		
+		      showMsg(res.result || "정상 처리되었습니다.");
+		      resetForm();
+		      loadList();
+		    } catch (e) { showMsg(e.message, true); }
+		  };
+		
+		  // 6. 수정 모드 진입 (수정됨: 폼 셋팅 시 박스 이미지 처리)
+		  const startEdit = async (id) => {
+		    try {
+		      const p = await apiCall(`${API_BASE}/${id}`);
+		      editMode = true;
+		      
+		      ['popupNo', 'linkUrl', 'width', 'height', 'startDate', 'endDate'].forEach(k => $(k).value = p[k] ?? "");
+		      $('isDisplay').value = p.isDisplay || "Y";
+		      
+		      currentImagePath = p.imagePath || "";
+		      $('popupImage').value = ""; // 파일 선택창 초기화
+		      
+		      // 기존 이미지 유무에 따른 박스 UI 처리
+		      if (currentImagePath) {
+		        $('fileLabelText').classList.add("po-hidden");
+		        $('imagePreview').classList.remove("po-hidden");
+		        $('imagePreview').src = currentImagePath.match(/^https?:\/\//) ? currentImagePath : cdnBaseUrl + currentImagePath;
+		      } else {
+		        $('fileLabelText').classList.remove("po-hidden");
+		        $('fileLabelText').textContent = "파일을 선택해 주세요";
+		        $('imagePreview').classList.add("po-hidden");
+		        $('imagePreview').src = "";
+		      }
+		
+		      $('formTitle').textContent = $('saveBtn').textContent = "팝업 수정";
+		      showMsg("수정 모드입니다. (이미지 미선택 시 기존 유지)", false);
+		      window.scrollTo({ top: 0, behavior: "smooth" });
+		    } catch (e) { showMsg(e.message, true); }
+		  };
+		
+		  // 7. 삭제
+		  const removePopup = async (id) => {
+		    if (!confirm("삭제하시겠습니까?")) return;
+		    try {
+		      const res = await apiCall(`${API_BASE}/${id}`, { method: "DELETE" });
+		      showMsg(res.result || "삭제 완료");
+		      if (editMode && $('popupNo').value == id) resetForm();
+		      loadList();
+		    } catch (e) { showMsg(e.message, true); }
+		  };
+		
+		  // 8. 폼 초기화 (수정됨: 박스 이미지 초기화)
+		  const resetForm = () => {
+		    editMode = false; currentImagePath = "";
+		    ['popupNo', 'linkUrl', 'width', 'height', 'startDate', 'endDate', 'popupImage'].forEach(id => $(id).value = "");
+		    $('isDisplay').value = "Y";
+		    
+		    // UI 초기화: 글자 보이고 이미지 숨김
+		    $('fileLabelText').classList.remove("po-hidden");
+		    $('fileLabelText').textContent = "파일을 선택해 주세요";
+		    $('imagePreview').classList.add("po-hidden");
+		    $('imagePreview').src = "";
+		    
+		    $('formTitle').textContent = "신규 팝업생성";
+		    $('saveBtn').textContent = "팝업 등록";
+		    showMsg("");
+		  };
+	</script>
+  </body>
+</html>

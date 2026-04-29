@@ -1,0 +1,53 @@
+body.front { background-color: #f5f7f8; color: #333; }
+.checkout-page { padding: 40px 0; }
+.checkout-container { max-width: 1200px; margin: 0 auto; display: flex; gap: 30px; align-items: flex-start; }
+
+.checkout-main { flex: 1; display: flex; flex-direction: column; gap: 20px; min-width: 0; } /* min-width: 0 추가로 flex 버그 방지 */
+.notice-box { background: #fff8e5; border: 1px solid #ffd04b; padding: 20px; border-radius: 8px; font-size: 14px; line-height: 1.6; color: #444; }
+.checkout-section { background: #fff; border: 1px solid #e1e2e4; border-radius: 8px; padding: 30px; }
+.checkout-section h2 { font-size: 20px; font-weight: 700; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #222; }
+
+.form-group { margin-bottom: 15px; }
+.form-group label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 14px; }
+.form-control { width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; box-sizing: border-box; } /* box-sizing 추가 */
+.form-row { display: flex; gap: 15px; }
+.form-row > div { flex: 1; }
+
+.product-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 20px; }
+.product-table th, .product-table td { border: 1px solid #e1e2e4; padding: 12px; }
+.product-table th { background: #f8f9fa; text-align: left; width: 120px; }
+
+.traveler-box { background: #f9fafb; padding: 20px; border-radius: 6px; border: 1px solid #eee; margin-bottom: 15px; }
+.traveler-box h3 { font-size: 16px; color: #0052cc; margin-bottom: 15px; }
+.traveler-match { margin-bottom: 20px; padding: 15px; background: #eaf2ff; border-radius: 4px; font-size: 14px; }
+
+.terms-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; }
+.terms-item label { font-size: 15px; font-weight: 500; cursor: pointer; }
+.btn-terms { background: #fff; border: 1px solid #ccc; padding: 4px 10px; font-size: 12px; border-radius: 4px; cursor: pointer; }
+
+/* Sticky 확실하게 적용 (수정됨) */
+.checkout-sidebar { 
+    width: 380px; 
+    position: -webkit-sticky; /* 사파리 호환 */
+    position: sticky; 
+    top: 20px; 
+    align-self: flex-start; /* flexbox 내에서 억지로 늘어나는 것 방지 */
+    height: fit-content; /* 자기 내용물만큼만 높이 차지 */
+    z-index: 10; 
+}
+.summary-box { background: #fff; border: 2px solid #222; border-radius: 8px; overflow: hidden; }
+.summary-head { background: #f8f9fa; padding: 20px; border-bottom: 1px solid #eee; }
+.summary-body { padding: 20px; }
+.price-row { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 15px; }
+.price-total { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 20px; border-top: 1px dashed #ddd; font-size: 18px; font-weight: 700; }
+.price-total strong { color: #e50020; font-size: 26px; }
+.btn-pay { display: block; width: 100%; background: #e50020; color: #fff; text-align: center; padding: 20px; font-size: 18px; font-weight: 700; border: none; cursor: pointer; }
+
+/* 모달 팝업 */
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; }
+.modal-content { background: #fff; width: 800px; max-height: 80vh; border-radius: 8px; overflow-y: auto; padding: 30px; position: relative; }
+.modal-close { position: absolute; top: 20px; right: 20px; font-size: 24px; cursor: pointer; background: none; border: none; }
+.modal-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 13px; text-align: left; }
+.modal-table th, .modal-table td { border: 1px solid #ddd; padding: 10px; }
+.modal-table th { background: #f8f9fa; font-weight: 600; }
+.modal-text-content { font-size:14px; line-height:1.6; margin-top:15px; white-space: pre-wrap; color: #444; }

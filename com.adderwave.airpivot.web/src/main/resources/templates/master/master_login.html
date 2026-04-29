@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>전산 담당자 로그인 — AirPivot</title>
+  <link rel="stylesheet" href="/master/css/master_login.css?v=2" />
+</head>
+<body>
+  <div class="master-login-page">
+    <div class="master-login-card">
+      <div class="master-login-brand">
+        <img src="/user/images/wordmark_en_dark.svg" alt="AirPivot" class="master-login-wordmark" />
+        <span class="master-login-tag">SYSTEM OPERATIONS</span>
+        <p class="master-login-subtitle">전산 담당자 로그인</p>
+      </div>
+
+      <p class="master-login-error" th:if="${param.error != null && param.error[0] == 'role'}">
+        전산 담당자 계정만 로그인할 수 있습니다.
+      </p>
+      <p class="master-login-error" th:if="${param.error != null && param.error[0] != 'role'}">
+        아이디 또는 비밀번호가 일치하지 않습니다.
+      </p>
+
+      <form id="masterLoginForm" method="post" action="/master/loginok" novalidate>
+        <div class="master-login-field">
+          <label for="username">아이디</label>
+          <input type="text" id="username" name="username"
+                 placeholder="전산 담당자 아이디" autocomplete="username" maxlength="50" />
+        </div>
+        <div class="master-login-field">
+          <label for="password">패스워드</label>
+          <input type="password" id="password" name="password"
+                 placeholder="패스워드를 입력하세요" autocomplete="current-password" maxlength="200" />
+        </div>
+        <button type="submit" class="master-login-submit">로그인</button>
+      </form>
+    </div>
+
+    <aside class="master-login-demo" aria-label="포트폴리오 테스트 계정 안내">
+      <span class="master-login-demo-badge">PORTFOLIO DEMO</span>
+      <p class="master-login-demo-line">
+        테스트 계정 — ID <code>master</code> / PW <code>a602602</code>
+      </p>
+      <p class="master-login-demo-note">포트폴리오 체험용 공개 계정입니다.<br>실제 운영 환경에서는 노출하지 않습니다.</p>
+    </aside>
+  </div>
+</body>
+</html>

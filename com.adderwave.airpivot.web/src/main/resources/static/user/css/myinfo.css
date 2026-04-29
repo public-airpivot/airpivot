@@ -1,0 +1,66 @@
+/* 마이페이지 · 개인정보 수정 */
+
+.mp-wrap {
+  padding-bottom: 40px;
+}
+
+.mp-input--readonly,
+.mp-input--readonly:focus {
+  background: #f3f4f6;
+  color: #6b7280;
+  border-color: #e5e7eb;
+  box-shadow: none;
+  cursor: default;
+}
+
+.mp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.mp-actions-right {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.mp-btn--withdraw {
+  background: #ffffff;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.mp-btn--withdraw:hover {
+  border-color: #ef4444;
+  color: #991b1b;
+  background: #fef2f2;
+}
+
+@media (max-width: 520px) {
+  .mp-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mp-actions-right {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .mp-actions-right .mb-btn {
+    width: 100%;
+  }
+
+  .mp-btn--withdraw {
+    width: 100%;
+    order: 2;
+  }
+
+  .mp-actions-right {
+    order: 1;
+  }
+}

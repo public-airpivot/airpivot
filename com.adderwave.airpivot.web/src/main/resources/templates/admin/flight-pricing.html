@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>항공 가격 검수 — 에어피벗 관리자</title>
+  <link rel="stylesheet" href="/admin/css/index.css" />
+  <link rel="stylesheet" href="/admin/css/product_new.css" />
+  <style>
+    .fp-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .fp-panel {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .fp-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 0 12px;
+      color: #111827;
+    }
+
+    .fp-subtitle {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0 0 12px;
+      color: #111827;
+    }
+
+    .fp-desc {
+      font-size: 14px;
+      color: #6b7280;
+      margin: 0 0 16px;
+      line-height: 1.6;
+    }
+
+    .fp-alert {
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .fp-alert--ok {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+
+    .fp-alert--error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    .fp-job-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .fp-job-form {
+      margin: 0;
+    }
+
+    .fp-job-card {
+      width: 100%;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      background: #f9fafb;
+      padding: 16px;
+      box-sizing: border-box;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .fp-job-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(17, 24, 39, 0.08);
+    }
+
+    .fp-job-name {
+      display: block;
+      font-size: 15px;
+      font-weight: 800;
+      color: #111827;
+      margin-bottom: 6px;
+    }
+
+    .fp-job-text {
+      display: block;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #6b7280;
+    }
+
+    .fp-search-form {
+      display: block;
+      margin: 0 0 16px;
+    }
+
+    .fp-filters {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .fp-filters input,
+    .fp-filters select,
+    .fp-form-grid input,
+    .fp-form-grid textarea {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-sizing: border-box;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    .fp-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .fp-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 10px;
+      background: #111827;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      box-sizing: border-box;
+    }
+
+    .fp-btn--line {
+      background: #fff;
+      color: #111827;
+      border: 1px solid #d1d5db;
+    }
+
+    .fp-btn--warn {
+      background: #b91c1c;
+      color: #fff;
+    }
+
+    .fp-table-wrap {
+      overflow-x: auto;
+    }
+
+    .fp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .fp-table th,
+    .fp-table td {
+      border-bottom: 1px solid #e5e7eb;
+      padding: 12px 10px;
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .fp-table th {
+      background: #f9fafb;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .fp-empty {
+      text-align: center;
+      color: #6b7280;
+      padding: 24px 10px;
+    }
+
+    .fp-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .fp-badge--ok {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .fp-badge--warn {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .fp-inline-form {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin: 0;
+    }
+
+    .fp-inline-input {
+      width: 120px;
+      min-height: 38px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 8px 10px;
+      box-sizing: border-box;
+      font-size: 14px;
+    }
+
+    .fp-form-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .fp-form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .fp-form-group label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #374151;
+    }
+
+    .fp-form-group textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .fp-form-group--full {
+      grid-column: 1 / -1;
+    }
+
+    .fp-pagination {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      align-items: center;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .fp-page-link {
+      min-width: 38px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: #111827;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+
+    .fp-page-link.is-active {
+      background: #111827;
+      color: #fff;
+      border-color: #111827;
+    }
+
+    .fp-page-summary {
+      margin-top: 10px;
+      text-align: right;
+      color: #6b7280;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 1200px) {
+      .fp-job-grid,
+      .fp-filters,
+      .fp-form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .fp-job-grid,
+      .fp-filters,
+      .fp-form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .fp-inline-form {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .fp-inline-input {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+    <main class="main">
+      <header th:replace="~{admin/fragments :: topbar}"></header>
+
+      <p class="pn-page-title">항공 원가 및 마진 정책을 검수하고 동기화 작업을 실행할 수 있습니다.</p>
+
+      <div class="fp-wrap">
+
+        <div th:if="${message}" class="fp-alert fp-alert--ok" th:text="${message}"></div>
+        <div th:if="${errorMessage}" class="fp-alert fp-alert--error" th:text="${errorMessage}"></div>
+
+        <section class="fp-panel">
+          <h2 class="fp-title">가격 데이터 동기화 작업</h2>
+          <p class="fp-desc">
+            항공사 표준화, 노선 원가 생성, 마진 정책 생성, 전체 동기화를 실행합니다.
+            이 영역의 버튼은 WAR에서 POST로 받아 API JAR의 <code>/flight-pricing-jobs/{jobName}</code>를 호출합니다.
+          </p>
+
+          <div class="fp-job-grid">
+            <form class="fp-job-form" method="post" action="/admin/flight-pricing/jobs/sync-airlines">
+              <button type="submit" class="fp-job-card">
+                <span class="fp-job-name">항공사 동기화</span>
+                <span class="fp-job-text">airline_master / airline_alias 기본 시드 및 raw 항공사명을 동기화합니다.</span>
+              </button>
+            </form>
+
+            <form class="fp-job-form" method="post" action="/admin/flight-pricing/jobs/sync-route-fares">
+              <button type="submit" class="fp-job-card">
+                <span class="fp-job-name">원가 자동 생성</span>
+                <span class="fp-job-text">flight_schedule을 기준으로 없는 노선 원가를 자동 생성합니다.</span>
+              </button>
+            </form>
+
+            <form class="fp-job-form" method="post" action="/admin/flight-pricing/jobs/sync-policies">
+              <button type="submit" class="fp-job-card">
+                <span class="fp-job-name">정책 자동 생성</span>
+                <span class="fp-job-text">표준 항공사 기준으로 기본 마진 정책 템플릿을 생성합니다.</span>
+              </button>
+            </form>
+
+            <form class="fp-job-form" method="post" action="/admin/flight-pricing/jobs/sync-all">
+              <button type="submit" class="fp-job-card">
+                <span class="fp-job-name">전체 동기화</span>
+                <span class="fp-job-text">항공사 동기화 → 원가 생성 → 정책 생성을 한 번에 실행합니다.</span>
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <section class="fp-panel">
+          <h2 class="fp-title">노선 원가 검수</h2>
+          <p class="fp-desc">자동 생성된 원가를 조회하고 수정합니다.</p>
+
+          <form class="fp-search-form" method="get" action="/admin/flight-pricing">
+            <div class="fp-filters">
+              <input type="text" name="routeDeparture" placeholder="출발지 예: ICN" th:value="${routeDeparture}" />
+              <input type="text" name="routeArrival" placeholder="도착지 예: HKG" th:value="${routeArrival}" />
+              <input type="text" name="routeAirline" placeholder="항공사명" th:value="${routeAirline}" />
+              <select name="policyMissingOnly">
+                <option value="" th:selected="${policyMissingOnly == null}">전체 보기</option>
+                <option value="true" th:selected="${policyMissingOnly == true}">정책 없는 항공사만</option>
+              </select>
+            </div>
+
+            <input type="hidden" name="policyAirline" th:value="${policyAirline}" />
+            <input type="hidden" name="selectedAirline" th:value="${selectedAirline}" />
+            <input type="hidden" name="routePage" value="1" />
+            <input type="hidden" name="routeSize" th:value="${routeSize}" />
+            <input type="hidden" name="policyPage" th:value="${policyPage}" />
+            <input type="hidden" name="policySize" th:value="${policySize}" />
+
+            <div class="fp-actions">
+              <button type="submit" class="fp-btn">원가 목록 조회</button>
+              <a href="/admin/flight-pricing" class="fp-btn fp-btn--line">초기화</a>
+            </div>
+          </form>
+
+          <div class="fp-table-wrap">
+            <table class="fp-table">
+              <thead>
+                <tr>
+                  <th>출발지</th>
+                  <th>도착지</th>
+                  <th>항공사</th>
+                  <th>현재 원가</th>
+                  <th>정책 여부</th>
+                  <th>수정</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:if="${routeFarePage == null or #lists.isEmpty(routeFarePage.content)}">
+                  <td colspan="6" class="fp-empty">조회된 원가가 없습니다.</td>
+                </tr>
+
+                <tr th:each="fare : ${routeFarePage.content}">
+                  <td th:text="${fare.departure}">ICN</td>
+                  <td th:text="${fare.arrival}">HKG</td>
+                  <td th:text="${fare.airline}">대한항공</td>
+                  <td th:text="${#numbers.formatInteger(fare.baseFare, 1, 'COMMA')}">120000</td>
+                  <td>
+                    <span th:if="${fare.policyExists}" class="fp-badge fp-badge--ok">정책 있음</span>
+                    <span th:if="${!fare.policyExists}" class="fp-badge fp-badge--warn">정책 없음</span>
+                  </td>
+                  <td>
+                    <form method="post" action="/admin/flight-pricing/route-fares" class="fp-inline-form">
+                      <input type="hidden" name="departure" th:value="${fare.departure}" />
+                      <input type="hidden" name="arrival" th:value="${fare.arrival}" />
+                      <input type="hidden" name="airline" th:value="${fare.airline}" />
+
+                      <input type="hidden" name="routeDeparture" th:value="${routeDeparture}" />
+                      <input type="hidden" name="routeArrival" th:value="${routeArrival}" />
+                      <input type="hidden" name="routeAirline" th:value="${routeAirline}" />
+                      <input type="hidden" name="policyMissingOnly" th:value="${policyMissingOnly}" />
+                      <input type="hidden" name="policyAirline" th:value="${policyAirline}" />
+                      <input type="hidden" name="selectedAirline" th:value="${selectedAirline}" />
+                      <input type="hidden" name="routePage" th:value="${routePage}" />
+                      <input type="hidden" name="routeSize" th:value="${routeSize}" />
+                      <input type="hidden" name="policyPage" th:value="${policyPage}" />
+                      <input type="hidden" name="policySize" th:value="${policySize}" />
+
+                      <input type="number" name="baseFare" class="fp-inline-input" min="1" step="1000" th:value="${fare.baseFare}" />
+                      <button type="submit" class="fp-btn">저장</button>
+                    </form>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="fp-page-summary" th:if="${routeFarePage != null}">
+            총 <span th:text="${routeFarePage.totalElements}">0</span>건
+          </div>
+
+          <div class="fp-pagination" th:if="${routeFarePage != null and routeFarePage.totalPages > 1}">
+            <a class="fp-page-link"
+               th:if="${routeFarePage.hasPrevious}"
+               th:href="@{/admin/flight-pricing(
+                    routeDeparture=${routeDeparture},
+                    routeArrival=${routeArrival},
+                    routeAirline=${routeAirline},
+                    policyMissingOnly=${policyMissingOnly},
+                    policyAirline=${policyAirline},
+                    selectedAirline=${selectedAirline},
+                    routePage=${routeFarePage.currentPage - 1},
+                    routeSize=${routeSize},
+                    policyPage=${policyPage},
+                    policySize=${policySize}
+               )}">
+              이전
+            </a>
+
+            <th:block th:each="pageNo : ${#numbers.sequence(routeFarePage.startPage, routeFarePage.endPage)}">
+              <a class="fp-page-link"
+                 th:classappend="${pageNo == routeFarePage.currentPage} ? ' is-active' : ''"
+                 th:text="${pageNo}"
+                 th:href="@{/admin/flight-pricing(
+                    routeDeparture=${routeDeparture},
+                    routeArrival=${routeArrival},
+                    routeAirline=${routeAirline},
+                    policyMissingOnly=${policyMissingOnly},
+                    policyAirline=${policyAirline},
+                    selectedAirline=${selectedAirline},
+                    routePage=${pageNo},
+                    routeSize=${routeSize},
+                    policyPage=${policyPage},
+                    policySize=${policySize}
+                 )}">
+                1
+              </a>
+            </th:block>
+
+            <a class="fp-page-link"
+               th:if="${routeFarePage.hasNext}"
+               th:href="@{/admin/flight-pricing(
+                    routeDeparture=${routeDeparture},
+                    routeArrival=${routeArrival},
+                    routeAirline=${routeAirline},
+                    policyMissingOnly=${policyMissingOnly},
+                    policyAirline=${policyAirline},
+                    selectedAirline=${selectedAirline},
+                    routePage=${routeFarePage.currentPage + 1},
+                    routeSize=${routeSize},
+                    policyPage=${policyPage},
+                    policySize=${policySize}
+               )}">
+              다음
+            </a>
+          </div>
+        </section>
+
+        <section class="fp-panel">
+          <h2 class="fp-title">여행사 마진 정책 검수</h2>
+          <p class="fp-desc">항공사별 마진 정책을 조회하고 수정합니다.</p>
+
+          <form class="fp-search-form" method="get" action="/admin/flight-pricing">
+            <input type="hidden" name="routeDeparture" th:value="${routeDeparture}" />
+            <input type="hidden" name="routeArrival" th:value="${routeArrival}" />
+            <input type="hidden" name="routeAirline" th:value="${routeAirline}" />
+            <input type="hidden" name="policyMissingOnly" th:value="${policyMissingOnly}" />
+            <input type="hidden" name="routePage" th:value="${routePage}" />
+            <input type="hidden" name="routeSize" th:value="${routeSize}" />
+            <input type="hidden" name="policyPage" value="1" />
+            <input type="hidden" name="policySize" th:value="${policySize}" />
+
+            <div class="fp-filters" style="grid-template-columns: 1fr;">
+              <input type="text" name="policyAirline" placeholder="항공사명 검색" th:value="${policyAirline}" />
+            </div>
+
+            <div class="fp-actions">
+              <button type="submit" class="fp-btn">정책 목록 조회</button>
+            </div>
+          </form>
+
+          <div class="fp-table-wrap" style="margin-bottom: 18px;">
+            <table class="fp-table">
+              <thead>
+                <tr>
+                  <th>항공사</th>
+                  <th>성수기 월</th>
+                  <th>소아 할인</th>
+                  <th>유아 할인</th>
+                  <th>불러오기</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:if="${policyPageResult == null or #lists.isEmpty(policyPageResult.content)}">
+                  <td colspan="5" class="fp-empty">조회된 정책이 없습니다.</td>
+                </tr>
+
+                <tr th:each="policy : ${policyPageResult.content}">
+                  <td th:text="${policy.airlineName}">대한항공</td>
+                  <td th:text="${policy.peakMonths}">01,02,07,08,12</td>
+                  <td th:text="${policy.childDiscount}">20.0</td>
+                  <td th:text="${policy.infantDiscount}">90.0</td>
+                  <td>
+                    <a class="fp-btn fp-btn--line"
+                       th:href="@{/admin/flight-pricing(
+                         routeDeparture=${routeDeparture},
+                         routeArrival=${routeArrival},
+                         routeAirline=${routeAirline},
+                         policyMissingOnly=${policyMissingOnly},
+                         policyAirline=${policyAirline},
+                         selectedAirline=${policy.airlineName},
+                         routePage=${routePage},
+                         routeSize=${routeSize},
+                         policyPage=${policyPage},
+                         policySize=${policySize}
+                       )}">
+                      불러오기
+                    </a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="fp-page-summary" th:if="${policyPageResult != null}">
+            총 <span th:text="${policyPageResult.totalElements}">0</span>건
+          </div>
+
+          <div class="fp-pagination" th:if="${policyPageResult != null and policyPageResult.totalPages > 1}">
+            <a class="fp-page-link"
+               th:if="${policyPageResult.hasPrevious}"
+               th:href="@{/admin/flight-pricing(
+                    routeDeparture=${routeDeparture},
+                    routeArrival=${routeArrival},
+                    routeAirline=${routeAirline},
+                    policyMissingOnly=${policyMissingOnly},
+                    policyAirline=${policyAirline},
+                    selectedAirline=${selectedAirline},
+                    routePage=${routePage},
+                    routeSize=${routeSize},
+                    policyPage=${policyPageResult.currentPage - 1},
+                    policySize=${policySize}
+               )}">
+              이전
+            </a>
+
+            <th:block th:each="pageNo : ${#numbers.sequence(policyPageResult.startPage, policyPageResult.endPage)}">
+              <a class="fp-page-link"
+                 th:classappend="${pageNo == policyPageResult.currentPage} ? ' is-active' : ''"
+                 th:text="${pageNo}"
+                 th:href="@{/admin/flight-pricing(
+                    routeDeparture=${routeDeparture},
+                    routeArrival=${routeArrival},
+                    routeAirline=${routeAirline},
+                    policyMissingOnly=${policyMissingOnly},
+                    policyAirline=${policyAirline},
+                    selectedAirline=${selectedAirline},
+                    routePage=${routePage},
+                    routeSize=${routeSize},
+                    policyPage=${pageNo},
+                    policySize=${policySize}
+                 )}">
+                1
+              </a>
+            </th:block>
+
+            <a class="fp-page-link"
+               th:if="${policyPageResult.hasNext}"
+               th:href="@{/admin/flight-pricing(
+                    routeDeparture=${routeDeparture},
+                    routeArrival=${routeArrival},
+                    routeAirline=${routeAirline},
+                    policyMissingOnly=${policyMissingOnly},
+                    policyAirline=${policyAirline},
+                    selectedAirline=${selectedAirline},
+                    routePage=${routePage},
+                    routeSize=${routeSize},
+                    policyPage=${policyPageResult.currentPage + 1},
+                    policySize=${policySize}
+               )}">
+              다음
+            </a>
+          </div>
+
+          <h3 class="fp-subtitle">정책 수정 폼</h3>
+
+          <form method="post" action="/admin/flight-pricing/policies">
+            <input type="hidden" name="routeDeparture" th:value="${routeDeparture}" />
+            <input type="hidden" name="routeArrival" th:value="${routeArrival}" />
+            <input type="hidden" name="routeAirline" th:value="${routeAirline}" />
+            <input type="hidden" name="policyMissingOnly" th:value="${policyMissingOnly}" />
+            <input type="hidden" name="policyAirline" th:value="${policyAirline}" />
+            <input type="hidden" name="routePage" th:value="${routePage}" />
+            <input type="hidden" name="routeSize" th:value="${routeSize}" />
+            <input type="hidden" name="policyPage" th:value="${policyPage}" />
+            <input type="hidden" name="policySize" th:value="${policySize}" />
+
+            <div class="fp-form-grid">
+              <div class="fp-form-group">
+                <label for="policyAirlineName">항공사명</label>
+                <input type="text" id="policyAirlineName" name="airlineName"
+                       th:value="${selectedPolicy != null ? selectedPolicy.airlineName : ''}" readonly />
+              </div>
+
+              <div class="fp-form-group">
+                <label for="peakMonths">성수기 월</label>
+                <input type="text" id="peakMonths" name="peakMonths"
+                       placeholder="예: 01,02,07,08,12"
+                       th:value="${selectedPolicy != null ? selectedPolicy.peakMonths : ''}" />
+              </div>
+
+              <div class="fp-form-group">
+                <label for="offMon">비수기 월요일</label>
+                <input type="number" id="offMon" name="offMon" step="0.1"
+                       th:value="${selectedPolicy != null ? selectedPolicy.offMon : 0}" />
+              </div>
+
+              <div class="fp-form-group">
+                <label for="offTueThu">비수기 화~목</label>
+                <input type="number" id="offTueThu" name="offTueThu" step="0.1"
+                       th:value="${selectedPolicy != null ? selectedPolicy.offTueThu : 0}" />
+              </div>
+
+              <div class="fp-form-group">
+                <label for="offFriSat">비수기 금~토</label>
+                <input type="number" id="offFriSat" name="offFriSat" step="0.1"
+                       th:value="${selectedPolicy != null ? selectedPolicy.offFriSat : 0}" />
+              </div>
+
+              <div class="fp-form-group">
+                <label for="offSun">비수기 일요일</label>
+                <input type="number" id="offSun" name="offSun" step="0.1"
+                       th:value="${selectedPolicy != null ? selectedPolicy.offSun : 0}" />
+              </div>
+
+              <div class="fp-form-group">
+                <label for="peakMon">성수기 월요일</label>
+                <input type="number" id="peakMon" name="peakMon" step="0.1"
+                       th:value="${selectedPolicy != null ? selectedPolicy.peakMon : 0}" />
+              </div>
+
+              <div class="fp-form-group">
+                <label for="peakTueThu">성수기 화~목</label>
+                <input type="number" id="peakTueThu" name="peakTueThu" step="0.1"
+                       th:value="${selectedPolicy != null ? selectedPolicy.peakTueThu : 0}" />
+              </div>
+
+              <div class="fp-form-group">
+                <label for="peakFriSat">성수기 금~토</label>
+                <input type="number" id="peakFriSat" name="peakFriSat" step="0.1"
+                       th:value="${selectedPolicy != null ? selectedPolicy.peakFriSat : 0}" />
+              </div>
+
+              <div class="fp-form-group">
+                <label for="peakSun">성수기 일요일</label>
+                <input type="number" id="peakSun" name="peakSun" step="0.1"
+                       th:value="${selectedPolicy != null ? selectedPolicy.peakSun : 0}" />
+              </div>
+
+              <div class="fp-form-group">
+                <label for="childDiscount">소아 할인율</label>
+                <input type="number" id="childDiscount" name="childDiscount" step="0.1"
+                       th:value="${selectedPolicy != null ? selectedPolicy.childDiscount : 0}" />
+              </div>
+
+              <div class="fp-form-group">
+                <label for="infantDiscount">유아 할인율</label>
+                <input type="number" id="infantDiscount" name="infantDiscount" step="0.1"
+                       th:value="${selectedPolicy != null ? selectedPolicy.infantDiscount : 0}" />
+              </div>
+
+              <div class="fp-form-group fp-form-group--full">
+                <label for="specialMarginsJson">특정 일정 마진 JSON</label>
+                <textarea id="specialMarginsJson" name="specialMarginsJson"
+                          th:text="${selectedPolicy != null ? selectedPolicy.specialMarginsJson : '[]'}"></textarea>
+              </div>
+            </div>
+
+            <div class="fp-actions" style="margin-top: 16px;">
+              <button type="submit" class="fp-btn">정책 저장</button>
+            </div>
+          </form>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>설정관리 — AirPivot 관리자</title>
+
+    <link rel="stylesheet" href="/admin/css/index.css" />
+    <link rel="stylesheet" href="/admin/css/product_new.css" />
+    <link rel="stylesheet" href="/admin/css/corp_info.css" />
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
+
+    <style>
+      .ci-editor-wrap {
+        background: #fff;
+        border: 1px solid var(--border, #dcdfe6);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      .ci-editor {
+        min-height: 260px;
+        background: #fff;
+      }
+
+      .ci-editor .ql-editor {
+        min-height: 220px;
+        font-size: 14px;
+        line-height: 1.7;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+
+        <p class="pn-page-title">기업정보를 수정합니다. 필수 항목은 표시에 따라 입력해 주세요.</p>
+
+        <form class="ci-form" onsubmit="return false;">
+          <section class="pn-section">
+            <h3 class="pn-section-title">회사정보</h3>
+            <div class="ci-grid">
+              <div class="ci-field">
+                <label class="ci-label">회사명</label>
+                <input type="text" id="corpName" class="ci-input" th:value="${corpData?.corpName}" placeholder="회사명을 입력하세요" />
+              </div>
+              <div class="ci-field">
+                <label class="ci-label">대표자</label>
+                <input type="text" id="ceoName" class="ci-input" th:value="${corpData?.ceoName}" placeholder="대표자명을 입력하세요" />
+              </div>
+              <div class="ci-field">
+                <label class="ci-label">사업자등록번호</label>
+                <input type="text" id="bizNo" class="ci-input" th:value="${corpData?.bizNo}" placeholder="예: 123-45-67890" />
+              </div>
+              <div class="ci-field">
+                <label class="ci-label">대표전화</label>
+                <input type="text" id="mainPhone" class="ci-input" th:value="${corpData?.mainPhone}" placeholder="예: 064-000-0000" />
+              </div>
+              <div class="ci-field ci-field--full">
+                <label class="ci-label">주소</label>
+                <input type="text" id="address" class="ci-input" th:value="${corpData?.address}" placeholder="주소를 입력하세요" />
+              </div>
+            </div>
+          </section>
+
+          <section class="pn-section">
+            <h3 class="pn-section-title">고객센터</h3>
+            <div class="ci-grid">
+              <div class="ci-field">
+                <label class="ci-label">고객센터 전화</label>
+                <input type="text" id="csPhone" class="ci-input" th:value="${corpData?.csPhone}" placeholder="예: 064-000-0000" />
+              </div>
+              <div class="ci-field">
+                <label class="ci-label">고객센터 이메일</label>
+                <input type="text" id="csEmail" class="ci-input" th:value="${corpData?.csEmail}" placeholder="예: help@airpivot.com" />
+              </div>
+              <div class="ci-field ci-field--full">
+                <label class="ci-label">운영시간</label>
+                <input type="text" id="opHours" class="ci-input" th:value="${corpData?.opHours}" placeholder="예: 평일 09:00~18:00 (점심 12:00~13:00)" />
+              </div>
+            </div>
+          </section>
+
+          <section class="pn-section">
+            <h3 class="pn-section-title">대표계좌</h3>
+            <div class="ci-grid">
+              <div class="ci-field">
+                <label class="ci-label">은행</label>
+                <input type="text" id="bankName" class="ci-input" th:value="${corpData?.bankName}" placeholder="예: 국민은행" />
+              </div>
+              <div class="ci-field">
+                <label class="ci-label">계좌번호</label>
+                <input type="text" id="accountNo" class="ci-input" th:value="${corpData?.accountNo}" placeholder="예: 000-00-000000" />
+              </div>
+              <div class="ci-field">
+                <label class="ci-label">예금주</label>
+                <input type="text" id="accountHolder" class="ci-input" th:value="${corpData?.accountHolder}" placeholder="예금주명" />
+              </div>
+            </div>
+          </section>
+
+          <section class="pn-section">
+            <h3 class="pn-section-title">추천 검색어</h3>
+            <div class="ci-stack">
+              <input type="text" id="recWord1" class="ci-input" th:value="${corpData?.recWord1}" placeholder="추천 검색어 1" />
+              <input type="text" id="recWord2" class="ci-input" th:value="${corpData?.recWord2}" placeholder="추천 검색어 2" />
+              <input type="text" id="recWord3" class="ci-input" th:value="${corpData?.recWord3}" placeholder="추천 검색어 3" />
+              <input type="text" id="recWord4" class="ci-input" th:value="${corpData?.recWord4}" placeholder="추천 검색어 4" />
+              <input type="text" id="recWord5" class="ci-input" th:value="${corpData?.recWord5}" placeholder="추천 검색어 5" />
+            </div>
+          </section>
+
+          <section class="pn-section">
+            <h3 class="pn-section-title">결제안내</h3>
+            <div class="ci-field ci-field--full">
+              <label class="ci-label">결제안내</label>
+              <div class="ci-editor-wrap">
+                <div id="paymentInfoEditor" class="ci-editor"></div>
+              </div>
+              <textarea id="paymentInfoInit" hidden th:text="${corpData?.paymentInfo}"></textarea>
+            </div>
+          </section>
+
+          <section class="pn-section">
+            <h3 class="pn-section-title">회사소개</h3>
+            <div class="ci-field ci-field--full">
+              <label class="ci-label">회사소개</label>
+              <div class="ci-editor-wrap">
+                <div id="corpIntroEditor" class="ci-editor"></div>
+              </div>
+              <textarea id="corpIntroInit" hidden th:text="${corpData?.corpIntro}"></textarea>
+            </div>
+          </section>
+
+          <section class="pn-section">
+            <h3 class="pn-section-title">이용약관</h3>
+            <div class="ci-field ci-field--full">
+              <label class="ci-label">이용약관</label>
+              <div class="ci-editor-wrap">
+                <div id="termsUseEditor" class="ci-editor"></div>
+              </div>
+              <textarea id="termsUseInit" hidden th:text="${corpData?.termsUse}"></textarea>
+            </div>
+          </section>
+
+          <section class="pn-section">
+            <h3 class="pn-section-title">여행약관</h3>
+            <div class="ci-field ci-field--full">
+              <label class="ci-label">여행약관</label>
+              <div class="ci-editor-wrap">
+                <div id="termsTravelEditor" class="ci-editor"></div>
+              </div>
+              <textarea id="termsTravelInit" hidden th:text="${corpData?.termsTravel}"></textarea>
+            </div>
+          </section>
+
+          <section class="pn-section">
+            <h3 class="pn-section-title">개인정보처리방침</h3>
+            <div class="ci-field ci-field--full">
+              <label class="ci-label">개인정보처리방침</label>
+              <div class="ci-editor-wrap">
+                <div id="termsPrivacyEditor" class="ci-editor"></div>
+              </div>
+              <textarea id="termsPrivacyInit" hidden th:text="${corpData?.termsPrivacy}"></textarea>
+            </div>
+          </section>
+
+          <section class="pn-section">
+            <h3 class="pn-section-title">환불규정</h3>
+            <div class="ci-field ci-field--full">
+              <label class="ci-label">환불규정</label>
+              <div class="ci-editor-wrap">
+                <div id="refundPolicyEditor" class="ci-editor"></div>
+              </div>
+              <textarea id="refundPolicyInit" hidden th:text="${corpData?.refundPolicy}"></textarea>
+            </div>
+          </section>
+
+          <div class="ci-actions">
+            <button type="button" class="ci-btn ci-btn--primary" onclick="saveCorpInfo()">설정완료</button>
+          </div>
+        </form>
+      </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+
+    <script th:inline="javascript">
+      let paymentInfoQuill;
+      let corpIntroQuill;
+      let termsUseQuill;
+      let termsTravelQuill;
+      let termsPrivacyQuill;
+      let refundPolicyQuill;
+
+      function createQuill(editorId, initTextareaId) {
+        const quill = new Quill('#' + editorId, {
+          theme: 'snow',
+          placeholder: '내용을 입력하세요.',
+          modules: {
+            toolbar: [
+              [{ header: [1, 2, 3, false] }],
+              ['bold', 'italic', 'underline', 'strike'],
+              [{ color: [] }, { background: [] }],
+              [{ list: 'ordered' }, { list: 'bullet' }],
+              [{ align: [] }],
+              ['link', 'image'],
+              ['clean']
+            ]
+          }
+        });
+
+        const initEl = document.getElementById(initTextareaId);
+        const initialHtml = initEl ? initEl.value : '';
+
+        if (initialHtml && initialHtml.trim() !== '') {
+          quill.root.innerHTML = initialHtml;
+        }
+
+        return quill;
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        paymentInfoQuill = createQuill('paymentInfoEditor', 'paymentInfoInit');
+        corpIntroQuill = createQuill('corpIntroEditor', 'corpIntroInit');
+        termsUseQuill = createQuill('termsUseEditor', 'termsUseInit');
+        termsTravelQuill = createQuill('termsTravelEditor', 'termsTravelInit');
+        termsPrivacyQuill = createQuill('termsPrivacyEditor', 'termsPrivacyInit');
+        refundPolicyQuill = createQuill('refundPolicyEditor', 'refundPolicyInit');
+      });
+
+      function getEditorHtml(quill) {
+        const html = quill.root.innerHTML;
+        if (html === '<p><br></p>') {
+          return '';
+        }
+        return html;
+      }
+
+      function saveCorpInfo() {
+        const reqData = {
+          corpName: document.getElementById('corpName').value,
+          ceoName: document.getElementById('ceoName').value,
+          bizNo: document.getElementById('bizNo').value,
+          mainPhone: document.getElementById('mainPhone').value,
+          address: document.getElementById('address').value,
+          csPhone: document.getElementById('csPhone').value,
+          csEmail: document.getElementById('csEmail').value,
+          opHours: document.getElementById('opHours').value,
+          bankName: document.getElementById('bankName').value,
+          accountNo: document.getElementById('accountNo').value,
+          accountHolder: document.getElementById('accountHolder').value,
+          recWord1: document.getElementById('recWord1').value,
+          recWord2: document.getElementById('recWord2').value,
+          recWord3: document.getElementById('recWord3').value,
+          recWord4: document.getElementById('recWord4').value,
+          recWord5: document.getElementById('recWord5').value,
+          paymentInfo: getEditorHtml(paymentInfoQuill),
+          corpIntro: getEditorHtml(corpIntroQuill),
+          termsUse: getEditorHtml(termsUseQuill),
+          termsTravel: getEditorHtml(termsTravelQuill),
+          termsPrivacy: getEditorHtml(termsPrivacyQuill),
+          refundPolicy: getEditorHtml(refundPolicyQuill)
+        };
+
+        const baseUrl = /*[[${@environment.getProperty('api.user-url')}]]*/ 'http://localhost:14579';
+        const apiUrl = baseUrl + '/corp-info';
+
+        fetch(apiUrl, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(reqData)
+        })
+          .then(res => {
+            if (!res.ok) throw new Error('서버 에러 발생');																																																		
+            return res.json();
+          })
+          .then(data => {
+            alert(data.result);
+            location.reload();
+          })
+          .catch(err => {
+            console.error(err);
+            alert('저장 중 오류가 발생했습니다.');
+          });
+      }
+    </script>
+  </body>
+</html>

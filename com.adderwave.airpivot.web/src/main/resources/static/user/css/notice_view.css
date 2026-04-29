@@ -1,0 +1,124 @@
+/* 프론트 공지사항 상세 (notice_view.html) */
+
+.notice-view-page {
+  padding: 32px 0 48px;
+}
+
+.notice-view-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px 26px 24px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.notice-view-head {
+  padding-bottom: 20px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.notice-view-title {
+  margin: 0 0 18px;
+  font-size: 22px;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+.notice-view-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin: 0;
+}
+
+.notice-view-meta-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+}
+
+.notice-view-meta-item dt {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-sub);
+}
+
+.notice-view-meta-item dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.notice-view-body {
+  font-size: 15px;
+  line-height: 1.75;
+  color: #334155;
+}
+
+.notice-view-body p {
+  margin: 0 0 1em;
+}
+
+.notice-view-body p:last-child {
+  margin-bottom: 0;
+}
+
+.notice-view-body strong {
+  color: #0f172a;
+}
+
+.notice-view-foot {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+}
+
+.notice-view-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 24px;
+  border-radius: 10px;
+  border: 1px solid #0f172a;
+  background: #0f172a;
+  color: #fff !important;
+  font-size: 14px;
+  font-weight: 800;
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.notice-view-btn:hover {
+  filter: brightness(1.08);
+}
+
+@media (max-width: 720px) {
+  .notice-view-page {
+    padding: 24px 0 40px;
+  }
+
+  .notice-view-card {
+    padding: 22px 18px 20px;
+  }
+
+  .notice-view-title {
+    font-size: 19px;
+  }
+
+  .notice-view-meta {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .notice-view-btn {
+    width: 100%;
+  }
+}

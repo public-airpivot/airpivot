@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.adderwave.airpivot.user.mapper.ProductCategoryMapper">
+
+    <select id="findAll" resultType="ProductCategory">
+        SELECT
+            C.*,
+            (SELECT COUNT(*) FROM PRODUCT P WHERE P.CATEGORY_ID = C.CATEGORY_ID) AS PRODUCT_COUNT
+        FROM PRODUCT_CATEGORY C
+        ORDER BY C.DISPLAY_ORDER, C.CATEGORY_ID
+    </select>
+
+    <select id="findById" resultType="ProductCategory">
+        SELECT * FROM PRODUCT_CATEGORY WHERE CATEGORY_ID = #{categoryId}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO PRODUCT_CATEGORY (CATEGORY_ID, CATEGORY_CODE, CATEGORY_NAME, DISPLAY_ORDER,
+            DEFAULT_ADULT_QTY, LOCK_ADULT_QTY_YN, USE_CHILD_YN, USE_INFANT_YN, USE_DISABLED_YN, BOOKING_NOTICE)
+        VALUES (PRODUCT_CATEGORY_SEQ.NEXTVAL, #{categoryCode}, #{categoryName}, #{displayOrder},
+            #{defaultAdultQty,jdbcType=NUMERIC}, #{lockAdultQtyYn,jdbcType=CHAR},
+            #{useChildYn,jdbcType=CHAR}, #{useInfantYn,jdbcType=CHAR}, #{useDisabledYn,jdbcType=CHAR},
+            #{bookingNotice,jdbcType=VARCHAR})
+    </insert>
+
+    <update id="update">
+        UPDATE PRODUCT_CATEGORY
+        SET CATEGORY_CODE = #{categoryCode},
+            CATEGORY_NAME = #{categoryName},
+            DISPLAY_ORDER = #{displayOrder},
+            DEFAULT_ADULT_QTY = #{defaultAdultQty,jdbcType=NUMERIC},
+            LOCK_ADULT_QTY_YN = #{lockAdultQtyYn,jdbcType=CHAR},
+            USE_CHILD_YN = #{useChildYn,jdbcType=CHAR},
+            USE_INFANT_YN = #{useInfantYn,jdbcType=CHAR},
+            USE_DISABLED_YN = #{useDisabledYn,jdbcType=CHAR},
+            BOOKING_NOTICE = #{bookingNotice,jdbcType=VARCHAR}
+        WHERE CATEGORY_ID = #{categoryId}
+    </update>
+
+    <update id="updateDisplayOrder">
+        UPDATE PRODUCT_CATEGORY
+        SET DISPLAY_ORDER = #{displayOrder}
+        WHERE CATEGORY_ID = #{categoryId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM PRODUCT_CATEGORY
+        WHERE CATEGORY_ID = #{categoryId}
+    </delete>
+
+    <select id="countProductsByCategoryId" resultType="int">
+        SELECT COUNT(*) FROM PRODUCT WHERE CATEGORY_ID = #{categoryId}
+    </select>
+
+    <select id="existsByName" resultType="boolean">
+        SELECT CASE WHEN COUNT(*) > 0 THEN 1 ELSE 0 END FROM PRODUCT_CATEGORY WHERE CATEGORY_NAME = #{categoryName}
+    </select>
+
+</mapper>

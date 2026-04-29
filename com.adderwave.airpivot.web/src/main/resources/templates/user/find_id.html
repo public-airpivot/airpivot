@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>아이디 찾기 — 에어피벗 데모</title>
+    <link rel="stylesheet" href="./css/index.css" />
+    <link rel="stylesheet" href="./css/login.css" />
+  </head>
+  <body class="front">
+    <header th:replace="~{user/top :: top}"></header>
+    <main class="lg-main">
+      <div class="yb-container lg-wrap">
+        <section class="lg-card" aria-label="아이디 찾기">
+          <h2 class="lg-card-title">아이디 찾기</h2>
+          
+          <form class="frm" id="findIdForm" method="post" action="/user/find-id">
+            <p class="find-desc">가입 시 등록한 이름과 이메일을 입력해주세요.</p>
+            
+            <div class="lg-field">
+              <label class="lg-field-inner">
+                <span class="lg-label">이름</span>
+                <input type="text" name="name" class="lg-input" placeholder="성함 입력" required th:value="${userName}"/>
+              </label>
+            </div>
+            
+            <div class="lg-field">
+              <label class="lg-field-inner">
+                <span class="lg-label">전화번호</span>
+                <input type="tel" name="phone" class="lg-input" placeholder="010-0000-0000" required th:value="${userPhone}"/>
+              </label>
+            </div>
+            
+            <button type="submit" class="lg-btn lg-btn--primary">아이디 찾기</button>
+          </form>
+
+          <div th:if="${search}" style="margin-top: 20px; text-align: center; padding: 15px; background: #f9f9f9; border-radius: 8px;">
+		    <p th:if="${findId != null and findId != ''}" style="margin: 0; font-size: 15px;">
+		      조회된 아이디는 <strong style="color: #007bff;" th:text="${findId}"></strong> 입니다.
+		    </p>
+		    <p th:if="${findId == null or findId == ''}" style="margin: 0; font-size: 15px; color: #ff4d4d;">
+		      일치하는 정보가 없습니다.
+		    </p>
+		  </div>
+
+          <div class="lg-links">
+            <a href="/user/login">로그인으로 돌아가기</a>
+            <span class="lg-links-sep" aria-hidden="true">|</span>
+            <a href="/user/membership">회원가입</a>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer th:replace="~{user/footer :: footer}"></footer>
+  </body>
+</html>

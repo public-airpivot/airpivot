@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>상품 예약 정보 입력 — 에어피벗</title>
+ <meta name="user-api-url" th:content="${userApiUrl}" />
+ <link rel="stylesheet" th:href="@{/user/css/index.css}" href="/user/css/index.css" />
+ <link rel="stylesheet" th:href="@{/user/css/package_reservation.css}" href="/user/css/package_reservation.css" />
+</head>
+<body class="front">
+ <header th:replace="~{user/top :: top}"></header>
+ <main>
+   <div class="yb-container pr-page">
+     <section class="pr-card">
+       <h2 class="pr-title">상품 예약 정보 입력</h2>
+       <p class="pr-desc">상품 상세에서 선택한 출발일과 인원 정보를 확인한 뒤 예약자 및 여행자 정보를 입력합니다.</p>
+     </section>
+     <section class="pr-card pr-notice-card">
+       <h3 class="pr-section-title">예약 안내</h3>
+       <ul class="pr-notice-list">
+         <li>홈페이지를 통한 예약은 확정이 아닌 접수 상태이며, 담당자 확인 후 최종 요금 및 예약 확정이 진행됩니다.</li>
+         <li>예약금은 예약 확정 후 담당자를 통해 안내되며, 지정 시간 내 예약금을 결제하지 않으신 경우 예약이 임의 취소될 수 있습니다.</li>
+         <li>항공권 또는 항공권이 포함된 상품의 경우 세금 및 예상 유류할증료가 포함된 가격이며, 환율에 따라 변동될 수 있습니다.</li>
+         <li>아동/유아 기준은 항공사마다 상이하여 예약 후 최종 확정됩니다.</li>
+       </ul>
+     </section>
+     <section class="pr-card" id="prSummaryCard">
+       <h3 class="pr-section-title">예약 요약</h3>
+       <div id="prSummaryContent">불러오는 중...</div>
+     </section>
+     <section class="pr-card">
+       <h3 class="pr-section-title">예약자 정보</h3>
+       <div class="pr-form-grid">
+         <div class="pr-field">
+           <label for="prBookerName">이름</label>
+           <input type="text" id="prBookerName" />
+         </div>
+         <div class="pr-field">
+           <label for="prBookerPhone">휴대폰</label>
+           <input type="text" id="prBookerPhone" />
+         </div>
+         <div class="pr-field pr-field--full">
+           <label for="prBookerEmail">이메일</label>
+           <input type="email" id="prBookerEmail" />
+         </div>
+       </div>
+     </section>
+     <section class="pr-card">
+       <h3 class="pr-section-title">여행자 정보</h3>
+       <div id="prTravelerContainer"></div>
+     </section>
+     <section class="pr-card">
+       <h3 class="pr-section-title">요청사항 및 상담지사</h3>
+       <div class="pr-form-grid">
+         <div class="pr-field pr-field--full">
+           <label for="prRequestMemo">요청사항</label>
+           <textarea id="prRequestMemo" class="pr-textarea" rows="4" placeholder="요청사항을 입력해 주세요."></textarea>
+         </div>
+         <div class="pr-field">
+           <label for="prBranchName">상담지사 선택</label>
+           <select id="prBranchName">
+             <option value="본사">본사</option>
+             <option value="부산지사">부산 지사 (부산/경남 지역 고객)</option>
+           </select>
+         </div>
+       </div>
+     </section>
+     <section class="pr-card">
+       <h3 class="pr-section-title">약관동의</h3>
+       <label class="pr-terms-all">
+         <input type="checkbox" id="checkAll" />
+         <span>모든 필수 약관에 동의합니다.</span>
+       </label>
+       <div class="pr-terms-list">
+         <div class="pr-terms-item">
+           <label>
+             <input type="checkbox" class="terms-chk" required />
+             <span>[필수] 특별약관</span>
+           </label>
+           <button type="button" class="pr-terms-btn" onclick="openModal('modal-term-special')">자세히보기</button>
+         </div>
+         <div class="pr-terms-item">
+           <label>
+             <input type="checkbox" class="terms-chk" required />
+             <span>[필수] 개인정보 수집 및 이용 동의</span>
+           </label>
+           <button type="button" class="pr-terms-btn" onclick="openModal('modal-term-privacy1')">자세히보기</button>
+         </div>
+         <div class="pr-terms-item">
+           <label>
+             <input type="checkbox" class="terms-chk" required />
+             <span>[필수] 고유식별정보 수집 및 이용동의</span>
+           </label>
+           <button type="button" class="pr-terms-btn" onclick="openModal('modal-term-unique')">자세히보기</button>
+         </div>
+         <div class="pr-terms-item">
+           <label>
+             <input type="checkbox" class="terms-chk" required />
+             <span>[필수] 개인정보 제3자 제공 동의</span>
+           </label>
+           <button type="button" class="pr-terms-btn" onclick="openModal('modal-term-3rd')">자세히보기</button>
+         </div>
+         <div class="pr-terms-item">
+           <label>
+             <input type="checkbox" class="terms-chk-optional" />
+             <span>[선택] 개인정보 수집 및 이용 동의 (마케팅)</span>
+           </label>
+           <button type="button" class="pr-terms-btn" onclick="openModal('modal-term-privacy2')">자세히보기</button>
+         </div>
+       </div>
+     </section>
+     <section class="pr-bottom-bar">
+       <div class="pr-bottom-left">
+         <div class="pr-total-label">총 결제 예정 금액</div>
+         <div class="pr-total-value" id="prTotalPrice">0원</div>
+       </div>
+       <div class="pr-bottom-right">
+         <button type="button" class="pr-btn pr-btn--line" id="prSaveBtn">정보 저장</button>
+         <button type="button" class="pr-btn pr-btn--primary" id="prGoPaymentBtn">결제 페이지 이동</button>
+       </div>
+     </section>
+   </div>
+ </main>
+ <footer th:replace="~{user/footer :: footer}"></footer>
+ <!-- 특별약관 -->
+ <div class="pr-modal-overlay" id="modal-term-special" onclick="closeModalBackdrop(event, 'modal-term-special')">
+   <div class="pr-modal-content">
+     <button type="button" class="pr-modal-close" onclick="closeModal('modal-term-special')">&times;</button>
+     <h2>특별약관</h2>
+     <div class="pr-modal-text">
+       해당 여행상품은 국외여행 특별약관이 적용됩니다.<br /><br />
+       항공권 발권 이후에는 취소/변경 시 별도 수수료가 부과될 수 있으며,
+       출발일 기준 시점에 따라 취소 수수료가 단계적으로 적용됩니다.
+     </div>
+   </div>
+ </div>
+ <!-- 개인정보 수집 및 이용 -->
+ <div class="pr-modal-overlay" id="modal-term-privacy1" onclick="closeModalBackdrop(event, 'modal-term-privacy1')">
+   <div class="pr-modal-content">
+     <button type="button" class="pr-modal-close" onclick="closeModal('modal-term-privacy1')">&times;</button>
+     <h2>개인정보 수집 및 이용 동의 (필수)</h2>
+     <div class="pr-modal-text">
+       예약 진행, 상품 이용, 고객 안내를 위해 예약자/여행자의 이름, 연락처, 생년월일 등 필요한 정보를 수집합니다.
+     </div>
+   </div>
+ </div>
+ <!-- 고유식별정보 -->
+ <div class="pr-modal-overlay" id="modal-term-unique" onclick="closeModalBackdrop(event, 'modal-term-unique')">
+   <div class="pr-modal-content">
+     <button type="button" class="pr-modal-close" onclick="closeModal('modal-term-unique')">&times;</button>
+     <h2>고유식별정보 수집 및 이용동의</h2>
+     <div class="pr-modal-text">
+       국외 여행 및 항공권 발권이 필요한 경우 여권정보 등 고유식별정보가 수집될 수 있으며,
+       관련 법령과 예약 목적 범위 내에서만 이용됩니다.
+     </div>
+   </div>
+ </div>
+ <!-- 제3자 제공 -->
+ <div class="pr-modal-overlay" id="modal-term-3rd" onclick="closeModalBackdrop(event, 'modal-term-3rd')">
+   <div class="pr-modal-content pr-modal-content--wide">
+     <button type="button" class="pr-modal-close" onclick="closeModal('modal-term-3rd')">&times;</button>
+     <h2>개인정보 제3자 제공 동의</h2>
+     <div class="pr-modal-text">
+       항공사, 호텔, 현지 랜드사 등 실제 예약 진행에 필요한 제휴사에 한해 개인정보가 제공될 수 있습니다.
+     </div>
+   </div>
+ </div>
+ <!-- 마케팅 -->
+ <div class="pr-modal-overlay" id="modal-term-privacy2" onclick="closeModalBackdrop(event, 'modal-term-privacy2')">
+   <div class="pr-modal-content">
+     <button type="button" class="pr-modal-close" onclick="closeModal('modal-term-privacy2')">&times;</button>
+     <h2>개인정보 수집 및 이용 동의 (선택)</h2>
+     <div class="pr-modal-text">
+       이벤트, 프로모션, 상품 안내 등 마케팅 목적의 정보 수신에 대한 선택 동의 항목입니다.
+     </div>
+   </div>
+ </div>
+ <!-- 추가: 세션 로그인 정보 브릿지 -->
+ <script th:inline="javascript">
+ window.LOGIN_MEMBER_INFO = {
+   isLogin: /*[[${session.loginId != null}]]*/ false,
+   memberId: /*[[${session.loginId}]]*/ '',
+   name: /*[[${session.loginName}]]*/ '',
+   phone: /*[[${session.loginPhone}]]*/ '',
+   email: /*[[${session.loginEmail}]]*/ ''
+ };
+ window.RESERVE_DRAFT = {
+   productId: /*[[${draft.productId}]]*/ 0,
+   productName: /*[[${draft.productName}]]*/ '',
+   productSubtitle: /*[[${draft.productSubtitle}]]*/ '',
+   productThumbnail: /*[[${draft.productThumbnail}]]*/ '',
+   departureId: /*[[${draft.departureId}]]*/ 0,
+   departureDate: /*[[${draft.departureDate}]]*/ '',
+   departureTime: /*[[${draft.departureTime}]]*/ '',
+   remainingSeats: /*[[${draft.remainingSeats}]]*/ 0,
+   option1Qty: /*[[${draft.option1Qty}]]*/ 0,
+   option2Qty: /*[[${draft.option2Qty}]]*/ 0,
+   option3Qty: /*[[${draft.option3Qty}]]*/ 0,
+   option4Qty: /*[[${draft.option4Qty}]]*/ 0,
+   headcount: /*[[${draft.headcount}]]*/ 0,
+   totalPrice: /*[[${draft.totalPrice}]]*/ 0
+ };
+</script>
+ <script>
+ (() => {
+	    const apiUrl = document.querySelector('meta[name="user-api-url"]')?.content || '';
+	    const currentDraft = window.RESERVE_DRAFT || {};
+	    const summaryEl = document.getElementById('prSummaryContent');
+	    const travelerContainer = document.getElementById('prTravelerContainer');
+	    const totalPriceEl = document.getElementById('prTotalPrice');
+	    const saveBtn = document.getElementById('prSaveBtn');
+	    const goPaymentBtn = document.getElementById('prGoPaymentBtn');
+	    if (!currentDraft || !currentDraft.departureId) {
+	      alert('예약 정보가 없습니다. 상품 상세 페이지로 이동해 주세요.');
+	      location.href = '/';
+	      return;
+	    }
+	    const totalPrice = Number(currentDraft.totalPrice || 0);
+	    totalPriceEl.textContent = totalPrice.toLocaleString() + '원';
+	    renderSummary(currentDraft, totalPrice);
+	    renderTravelers(Number(currentDraft.headcount || 0));
+	    fillLoginMemberInfo();
+	    bindTermsEvents();
+	    saveBtn.addEventListener('click', () => {
+	      const formData = collectReserveFormData();
+	      if (!validateReserveForm(formData, false)) {
+	        return;
+	      }
+	      alert('현재 입력값이 확인되었습니다.');
+	    });
+	    goPaymentBtn.addEventListener('click', async () => {
+	      const formData = collectReserveFormData();
+	      if (!validateReserveForm(formData, true)) {
+	        return;
+	      }
+	      if (!validateRequiredTerms()) {
+	        return;
+	      }
+	      const payload = {
+	        memberId: window.LOGIN_MEMBER_INFO?.isLogin ? window.LOGIN_MEMBER_INFO.memberId : null,
+	        productId: Number(currentDraft.productId || 0),
+	        departureId: Number(currentDraft.departureId || 0),
+	        departureDate: currentDraft.departureDate || '',
+	        departureTime: currentDraft.departureTime || '',
+	        option1Qty: Number(currentDraft.option1Qty || 0),
+	        option2Qty: Number(currentDraft.option2Qty || 0),
+	        option3Qty: Number(currentDraft.option3Qty || 0),
+	        option4Qty: Number(currentDraft.option4Qty || 0),
+	        headcount: Number(currentDraft.headcount || 0),
+	        totalPrice: Number(currentDraft.totalPrice || 0),
+	        reserverName: formData.reserverName,
+	        reserverPhone: formData.reserverPhone,
+	        reserverEmail: formData.reserverEmail,
+	        requestMemo: formData.requestMemo,
+	        branchName: formData.branchName,
+	        travelers: formData.travelers
+	      };
+	      try {
+	        const response = await fetch(apiUrl + '/package-reservations', {
+	          method: 'POST',
+	          headers: { 'Content-Type': 'application/json' },
+	          body: JSON.stringify(payload)
+	        });
+	        if (!response.ok) {
+	          const err = await response.json().catch(() => ({}));
+	          alert(err.message || '예약 생성 중 오류가 발생했습니다.');
+	          return;
+	        }
+	        const result = await response.json();
+	        location.href = '/user/package-payment/' + result.reservation_id;
+	      } catch (e) {
+	        alert('서버 통신 중 오류가 발생했습니다.');
+	      }
+	    });
+	    function renderSummary(data, amount) {
+	      const productName = escapeHtml(data.productName || '선택 상품');
+	      const productSubtitle = escapeHtml(data.productSubtitle || '');
+	      const productThumbnail = data.productThumbnail || '';
+	      const departureDate = escapeHtml(data.departureDate || '-');
+	      const departureId = escapeHtml(data.departureId || '-');
+	      const productId = escapeHtml(data.productId || '-');
+	      const remainingSeats = Number(data.remainingSeats || 0);
+	      const option1Qty = Number(data.option1Qty || 0);
+	      const option2Qty = Number(data.option2Qty || 0);
+	      const option3Qty = Number(data.option3Qty || 0);
+	      const option4Qty = Number(data.option4Qty || 0);
+	      const headcount = Number(data.headcount || 0);
+	      summaryEl.innerHTML = `
+	        <div class="pr-summary-top">
+	          <span><b>상품 ID</b> ${productId}</span>
+	          <span><b>출발 ID</b> ${departureId}</span>
+	          <span><b>출발일</b> ${departureDate}</span>
+	          <span><b>잔여석</b> ${remainingSeats}석</span>
+	        </div>
+	        <div class="pr-summary-counts">
+	          <span>성인 ${option1Qty}명</span>
+	          <span>아동 ${option2Qty}명</span>
+	          <span>유아 ${option3Qty + option4Qty}명</span>
+	          <span>총 ${headcount}명</span>
+	        </div>
+	        <div class="pr-package-box">
+	          ${productThumbnail ? `
+	            <div class="pr-package-thumb-wrap">
+	              <img src="${productThumbnail}" alt="" class="pr-package-thumb" />
+	            </div>
+	          ` : ''}
+	          <div class="pr-package-head">패키지 예약 정보</div>
+	          <div class="pr-package-name">${productName}</div>
+	          ${productSubtitle ? `<div class="pr-package-subtitle">${productSubtitle}</div>` : ''}
+	          <div class="pr-package-meta">
+	            <span>출발일 ${departureDate}</span>
+	            <span>결제 예정 ${amount.toLocaleString()}원</span>
+	          </div>
+	        </div>
+	      `;
+	    }
+	    function renderTravelers(count) {
+	      travelerContainer.innerHTML = '';
+	      for (let i = 0; i < count; i++) {
+	        const html = `
+	          <div class="pr-traveler-box" data-index="${i}">
+	            <div class="pr-traveler-head">여행자 ${i + 1}</div>
+	            <div class="pr-form-grid">
+	              <div class="pr-field">
+	                <label>구분</label>
+	                <select class="prTravelerType">
+	                  <option value="성인">성인</option>
+	                  <option value="아동">아동</option>
+	                  <option value="유아">유아</option>
+	                </select>
+	              </div>
+	              <div class="pr-field">
+	                <label>생년월일</label>
+	                <input type="text" class="prBirthDate" placeholder="YYYY-MM-DD" />
+	              </div>
+	              <div class="pr-field">
+	                <label>한글 성</label>
+	                <input type="text" class="prLastNameKo" />
+	              </div>
+	              <div class="pr-field">
+	                <label>한글 이름</label>
+	                <input type="text" class="prFirstNameKo" />
+	              </div>
+	              <div class="pr-field">
+	                <label>영문 성</label>
+	                <input type="text" class="prLastNameEn" />
+	              </div>
+	              <div class="pr-field">
+	                <label>영문 이름</label>
+	                <input type="text" class="prFirstNameEn" />
+	              </div>
+	            </div>
+	          </div>
+	        `;
+	        travelerContainer.insertAdjacentHTML('beforeend', html);
+	      }
+	    }
+	    function collectReserveFormData() {
+	      const travelers = [...document.querySelectorAll('.pr-traveler-box')].map((box, idx) => ({
+	        travelerType: box.querySelector('.prTravelerType')?.value || '성인',
+	        birthDate: box.querySelector('.prBirthDate')?.value.trim() || '',
+	        lastNameKo: box.querySelector('.prLastNameKo')?.value.trim() || '',
+	        firstNameKo: box.querySelector('.prFirstNameKo')?.value.trim() || '',
+	        lastNameEn: box.querySelector('.prLastNameEn')?.value.trim() || '',
+	        firstNameEn: box.querySelector('.prFirstNameEn')?.value.trim() || '',
+	        sortOrder: idx + 1
+	      }));
+	      return {
+	        reserverName: document.getElementById('prBookerName')?.value.trim() || '',
+	        reserverPhone: document.getElementById('prBookerPhone')?.value.trim() || '',
+	        reserverEmail: document.getElementById('prBookerEmail')?.value.trim() || '',
+	        requestMemo: document.getElementById('prRequestMemo')?.value.trim() || '',
+	        branchName: document.getElementById('prBranchName')?.value || '',
+	        travelers: travelers
+	      };
+	    }
+	    function validateReserveForm(formData, strict) {
+	      if (!formData.reserverName) {
+	        alert('예약자 이름을 입력해 주세요.');
+	        return false;
+	      }
+	      if (!formData.reserverPhone) {
+	        alert('예약자 휴대폰 번호를 입력해 주세요.');
+	        return false;
+	      }
+	      if (!strict) {
+	        return true;
+	      }
+	      for (let i = 0; i < formData.travelers.length; i++) {
+	        const t = formData.travelers[i];
+	        if (!t.lastNameKo || !t.firstNameKo) {
+	          alert(`여행자 ${i + 1}의 한글 이름을 입력해 주세요.`);
+	          return false;
+	        }
+	        if (!t.lastNameEn || !t.firstNameEn) {
+	          alert(`여행자 ${i + 1}의 영문 이름을 입력해 주세요.`);
+	          return false;
+	        }
+	      }
+	      return true;
+	    }
+	    function fillLoginMemberInfo() {
+	      const loginInfo = window.LOGIN_MEMBER_INFO || {};
+	      const nameEl = document.getElementById('prBookerName');
+	      const phoneEl = document.getElementById('prBookerPhone');
+	      const emailEl = document.getElementById('prBookerEmail');
+	      if (loginInfo.isLogin) {
+	        if (nameEl) nameEl.value = loginInfo.name || '';
+	        if (phoneEl) phoneEl.value = loginInfo.phone || '';
+	        if (emailEl) emailEl.value = loginInfo.email || '';
+	      } else {
+	        if (nameEl) nameEl.value = '';
+	        if (phoneEl) phoneEl.value = '';
+	        if (emailEl) emailEl.value = '';
+	      }
+	    }
+	    function bindTermsEvents() {
+	      const checkAllBtn = document.getElementById('checkAll');
+	      const requiredTerms = [...document.querySelectorAll('.terms-chk')];
+	      const optionalTerms = [...document.querySelectorAll('.terms-chk-optional')];
+	      const allTerms = [...requiredTerms, ...optionalTerms];
+	      if (checkAllBtn) {
+	        checkAllBtn.addEventListener('change', function(e) {
+	          allTerms.forEach(chk => {
+	            chk.checked = e.target.checked;
+	          });
+	        });
+	      }
+	      allTerms.forEach(chk => {
+	        chk.addEventListener('change', function() {
+	          if (!checkAllBtn) return;
+	          checkAllBtn.checked = allTerms.every(item => item.checked);
+	        });
+	      });
+	    }
+	    function validateRequiredTerms() {
+	      const requiredTerms = document.querySelectorAll('.terms-chk[required]');
+	      for (const chk of requiredTerms) {
+	        if (!chk.checked) {
+	          alert('필수 약관에 동의해 주세요.');
+	          return false;
+	        }
+	      }
+	      return true;
+	    }
+	    function escapeHtml(value) {
+	      return String(value)
+	        .replace(/&/g, '&amp;')
+	        .replace(/</g, '&lt;')
+	        .replace(/>/g, '&gt;')
+	        .replace(/"/g, '&quot;')
+	        .replace(/'/g, '&#39;');
+	    }
+	  })();
+	  window.openModal = function(id) {
+	    const el = document.getElementById(id);
+	    if (el) el.style.display = 'flex';
+	  };
+	  window.closeModal = function(id) {
+	    const el = document.getElementById(id);
+	    if (el) el.style.display = 'none';
+	  };
+	  window.closeModalBackdrop = function(event, id) {
+	    if (event.target.id === id) {
+	      closeModal(id);
+	    }
+	  };
+	  console.log(window.LOGIN_MEMBER_INFO)
+ </script>
+</body>
+</html>

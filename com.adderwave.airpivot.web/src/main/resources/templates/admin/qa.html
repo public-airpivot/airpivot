@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>상품 등록 — AirPivot 관리자</title>
+    <link rel="stylesheet" href="/admin/css/index.css" />
+    <link rel="stylesheet" href="/admin/css/product_new.css" />
+    <link rel="stylesheet" href="/admin/css/qa.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+        <p class="pn-page-title">1:1문의를 관리합니다.</p>
+
+        <div class="qa-tabs">
+		    <a class="qa-tab qa-tab--active" href="javascript:void(0)" onclick="changeTab('W', this)">답변대기</a>
+		    <a class="qa-tab" href="javascript:void(0)" onclick="changeTab('C', this)">답변완료</a>
+		</div>
+
+        <section class="pn-section">
+          <h3 class="pn-section-title">검색</h3>
+          	<form method="get" action="/admin/qa">
+				<div class="qa-search">
+				        <select name="part" class="qa-select">
+				            <option value="SearchCus" th:selected="${part == 'SearchCus'}">고객명</option>
+				            <option value="SearchTitle" th:selected="${part == 'SearchTitle'}">제목</option>
+				        </select>
+				
+				        <input type="text" name="search" th:value="${search}" class="qa-input" placeholder="검색어를 입력하세요" />
+				
+				        <button type="submit" class="qa-btn qa-btn--primary">검색</button>
+				        <button type="button" class="qa-btn qa-btn--ghost" onclick="location.href='/admin/qa';">초기화</button>
+				    </div>
+				</form>
+        </section>
+
+        <section class="pn-section">
+		  <div class="qa-list-head">
+		    <h3 class="pn-section-title qa-list-title">1:1문의 리스트</h3>
+		  </div>
+		
+		  <div class="qa-table-wrap">
+		    <table class="qa-table">
+		      <thead>
+		        <tr>
+		          <th>번호</th>
+		          <th>상태</th>
+		          <th>제목</th>
+		          <th>작성자</th>
+		          <th>작성일</th>
+		          <th>설정관리</th>
+		        </tr>
+		      </thead>
+		      <tbody id="qaBody">
+		        <tr>
+		          <td colspan="6" class="qa-center">데이터를 불러오는 중입니다...</td>
+		        </tr>
+		      </tbody>
+		    </table>
+		  </div>
+		
+		  <div class="qa-pagination" id="qaPaging"></div>
+		</section>
+      </main>
+    </div>
+  </body>
+  <script>
+const qaApiUrl = `${window.location.protocol}//${window.location.hostname}:14579/qa`;
+let currentStatus = 'W';
+
+document.addEventListener("DOMContentLoaded", () => {
+    loadQaList(1);
+});
+
+function changeTab(status, element) {
+    currentStatus = status;
+    
+    document.querySelectorAll('.qa-tab').forEach(tab => tab.classList.remove('qa-tab--active'));
+    element.classList.add('qa-tab--active');
+    
+    loadQaList(1);
+}
+
+function loadQaList(pg = 1) {
+    const part = document.querySelector('[name="part"]').value;
+    const search = document.querySelector('[name="search"]').value;
+    const qaEa = 10;
+
+    const params = new URLSearchParams({
+        status: currentStatus,
+        part: part,
+        search: search,
+        pg: pg,
+        qaEa: qaEa
+    });
+
+    fetch(`${qaApiUrl}?${params.toString()}`)
+    .then(res => res.json())
+    .then(data => {
+        renderTable(data);
+        renderPagination(data);
+    })
+    .catch(err => console.error(err));
+}
+
+function renderTable(data) {
+    const tbody = document.getElementById("qaBody");
+    tbody.innerHTML = ""; 
+
+    const { items, total, pg, qaEa } = data;
+
+    if (!items || items.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="qa-center">데이터가 없습니다.</td></tr>';
+        return;
+    }
+
+    items.forEach((item, index) => {
+        const qidx = item.qidx ?? item.QIDX;
+        const qtitle = item.qtitle ?? item.QTITLE;
+        const qstatus = (item.qstatus ?? item.QSTATUS);
+        const qwriter = item.qwriter ?? item.QWRITER;
+        const qdate = item.qdate ?? item.QDATE;
+
+        const virtualNum = total - ((pg - 1) * qaEa) - index;
+
+        const isDone = qstatus === 'C';
+        const statusText = isDone ? "답변완료" : "답변대기";
+        const statusClass = isDone ? "qa-status--done" : "qa-status--wait";
+
+        const actionText = isDone ? "수정" : "답변";
+        const actionClass = isDone ? "qa-action-btn--ghost" : "qa-action-btn--primary";
+
+        const row = `
+            <tr>
+                <td class="qa-center">${virtualNum}</td>
+                <td class="qa-center"><span class="qa-status ${statusClass}">${statusText}</span></td>
+                <td class="qa-title">${qtitle}</td>
+                <td class="qa-center">${qwriter}</td>
+                <td class="qa-center">${qdate.substring(0,10)}</td>
+                <td class="qa-center">
+                    <div class="qa-actions">
+                        <button type="button" class="qa-action-btn ${actionClass}" 
+                                onclick="location.href='/admin/qa-answer?id=${qidx}'">${actionText}</button>
+                        <button type="button" class="qa-action-btn qa-action-btn--danger" 
+                                onclick="deleteQa(${qidx})">삭제</button>
+                    </div>
+                </td>
+            </tr>
+        `;
+        tbody.insertAdjacentHTML('beforeend', row);
+    });
+}
+
+function renderPagination(data) {
+    const pagingDiv = document.getElementById("qaPaging");
+    pagingDiv.innerHTML = "";
+
+    const { pg, total, qaEa } = data;
+    const totalPages = Math.ceil(total / qaEa);
+    if (totalPages <= 0) return;
+
+    const pageSize = 5; 
+    const curBlock = Math.ceil(pg / pageSize);
+    const startPage = (curBlock - 1) * pageSize + 1;
+    let endPage = startPage + pageSize - 1;
+    if (endPage > totalPages) endPage = totalPages;
+
+    let html = "";
+    if (curBlock > 1) {
+        html += `<button type="button" class="qa-page-btn" onclick="loadQaList(${startPage - 1})">이전</button>`;
+    }
+
+    for (let i = startPage; i <= endPage; i++) {
+        if (i === pg) {
+            html += `<span class="qa-page-current">${i}</span>`;
+        } else {
+            html += `<a class="qa-page-link" href="javascript:void(0)" onclick="loadQaList(${i})">${i}</a>`;
+        }
+    }
+
+    if (endPage < totalPages) {
+        html += `<button type="button" class="qa-page-btn" onclick="loadQaList(${endPage + 1})">다음</button>`;
+    }
+    pagingDiv.innerHTML = html;
+}
+
+document.querySelector('form').onsubmit = function(e) {
+    e.preventDefault();
+    loadQaList(1);
+};
+
+function deleteQa(qidx) {
+    if (!confirm("정말 삭제하시겠습니까?")) return;
+
+    fetch(`${qaApiUrl}/${qidx}`, {
+        method: "DELETE" 
+    })
+    .then(res => {
+        if (res.ok) {
+            alert("삭제가 완료되었습니다.");
+            loadQaList(1);
+        } else if (res.status === 401) {
+            alert("로그인이 필요합니다.");
+        } else if (res.status === 403) {
+            alert("권한이 없습니다.");
+        } else {
+            throw new Error("삭제 실패");
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        alert("삭제 중 오류가 발생했습니다.");
+    });
+}
+</script>
+</html>
+

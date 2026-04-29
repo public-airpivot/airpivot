@@ -1,0 +1,256 @@
+/* AD 배너 관리 (ad_banner.html) */
+.adbn-wrap {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px 0 18px;
+  }
+  
+  .adbn-item {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 14px;
+  }
+  
+  .adbn-item-left {
+    flex: 1 1 520px;
+    min-width: 280px;
+  }
+  
+  .adbn-img-label {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-sub);
+    margin-bottom: 8px;
+  }
+  
+  .adbn-req {
+    color: #dc2626;
+    font-weight: 900;
+  }
+  
+  .adbn-img-frame {
+    width: 100%;
+    height: 98px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #f3f4f6;
+  }
+  
+  .adbn-img-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .adbn-item-right {
+    flex: 1 1 420px;
+    min-width: 280px;
+  }
+  
+  .adbn-field-row {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    width: 100%;
+  }
+  
+  .adbn-field {
+    flex: 1;
+    min-width: 0;
+  }
+  
+  .adbn-field--target {
+    flex: 0 0 160px;
+  }
+  
+  .adbn-cap {
+    font-size: 12px;
+    font-weight: 900;
+    color: #6b7280;
+    margin: 0 0 6px;
+  }
+  
+  .adbn-input {
+    width: 100%;
+    height: 40px;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text-main);
+    background: #ffffff;
+  }
+  
+  .adbn-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+  }
+  
+  .adbn-select-wrap {
+    position: relative;
+  }
+  
+  .adbn-select-wrap::after {
+    content: "";
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid #6b7280;
+    pointer-events: none;
+  }
+  
+  .adbn-select {
+    width: 100%;
+    height: 40px;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    padding: 0 34px 0 12px;
+    box-sizing: border-box;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text-main);
+    background: #ffffff;
+    appearance: none;
+  }
+  
+  .adbn-select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+  }
+  
+  .adbn-del {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 4px;
+    border: 1px solid #ef4444;
+    background: #ffffff;
+    color: #ef4444;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  
+  .adbn-del:hover {
+    background: rgba(239, 68, 68, 0.08);
+  }
+  
+  .adbn-del-ico {
+    width: 16px;
+    height: 16px;
+  }
+  
+  .adbn-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 14px;
+  }
+  
+  @media (max-width: 900px) {
+    .adbn-item {
+      flex-direction: column;
+    }
+  
+    .adbn-field-row {
+      flex-wrap: wrap;
+    }
+  
+    .adbn-field--target {
+      flex: 1 1 160px;
+    }
+  }
+
+  /* AD 신규 배너 등록 (ad_banner.html) */
+.adbn-add-section {
+  width: 100%;
+  flex: 1 1 100%;
+  align-self: stretch;
+  box-sizing: border-box;
+}
+
+.adbn-add {
+  position: relative;
+}
+
+.adbn-add summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.adbn-add summary::-webkit-details-marker {
+  display: none;
+}
+
+.adbn-add-body {
+  margin-top: 12px;
+  width: 100%;
+}
+
+.adbn-add-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(360px, 1fr);
+  gap: 18px;
+  align-items: start;
+  width: 100%;
+}
+
+.adbn-file-frame {
+  width: 100%;
+  height: 98px;
+  border-radius: 6px;
+  border: 1px dashed #d1d5db;
+  background: #f9fafb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6b7280;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.adbn-file {
+  width: 100%;
+}
+
+.adbn-add-actions {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 900px) {
+  .adbn-item {
+    flex-direction: column;
+  }
+
+  .adbn-add-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+  

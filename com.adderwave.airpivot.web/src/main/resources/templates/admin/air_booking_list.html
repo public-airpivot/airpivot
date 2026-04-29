@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>항공 예약 관리 — 에어피벗 관리자</title>
+  <link rel="stylesheet" href="/admin/css/index.css" />
+  <link rel="stylesheet" href="/admin/css/air_booking_list.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+    <main class="main">
+      <header th:replace="~{admin/fragments :: topbar}"></header>
+
+      <section class="abl-wrap">
+        <div class="abl-head">
+          <p class="abl-desc">예약 목록을 조회하고 상세 내용을 확인할 수 있습니다.</p>
+        </div>
+
+        <section class="abl-filter-card">
+          <div class="abl-filter-grid">
+            <div class="abl-field">
+              <label for="ablBookingCode">예약코드</label>
+              <input type="text" id="ablBookingCode" placeholder="예: AIR-2026..." />
+            </div>
+
+            <div class="abl-field">
+              <label for="ablMemberId">회원ID</label>
+              <input type="text" id="ablMemberId" placeholder="예: user01" />
+            </div>
+
+            <div class="abl-field">
+              <label for="ablStatus">예약상태</label>
+              <select id="ablStatus">
+                <option value="">전체</option>
+                <option value="HELD">HELD</option>
+                <option value="CONFIRMED">CONFIRMED</option>
+                <option value="CANCELLED">CANCELLED</option>
+                <option value="EXPIRED">EXPIRED</option>
+              </select>
+            </div>
+
+            <div class="abl-field">
+              <label for="ablFromDate">시작일</label>
+              <input type="date" id="ablFromDate" />
+            </div>
+
+            <div class="abl-field">
+              <label for="ablToDate">종료일</label>
+              <input type="date" id="ablToDate" />
+            </div>
+
+            <div class="abl-field">
+              <label for="ablLimit">조회건수</label>
+              <select id="ablLimit">
+                <option value="50">50건</option>
+                <option value="100" selected>100건</option>
+                <option value="200">200건</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="abl-actions">
+            <button type="button" class="abl-btn abl-btn--dark" id="ablSearchBtn">조회</button>
+          </div>
+        </section>
+
+        <section class="abl-table-card">
+          <div class="abl-table-wrap">
+            <table class="abl-table">
+              <thead>
+                <tr>
+                  <th>예약코드</th>
+                  <th>회원ID</th>
+                  <th>상태</th>
+                  <th>여정</th>
+                  <th>가는편 출발</th>
+                  <th>오는편 출발</th>
+                  <th>여행유형</th>
+                  <th>승객수</th>
+                  <th>총금액</th>
+                  <th>생성일시</th>
+                  <th>상세</th>
+                </tr>
+              </thead>
+              <tbody id="ablTableBody">
+                <tr>
+                  <td colspan="11" class="abl-empty">조회 버튼을 눌러주세요.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="/admin/js/air_booking_list.js?v=20260414-admin-booking-list" defer></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KTX 예약 완료 — 에어피벗</title>
+  <link rel="stylesheet" th:href="@{/user/css/index.css}" />
+  <link rel="stylesheet" th:href="@{/user/css/ktx_complete.css}" /> 
+</head>
+<body class="front">
+  <header th:replace="~{user/top :: top}"></header>
+
+  <main>
+    <div class="yb-container kc-page">
+      <section class="kc-card">
+        <div class="kc-icon">✓</div>
+        <h2 class="kc-title">KTX 예약이 완료되었습니다.</h2>
+        <p class="kc-desc">결제가 정상적으로 완료되어 발권이 확정되었습니다.</p>
+
+        <div class="kc-summary">
+          <div class="kc-row">
+            <span>예약번호</span>
+            <strong th:text="${booking.bresno}">KTX-12345678</strong>
+          </div>
+          <div class="kc-row">
+            <span>예약자 성함</span>
+            <strong th:text="${booking.bname}">홍길동</strong>
+          </div>
+          <div class="kc-row">
+            <span>총 결제금액</span>
+            <strong th:text="${#numbers.formatInteger(booking.bpay, 0, 'COMMA') + '원'}">0원</strong>
+          </div>
+
+          <div class="kc-segments">
+            <div class="kc-segment">
+              <div class="kc-segment-title">가는 편</div>
+              <div class="kc-segment-route" th:text="${booking.bstart + ' → ' + booking.bend}">서울 → 부산</div>
+              <div class="kc-segment-time">
+                <span th:text="${booking.bgodate}">2026-04-14</span> | 
+                <span th:text="${booking.btrainno + ' (' + booking.bseatclass + ')'}">KTX 101 (일반실)</span>
+              </div>
+              <div class="kc-segment-time" th:text="${'좌석: ' + booking.bseat}" style="margin-top: 4px; color: #4b5563;">좌석 정보</div>
+            </div>
+
+            <div class="kc-segment" th:if="${booking.breturntrainno != null and booking.breturntrainno != ''}">
+              <div class="kc-segment-title" style="color: #3b82f6;">오는 편</div>
+              <div class="kc-segment-route" th:text="${booking.bend + ' → ' + booking.bstart}">부산 → 서울</div>
+              <div class="kc-segment-time">
+                <span th:text="${booking.breturndate}">2026-04-15</span> | 
+                <span th:text="${booking.breturntrainno + ' (' + booking.breturnseatclass + ')'}">KTX 102 (일반실)</span>
+              </div>
+              <div class="kc-segment-time" th:text="${'좌석: ' + booking.breturnseat}" style="margin-top: 4px; color: #4b5563;">좌석 정보</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kc-actions">
+          <a href="/user/ktx" class="kc-btn kc-btn--line">다른 기차표 예매하기</a>
+          <a href="/" class="kc-btn kc-btn--primary">메인으로 이동</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer th:replace="~{user/footer :: footer}"></footer>
+</body>
+</html>

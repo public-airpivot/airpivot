@@ -1,0 +1,47 @@
+{"properties": [
+  {
+    "name": "spring.servlet.encoding.charset",
+    "type": "java.lang.String",
+    "description": "A description for 'spring.servlet.encoding.charset'"
+  },
+  {
+    "name": "spring.servlet.encoding.force-response",
+    "type": "java.lang.String",
+    "description": "A description for 'spring.servlet.encoding.force-response'"
+  },
+  {
+    "name": "spring.servlet.encoding.force",
+    "type": "java.lang.String",
+    "description": "A description for 'spring.servlet.encoding.force'"
+  },
+  {
+    "name": "spring.servlet.encoding.enabled",
+    "type": "java.lang.String",
+    "description": "A description for 'spring.servlet.encoding.enabled'"
+  },
+  {
+    "name": "api.api-url",
+    "type": "java.lang.String",
+    "description": "A description for 'api.api-url'"
+  },
+  {
+    "name": "api.user-url",
+    "type": "java.lang.String",
+    "description": "A description for 'api.user-url'"
+  },
+  {
+    "name": "hotel.proxy.key",
+    "type": "java.lang.String",
+    "description": "A description for 'hotel.proxy.key'"
+  },
+  {
+    "name": "file.upload-dir",
+    "type": "java.lang.String",
+    "description": "A description for 'file.upload-dir'"
+  },
+  {
+    "name": "cdn.base-url",
+    "type": "java.lang.String",
+    "description": "A description for 'cdn.base-url'"
+  }
+]}

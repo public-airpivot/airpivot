@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>패키지 예약 관리 — 에어피벗 관리자</title>
+
+    <link rel="stylesheet" th:href="@{/admin/css/index.css}" />
+    <link rel="stylesheet" th:href="@{/admin/css/package_reservation_admin.css}" />
+  </head>
+
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+
+        <p class="pr-page-title">패키지 예약 내역을 조회할 수 있습니다.</p>
+
+        <section class="pr-card" aria-labelledby="pr-search-title">
+          <div class="pr-card-head">
+            <h2 id="pr-search-title" class="pr-card-title">검색 / 필터</h2>
+          </div>
+
+          <form class="pr-search-form" method="get" th:action="@{/admin/package-reservations}">
+            <select name="status" class="pr-select">
+              <option value="" th:selected="${status == ''}">전체 상태</option>
+              <option value="결제대기" th:selected="${status == '결제대기'}">결제대기</option>
+              <option value="결제완료" th:selected="${status == '결제완료'}">결제완료</option>
+              <option value="사용자취소" th:selected="${status == '사용자취소'}">사용자취소</option>
+              <option value="자동취소" th:selected="${status == '자동취소'}">자동취소</option>
+              <option value="관리자취소" th:selected="${status == '관리자취소'}">관리자취소</option>
+            </select>
+
+            <select name="searchType" class="pr-select">
+              <option value="reservationId" th:selected="${searchType == 'reservationId'}">예약번호</option>
+              <option value="reserverName" th:selected="${searchType == 'reserverName'}">예약자명</option>
+              <option value="reserverPhone" th:selected="${searchType == 'reserverPhone'}">연락처</option>
+              <option value="memberId" th:selected="${searchType == 'memberId'}">회원ID</option>
+            </select>
+
+            <input type="text" name="searchKeyword" class="pr-input" th:value="${searchKeyword}" placeholder="검색어를 입력하세요" />
+
+            <select name="size" class="pr-select">
+              <option value="10" th:selected="${size == 10}">10개</option>
+              <option value="20" th:selected="${size == 20}">20개</option>
+              <option value="30" th:selected="${size == 30}">30개</option>
+            </select>
+
+            <button type="submit" class="pr-btn-submit">검색</button>
+            <a th:href="@{/admin/package-reservations}" class="pr-btn-reset">초기화</a>
+          </form>
+        </section>
+
+        <section class="pr-card" aria-labelledby="pr-list-title">
+          <div class="pr-card-head">
+            <h2 id="pr-list-title" class="pr-card-title">패키지 예약 리스트</h2>
+            <div class="pr-count-text">총 <b th:text="${totalCount}">0</b>건</div>
+          </div>
+
+          <div class="pr-error" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
+
+          <div class="pr-table-wrap">
+            <table class="pr-table">
+              <thead>
+                <tr>
+                  <th>예약번호</th>
+                  <th>상품명</th>
+                  <th>예약자명</th>
+                  <th>회원구분</th>
+                  <th>회원ID</th>
+                  <th>출발일</th>
+                  <th>인원</th>
+                  <th>총금액</th>
+                  <th>상태</th>
+                  <th>생성일시</th>
+                  <th>상세</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:if="${#lists.isEmpty(list)}">
+                  <td colspan="11" class="pr-empty">등록된 패키지 예약이 없습니다.</td>
+                </tr>
+
+                <tr th:each="res : ${list}">
+                  <td th:text="${res['reservation_code'] != null ? res['reservation_code'] : '-'}">PKG-12345678</td>
+                  <td th:text="${res['product_name'] != null ? res['product_name'] : '상품ID ' + res['product_id']}">상품명</td>
+                  <td th:text="${res['reserver_name'] != null ? res['reserver_name'] : '-'}">홍길동</td>
+
+                  <td>
+                    <span class="rsvm-member-badge"
+                          th:classappend="${res['member_type'] == '회원'} ? ' rsvm-member-badge--member' : ' rsvm-member-badge--guest'"
+                          th:text="${res['member_type'] != null ? res['member_type'] : '비회원'}">
+                      비회원
+                    </span>
+                  </td>
+
+                  <td>
+                    <span th:if="${res['member_type'] == '회원' and res['member_id'] != null and res['member_id'] != ''}"
+                          class="rsvm-user-id"
+                          th:text="${res['member_id']}">
+                      user01
+                    </span>
+                    <span th:unless="${res['member_type'] == '회원' and res['member_id'] != null and res['member_id'] != ''}">-</span>
+                  </td>
+
+                  <td th:text="${res['departure_date'] != null ? res['departure_date'] : '-'}">2026-04-16</td>
+                  <td th:text="${res['headcount']} + '명'">2명</td>
+                  <td th:text="${#numbers.formatInteger(res['total_price'], 0, 'COMMA')} + '원'">899,000원</td>
+
+                  <td>
+                    <span class="pr-badge"
+                          th:classappend="${res['reservation_status'] == '결제완료'} ? ' pr-badge--paid' :
+                                          (${res['reservation_status'] == '결제대기'} ? ' pr-badge--pending' : ' pr-badge--canceled')"
+                          th:text="${res['reservation_status']}">
+                      결제대기
+                    </span>
+                  </td>
+
+                  <td th:text="${res['created_at']}">2026-04-15 20:00:00</td>
+
+                  <td>
+                    <a class="pr-detail-link"
+                       th:href="@{/admin/package-reservations/{id}(id=${res['reservation_id']})}">
+                      보기
+                    </a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pr-pagination" th:if="${totalPages > 0}">
+            <a th:if="${currentPage > 1}"
+               th:href="@{/admin/package-reservations(page=${currentPage - 1}, size=${size}, status=${status}, searchType=${searchType}, searchKeyword=${searchKeyword})}"
+               class="pr-page-btn">이전</a>
+            <span th:unless="${currentPage > 1}" class="pr-page-btn pr-page-btn--disabled">이전</span>
+
+            <th:block th:each="num : ${#numbers.sequence(1, totalPages)}">
+              <span th:if="${num == currentPage}" class="pr-page-current" th:text="${num}">1</span>
+              <a th:unless="${num == currentPage}"
+                 th:href="@{/admin/package-reservations(page=${num}, size=${size}, status=${status}, searchType=${searchType}, searchKeyword=${searchKeyword})}"
+                 class="pr-page-link"
+                 th:text="${num}">1</a>
+            </th:block>
+
+            <a th:if="${currentPage < totalPages}"
+               th:href="@{/admin/package-reservations(page=${currentPage + 1}, size=${size}, status=${status}, searchType=${searchType}, searchKeyword=${searchKeyword})}"
+               class="pr-page-btn">다음</a>
+            <span th:unless="${currentPage < totalPages}" class="pr-page-btn pr-page-btn--disabled">다음</span>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

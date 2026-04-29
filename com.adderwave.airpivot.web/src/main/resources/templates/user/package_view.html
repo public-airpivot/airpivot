@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+ <head>
+   <meta charset="UTF-8" />
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+   <title th:text="${p != null ? p['name'] + ' — AirPivot' : '상품 상세 — AirPivot'}">상품 상세 — AirPivot</title>
+   <link rel="stylesheet" th:href="@{/user/css/index.css(v='20260420o')}" />
+   <link rel="stylesheet" th:href="@{/user/css/package_view.css(v='20260422a')}" />
+ </head>
+ <body class="front">
+   <div th:replace="~{user/top_with_search :: top_with_search('package')}"></div>
+   <main>
+     <div class="yb-container pv-page" th:if="${p != null}">
+       <div class="pv-grid">
+         <div class="pv-main">
+           <div class="pv-slider" th:if="${p['images'] != null and !p['images'].isEmpty()}">
+             <div class="pv-slider-track" id="pvSliderTrack">
+               <div class="pv-slide" th:each="img : ${p['images']}">
+                 <img th:src="${img['image_path']}" alt="" loading="lazy" />
+               </div>
+             </div>
+             <button class="pv-slider-btn pv-slider-prev" id="pvPrev" type="button" aria-label="이전"
+                     th:if="${#lists.size(p['images']) > 1}">&#10094;</button>
+             <button class="pv-slider-btn pv-slider-next" id="pvNext" type="button" aria-label="다음"
+                     th:if="${#lists.size(p['images']) > 1}">&#10095;</button>
+             <div class="pv-slider-dots" id="pvDots" th:if="${#lists.size(p['images']) > 1}">
+               <span class="pv-dot" th:each="img, iter : ${p['images']}" th:classappend="${iter.index == 0} ? ' is-active'"></span>
+             </div>
+             <div class="pv-hero-actions">
+               <a type="button" class="pv-icon-btn" th:href="@{/user/favorite/add(productId=${p['product_id']})}">찜</a>
+               <button type="button" class="pv-icon-btn" id="pvShareBtn">공유</button>
+             </div>
+           </div>
+           <div class="pv-hero" th:if="${(p['images'] == null or p['images'].isEmpty()) and p['thumbnail'] != null}">
+             <img th:src="${p['thumbnail']}" alt="" />
+             <div class="pv-hero-actions">
+               <button type="button" class="pv-icon-btn" id="pvShareBtn">공유</button>
+             </div>
+           </div>
+           <h1 class="pv-title" th:text="${p['name']}"></h1>
+           <p class="pv-subtitle" th:if="${p['subtitle']}" th:text="${p['subtitle']}" style="color:#666; margin: -8px 0 16px;"></p>
+           <table class="pv-summary-table">
+             <tbody>
+               <tr th:if="${p['category_name'] != null or p['region_name'] != null}">
+                 <th scope="row">분류</th>
+                 <td>
+                   <span th:if="${p['category_name']}" th:text="${p['category_name']}"></span>
+                   <span th:if="${p['category_name'] != null and p['region_name'] != null}"> / </span>
+                   <span th:if="${p['region_name']}" th:text="${p['region_name']}"></span>
+                 </td>
+               </tr>
+               <tr th:if="${p['option1_sale_price'] != null}">
+                 <th scope="row">금액</th>
+                 <td>
+                   <span class="pv-price-main" th:text="${#numbers.formatInteger(p['option1_sale_price'], 0, 'COMMA') + '원~'}"></span>
+                   <span class="pv-price-sub" th:if="${p['option1_regular_price'] != null and p['option1_regular_price'] > p['option1_sale_price']}">
+                     <s th:text="${#numbers.formatInteger(p['option1_regular_price'], 0, 'COMMA') + '원'}"></s>
+                     <span class="pv-discount" th:text="${#numbers.formatInteger((p['option1_regular_price'] - p['option1_sale_price']) * 100 / p['option1_regular_price'], 0) + '%'}"></span>
+                   </span>
+                 </td>
+               </tr>
+               <tr th:if="${p['sale_start_date'] != null}">
+                 <th scope="row">판매기간</th>
+                 <td th:text="${p['sale_start_date'] + ' ~ ' + (p['sale_end_date'] != null ? p['sale_end_date'] : '미정')}"></td>
+               </tr>
+             </tbody>
+           </table>
+           <div class="pv-cta-row">
+             <a class="pv-btn pv-btn--secondary" href="/user/qa">문의하기</a>
+           </div>
+           <div class="pv-nav-wrap">
+             <nav class="pv-nav" aria-label="상품 상세 탭">
+               <a class="is-active" href="#pv-desc">상품설명</a>
+               <a href="#pv-option">인원별 요금</a>
+               <a th:if="${p['schedule_content'] != null and !p['schedule_content'].isEmpty()}" href="#pv-schedule">일정표</a>
+               <a th:if="${p['optional_tour_content'] != null and !p['optional_tour_content'].isEmpty()}" href="#pv-tour">선택관광</a>
+               <a href="#pv-notes">참고사항</a>
+               <a href="#pv-review">여행후기</a>
+             </nav>
+           </div>
+           <!-- 상품설명 -->
+           <section id="pv-desc" class="pv-section">
+             <div class="pv-section-head">
+               <h2 class="pv-section-title">상품설명</h2>
+             </div>
+             <div class="pv-prose" th:if="${p['description'] != null}" th:utext="${p['description']}"></div>
+             <div class="pv-info-grid" style="margin-top: 20px;">
+               <div class="pv-info-block" th:if="${p['include1'] != null}">
+                 <h3>포함</h3>
+                 <ul>
+                   <li th:if="${p['include1']}" th:text="${p['include1']}"></li>
+                   <li th:if="${p['include2']}" th:text="${p['include2']}"></li>
+                   <li th:if="${p['include3']}" th:text="${p['include3']}"></li>
+                   <li th:if="${p['include4']}" th:text="${p['include4']}"></li>
+                   <li th:if="${p['include5']}" th:text="${p['include5']}"></li>
+                 </ul>
+               </div>
+               <div class="pv-info-block" th:if="${p['exclude1'] != null}">
+                 <h3>불포함</h3>
+                 <ul>
+                   <li th:if="${p['exclude1']}" th:text="${p['exclude1']}"></li>
+                   <li th:if="${p['exclude2']}" th:text="${p['exclude2']}"></li>
+                   <li th:if="${p['exclude3']}" th:text="${p['exclude3']}"></li>
+                 </ul>
+               </div>
+             </div>
+             <div class="pv-prose" th:if="${p['guide1'] != null}" style="margin-top: 20px;">
+               <p><strong>이용안내</strong></p>
+               <ul>
+                 <li th:if="${p['guide1']}" th:text="${p['guide1']}"></li>
+                 <li th:if="${p['guide2']}" th:text="${p['guide2']}"></li>
+                 <li th:if="${p['guide3']}" th:text="${p['guide3']}"></li>
+                 <li th:if="${p['guide4']}" th:text="${p['guide4']}"></li>
+               </ul>
+             </div>
+             <div class="pv-prose" th:if="${p['pdf_file'] != null}" style="margin-top: 16px;">
+               <p><strong>첨부파일</strong></p>
+               <p><a th:href="${p['pdf_file']}" th:text="${p['pdf_file']}"></a></p>
+             </div>
+           </section>
+           <!-- 인원별 요금 -->
+           <section id="pv-option" class="pv-section">
+             <div class="pv-section-head">
+               <h2 class="pv-section-title">인원별 요금</h2>
+             </div>
+             <table class="pv-summary-table">
+               <thead>
+                 <tr><th>옵션</th><th>설명</th><th>정가</th><th>판매가</th></tr>
+               </thead>
+               <tbody>
+                 <tr th:if="${p['option1_name'] != null}">
+                   <td th:text="${p['option1_name']}"></td>
+                   <td th:text="${p['option1_desc']}"></td>
+                   <td th:text="${p['option1_regular_price'] != null ? #numbers.formatInteger(p['option1_regular_price'], 0, 'COMMA') + '원' : '-'}"></td>
+                   <td th:text="${p['option1_sale_price'] != null ? #numbers.formatInteger(p['option1_sale_price'], 0, 'COMMA') + '원' : '-'}"></td>
+                 </tr>
+                 <tr th:if="${p['option2_name'] != null}">
+                   <td th:text="${p['option2_name']}"></td>
+                   <td th:text="${p['option2_desc']}"></td>
+                   <td th:text="${p['option2_regular_price'] != null ? #numbers.formatInteger(p['option2_regular_price'], 0, 'COMMA') + '원' : '-'}"></td>
+                   <td th:text="${p['option2_sale_price'] != null ? #numbers.formatInteger(p['option2_sale_price'], 0, 'COMMA') + '원' : '-'}"></td>
+                 </tr>
+                 <tr th:if="${p['option3_name'] != null}">
+                   <td th:text="${p['option3_name']}"></td>
+                   <td th:text="${p['option3_desc']}"></td>
+                   <td th:text="${p['option3_regular_price'] != null ? #numbers.formatInteger(p['option3_regular_price'], 0, 'COMMA') + '원' : '-'}"></td>
+                   <td th:text="${p['option3_sale_price'] != null ? #numbers.formatInteger(p['option3_sale_price'], 0, 'COMMA') + '원' : '-'}"></td>
+                 </tr>
+                 <tr th:if="${p['option4_name'] != null}">
+                   <td th:text="${p['option4_name']}"></td>
+                   <td th:text="${p['option4_desc']}"></td>
+                   <td th:text="${p['option4_regular_price'] != null ? #numbers.formatInteger(p['option4_regular_price'], 0, 'COMMA') + '원' : '-'}"></td>
+                   <td th:text="${p['option4_sale_price'] != null ? #numbers.formatInteger(p['option4_sale_price'], 0, 'COMMA') + '원' : '-'}"></td>
+                 </tr>
+               </tbody>
+             </table>
+           </section>
+           <!-- 일정표 -->
+           <section id="pv-schedule" class="pv-section" th:if="${p['schedule_content'] != null and !p['schedule_content'].isEmpty()}">
+             <div class="pv-section-head">
+               <h2 class="pv-section-title">일정표</h2>
+             </div>
+             <div class="pv-prose" th:utext="${p['schedule_content']}"></div>
+           </section>
+           <!-- 선택관광 -->
+           <section id="pv-tour" class="pv-section" th:if="${p['optional_tour_content'] != null and !p['optional_tour_content'].isEmpty()}">
+             <div class="pv-section-head">
+               <h2 class="pv-section-title">선택관광</h2>
+             </div>
+             <div class="pv-prose" th:utext="${p['optional_tour_content']}"></div>
+           </section>
+           <!-- 참고사항 -->
+           <section id="pv-notes" class="pv-section">
+             <div class="pv-section-head">
+               <h2 class="pv-section-title">참고사항</h2>
+             </div>
+             <div th:if="${p['note_title1'] != null}" style="margin-bottom: 16px;">
+               <p><strong th:text="${p['note_title1']}"></strong></p>
+               <div class="pv-prose" th:utext="${p['note_desc1']}"></div>
+             </div>
+             <div th:if="${p['note_title2'] != null}" style="margin-bottom: 16px;">
+               <p><strong th:text="${p['note_title2']}"></strong></p>
+               <div class="pv-prose" th:utext="${p['note_desc2']}"></div>
+             </div>
+             <div th:if="${p['note_title3'] != null}" style="margin-bottom: 16px;">
+               <p><strong th:text="${p['note_title3']}"></strong></p>
+               <div class="pv-prose" th:utext="${p['note_desc3']}"></div>
+             </div>
+           </section>
+           <section id="pv-review" class="pv-section">
+             <div class="pv-section-head">
+               <h2 class="pv-section-title">여행후기</h2>
+             </div>
+             <div class="pv-review-head">
+               <a th:href="@{/user/review-write(id=${p.product_id})}" class="pv-btn pv-btn--primary pv-btn--sm">후기작성</a>
+             </div>
+             <div class="pv-review-table-wrap">
+               <table class="pv-review-table">
+				  <thead>
+				    <tr>
+				      <th scope="col" style="width: 10%;">번호</th>
+				      <th scope="col" style="width: 50%;">제목</th>
+				      <th scope="col" style="width: 15%;">작성자</th>
+				      <th scope="col" style="width: 15%;">작성일</th>
+				      <th scope="col" style="width: 10%;">조회</th>
+				    </tr>
+				  </thead>
+				  <tbody>
+				    <tr th:if="${#lists.isEmpty(rlist)}">
+				      <td class="pv-review-empty" colspan="5">조회된 글이 없습니다.</td>
+				    </tr>
+				  
+				    <tr th:if="${!#lists.isEmpty(rlist)}" th:each="r,data : ${rlist}">
+				      <td th:text="${#lists.size(rlist) - data.index}"></td>
+				      <td>
+				        <a th:href="@{/user/review-view(id=${p.product_id}, ridx=${r.['ridx']})}" th:text="${r['rtitle']}" style="text-decoration:none; color:inherit;"></a>
+				      </td>
+				      <td th:text="${#strings.substring(r['rwriter'], 0, 1)} + '**'"></td>
+				      <td th:text="${r['rdate'].substring(0,10)}"></td>
+				      <td th:text="${r['rview']}"></td>
+				    </tr>
+				  </tbody>
+				</table>
+             </div>
+           </section>
+         </div>
+         <!-- 우측 예약 사이드바 -->
+         <aside class="pv-aside" aria-label="예약">
+           <div class="pv-booking">
+             <!-- 판매중이 아닌 상태: 상태만 표시, 구매 불가 -->
+             <div th:if="${p['status'] != '판매중'}" style="text-align:center;padding:30px 0;">
+               <div style="font-size:40px;margin-bottom:12px;" th:text="${p['status'] == '판매마감' ? '🔒' : (p['status'] == '판매일시중지' ? '⏸️' : '📋')}"></div>
+               <h2 style="margin:0 0 8px;" th:text="${p['status']}"></h2>
+               <p style="color:#94a3b8;font-size:13px;margin:0;" th:if="${p['status'] == '판매마감'}"
+                  th:text="${p['close_reason'] != null ? p['close_reason'] + '으로 판매가 종료되었습니다.' : '판매가 종료되었습니다.'}"></p>
+               <p style="color:#94a3b8;font-size:13px;margin:0;" th:if="${p['status'] == '판매일시중지'}">현재 판매가 일시 중지된 상품입니다.</p>
+               <p style="color:#94a3b8;font-size:13px;margin:0;" th:if="${p['status'] == '판매대기'}">아직 판매가 시작되지 않은 상품입니다.</p>
+             </div>
+             <!-- 판매중: 정상 예약 UI -->
+             <div th:if="${p['status'] == '판매중'}">
+             <h2>예약하기</h2>
+             <!-- 출발일 선택 -->
+             <div class="pv-booking-field" th:if="${p['departures'] != null and !p['departures'].isEmpty()}">
+               <label for="pv_start_date">출발일 선택</label>
+               <select id="pv_start_date" class="pv-booking-select" style="width:100%;box-sizing:border-box;">
+                 <option value="">출발일을 선택해주세요</option>
+                 <option th:each="d : ${p['departures']}"
+                         th:value="${d['status'] == '매진' ? '' : d['departure_date']}"
+                         th:disabled="${d['status'] == '매진'}"
+                         th:data-price="${p['option1_sale_price']}"
+                         th:data-departure-id="${d['departure_id']}"
+                         th:data-remaining="${d['remaining_seats']}"
+                         th:text="${d['departure_date'] + ' ' + (d['departure_time'] != null ? d['departure_time'] : '') + (d['status'] == '매진' ? ' [매진]' : '')}"></option>
+               </select>
+             </div>
+             <div class="pv-booking-field" th:if="${p['departures'] == null or p['departures'].isEmpty()}">
+               <label for="pv_start_date">출발일</label>
+               <input type="date" id="pv_start_date" style="width:100%;box-sizing:border-box;" />
+               <p class="pv-booking-hint">출발일정이 등록되지 않은 상품입니다.</p>
+             </div>
+             <!-- 인원 선택 (카테고리 설정값 기반) -->
+             <div class="pv-booking-field">
+               <label>인원 선택</label>
+               <div class="pv-pax-group">
+                 <!-- 성인 (option1) — 항상 표시 -->
+                 <div class="pv-pax-row" th:if="${p['option1_sale_price'] != null and p['option1_sale_price'] > 0}">
+                   <div class="pv-pax-left">
+                     <span class="pv-pax-label">성인</span>
+                     <small class="pv-pax-desc" th:if="${p['option1_desc']}" th:text="${p['option1_desc']}"></small>
+                     <div class="pv-pax-price" id="pv_o1_subtotal" th:text="${#numbers.formatInteger(p['option1_sale_price'] * (p['default_adult_qty'] ?: 1), 0, 'COMMA') + '원'}"></div>
+                   </div>
+                   <!-- 수량 고정 (lock_adult_qty_yn=Y) -->
+                   <div class="pv-pax-fixed" th:if="${p['lock_adult_qty_yn'] == 'Y'}">
+                     <span id="pv_o1_qty" th:text="${p['default_adult_qty'] ?: 1}"></span>
+                   </div>
+                   <!-- 수량 조절 가능 -->
+                   <div class="pv-pax-stepper" th:unless="${p['lock_adult_qty_yn'] == 'Y'}">
+                     <button type="button" class="pv-pax-btn" onclick="changeQty('o1', -1)"><span aria-hidden="true">−</span></button>
+                     <span id="pv_o1_qty" th:text="${p['default_adult_qty'] ?: 1}"></span>
+                     <button type="button" class="pv-pax-btn" onclick="changeQty('o1', 1)"><span aria-hidden="true">+</span></button>
+                   </div>
+                   <input type="hidden" id="pv_o1_price" th:value="${p['option1_sale_price']}" />
+                 </div>
+                 <!-- 아동 (option2) — use_child_yn=Y이고 가격 입력된 경우만 -->
+                 <div class="pv-pax-row" th:if="${p['use_child_yn'] == 'Y' and p['option2_sale_price'] != null and p['option2_sale_price'] > 0}">
+                   <div class="pv-pax-left">
+                     <span class="pv-pax-label">아동</span>
+                     <small class="pv-pax-desc" th:if="${p['option2_desc']}" th:text="${p['option2_desc']}"></small>
+                     <div class="pv-pax-price" id="pv_o2_subtotal">0원</div>
+                   </div>
+                   <div class="pv-pax-stepper">
+                     <button type="button" class="pv-pax-btn" onclick="changeQty('o2', -1)"><span aria-hidden="true">−</span></button>
+                     <span id="pv_o2_qty">0</span>
+                     <button type="button" class="pv-pax-btn" onclick="changeQty('o2', 1)"><span aria-hidden="true">+</span></button>
+                   </div>
+                   <input type="hidden" id="pv_o2_price" th:value="${p['option2_sale_price']}" />
+                 </div>
+                 <!-- 유아 (option3) — use_infant_yn=Y이고 가격 입력된 경우 -->
+                 <div class="pv-pax-row" th:if="${p['use_infant_yn'] == 'Y' and p['option3_sale_price'] != null}">
+                   <div class="pv-pax-left">
+                     <span class="pv-pax-label">유아</span>
+                     <small class="pv-pax-desc" th:if="${p['option3_desc']}" th:text="${p['option3_desc']}"></small>
+                     <div class="pv-pax-price" th:text="${p['option3_sale_price'] > 0 ? #numbers.formatInteger(p['option3_sale_price'], 0, 'COMMA') + '원' : '무료'}"
+                          th:style="${p['option3_sale_price'] == 0 ? 'color:#10b981' : ''}"></div>
+                   </div>
+                   <div class="pv-pax-stepper">
+                     <button type="button" class="pv-pax-btn" onclick="changeQty('o3', -1)"><span aria-hidden="true">−</span></button>
+                     <span id="pv_o3_qty">0</span>
+                     <button type="button" class="pv-pax-btn" onclick="changeQty('o3', 1)"><span aria-hidden="true">+</span></button>
+                   </div>
+                   <input type="hidden" id="pv_o3_price" th:value="${p['option3_sale_price']}" />
+                 </div>
+                 <!-- 장애인 (option4) — use_disabled_yn=Y이고 가격 입력된 경우만 -->
+                 <div class="pv-pax-row" th:if="${p['use_disabled_yn'] == 'Y' and p['option4_sale_price'] != null and p['option4_sale_price'] > 0}">
+                   <div class="pv-pax-left">
+                     <span class="pv-pax-label">장애인</span>
+                     <small class="pv-pax-desc" th:if="${p['option4_desc']}" th:text="${p['option4_desc']}"></small>
+                     <div class="pv-pax-price" id="pv_o4_subtotal">0원</div>
+                   </div>
+                   <div class="pv-pax-stepper">
+                     <button type="button" class="pv-pax-btn" onclick="changeQty('o4', -1)"><span aria-hidden="true">−</span></button>
+                     <span id="pv_o4_qty">0</span>
+                     <button type="button" class="pv-pax-btn" onclick="changeQty('o4', 1)"><span aria-hidden="true">+</span></button>
+                   </div>
+                   <input type="hidden" id="pv_o4_price" th:value="${p['option4_sale_price']}" />
+                 </div>
+                 <!-- 카테고리 안내문구 (booking_notice) -->
+                 <p class="pv-booking-hint" th:if="${p['booking_notice'] != null}" style="margin-top:8px;color:#94a3b8;font-size:12px;" th:text="${p['booking_notice']}"></p>
+               </div>
+             </div>
+             <!-- 총금액 -->
+             <div class="pv-booking-total" th:if="${p['option1_sale_price'] != null}">
+               <span>총금액</span>
+               <strong id="pv_total_price"
+                       th:text="${#numbers.formatInteger(p['option1_sale_price'] * (p['default_adult_qty'] ?: 1), 0, 'COMMA') + '원'}"></strong>
+             </div>
+             <div class="pv-booking-actions">
+               <a class="pv-btn pv-btn--primary" href="#" id="pv_book_btn" onclick="if(!pvRequireDeparture()){event.preventDefault();return false;}">바로예약</a>
+             </div>
+             </div><!-- /판매중 -->
+           </div>
+         </aside>
+       </div>
+     </div>
+     <div class="yb-container" th:if="${p == null}">
+       <p style="padding: 60px 0; text-align: center; color: #999;">상품 정보를 불러올 수 없습니다.</p>
+     </div>
+   </main>
+   <div class="pv-share-modal" id="pvShareModal" hidden>
+     <div class="pv-share-backdrop" id="pvShareBackdrop"></div>
+     <div class="pv-share-dialog" role="dialog" aria-modal="true" aria-labelledby="pvShareTitle">
+       <button type="button" class="pv-share-close" id="pvShareClose" aria-label="닫기">&times;</button>
+       <h3 class="pv-share-title" id="pvShareTitle">링크 공유</h3>
+       <div class="pv-share-row">
+         <input type="text" class="pv-share-url" id="pvShareUrl" readonly />
+         <button type="button" class="pv-share-copy" id="pvShareCopy">복사</button>
+       </div>
+       <p class="pv-share-hint" id="pvShareHint">링크를 복사해 친구·지인에게 공유해 보세요.</p>
+     </div>
+   </div>
+   <footer th:replace="~{user/footer :: footer}"></footer>
+   <script>
+     (() => {
+       var nav = document.querySelector(".pv-nav");
+       if (nav) {
+         var links = nav.querySelectorAll("a[href^='#']");
+         links.forEach(function (a) {
+           a.addEventListener("click", function () {
+             links.forEach(function (x) { x.classList.remove("is-active"); });
+             a.classList.add("is-active");
+           });
+         });
+       }
+       // 이미지 슬라이더
+       var track = document.getElementById("pvSliderTrack");
+       if (!track) return;
+       var slides = track.querySelectorAll(".pv-slide");
+       var total = slides.length;
+       if (total <= 1) return;
+       var dots = document.querySelectorAll(".pv-dot");
+       var cur = 0, timer = null;
+       // 무한루프: 첫 번째 슬라이드를 맨 끝에 복제
+       track.appendChild(slides[0].cloneNode(true));
+       function updateDots() {
+         dots.forEach(function(d, idx) { d.classList.toggle("is-active", idx === cur % total); });
+       }
+       function slideTo(i) {
+         cur = i;
+         track.style.transition = "transform .5s ease";
+         track.style.transform = "translateX(-" + (cur * 100) + "%)";
+         updateDots();
+       }
+       // 복제 슬라이드 도착 시 순간이동 (transitionend로 정확한 타이밍)
+       track.addEventListener("transitionend", function() {
+         if (cur >= total) {
+           track.style.transition = "none";
+           cur = 0;
+           track.style.transform = "translateX(0)";
+         }
+       });
+       function startAuto() {
+         if (timer) clearInterval(timer);
+         timer = setInterval(function() { slideTo(cur + 1); }, 3000);
+       }
+       function stopAuto() { if (timer) { clearInterval(timer); timer = null; } }
+       document.getElementById("pvPrev").addEventListener("click", function() {
+         stopAuto();
+         if (cur <= 0) {
+           track.style.transition = "none";
+           cur = total;
+           track.style.transform = "translateX(-" + (cur * 100) + "%)";
+           requestAnimationFrame(function() { requestAnimationFrame(function() { slideTo(total - 1); }); });
+         } else {
+           slideTo(cur - 1);
+         }
+         startAuto();
+       });
+       document.getElementById("pvNext").addEventListener("click", function() { stopAuto(); slideTo(cur + 1); startAuto(); });
+       dots.forEach(function(d, idx) { d.addEventListener("click", function() { stopAuto(); slideTo(idx); startAuto(); }); });
+       var slider = document.querySelector(".pv-slider");
+       slider.addEventListener("mouseenter", function() { stopAuto(); });
+       slider.addEventListener("mouseleave", function() { startAuto(); });
+       startAuto();
+     })();
+   </script>
+   <!-- 옵션별 수량 + 가격 계산 -->
+   <style>
+     .pv-pax-group { margin-top: 8px; }
+     .pv-pax-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f1f5f9; gap: 12px; }
+     .pv-pax-row:last-child { border-bottom: none; }
+     .pv-pax-left { flex: 1; min-width: 0; }
+     .pv-pax-label { font-size: 14px; font-weight: 700; color: #334155; display: block; }
+     .pv-pax-label small { font-size: 11px; color: #94a3b8; font-weight: 400; }
+     .pv-pax-desc { font-size: 11px; color: #94a3b8; display: block; margin-top: 2px; }
+     .pv-pax-price { font-size: 14px; font-weight: 800; color: #2563eb; margin-top: 4px; }
+     .pv-pax-stepper { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+     .pv-pax-btn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid #d1d5db; background: #fff; font-size: 18px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: inherit; color: #334155; padding: 0; appearance: none; -webkit-appearance: none; }
+     .pv-pax-btn > span { display: block; line-height: 1; transform: translateY(-1px); }
+     .pv-pax-btn:hover { border-color: #2563eb; color: #2563eb; }
+     .pv-pax-stepper span { font-size: 16px; font-weight: 800; min-width: 20px; text-align: center; }
+     .pv-pax-fixed { display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: #f1f5f9; border-radius: 6px; padding: 4px 16px; }
+     .pv-pax-fixed span { font-size: 16px; font-weight: 800; color: #64748b; }
+   </style>
+   <script>
+     var pvDefaultAdult = parseInt('[[${p != null ? (p["default_adult_qty"] ?: 1) : 1}]]') || 1;
+     var pvLockAdult = '[[${p != null ? (p["lock_adult_qty_yn"] ?: "N") : "N"}]]' === 'Y';
+     var pvQty = { o1: pvDefaultAdult, o2: 0, o3: 0, o4: 0 };
+     function pvRequireDeparture() {
+       var sel = document.getElementById('pv_start_date');
+       if (sel && sel.value) return true;
+       if (sel) {
+         sel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+         sel.focus();
+         sel.classList.add('pv-booking-select--highlight');
+         setTimeout(function() { sel.classList.remove('pv-booking-select--highlight'); }, 1200);
+       }
+       return false;
+     }
+     function changeQty(opt, delta) {
+       if (!pvRequireDeparture()) return;
+       if (opt === 'o1' && pvLockAdult) return;
+       var min = (opt === 'o1') ? pvDefaultAdult : 0;
+       pvQty[opt] = Math.max(min, Math.min(10, pvQty[opt] + delta));
+       var qtyEl = document.getElementById('pv_' + opt + '_qty');
+       if (qtyEl) qtyEl.textContent = pvQty[opt];
+       updateSubtotals();
+     }
+     function updateSubtotals() {
+       var total = 0;
+       ['o1','o2','o3','o4'].forEach(function(opt) {
+         var priceEl = document.getElementById('pv_' + opt + '_price');
+         var subEl = document.getElementById('pv_' + opt + '_subtotal');
+         if (priceEl && subEl) {
+           var price = parseInt(priceEl.value) || 0;
+           var sub = price * pvQty[opt];
+           subEl.textContent = sub.toLocaleString() + '원';
+           total += sub;
+         }
+       });
+       var totalEl = document.getElementById('pv_total_price');
+       if (totalEl) totalEl.textContent = total.toLocaleString() + '원';
+     }
+     // 하민님이 가져갈 수 있는 값
+      var pvDefaultAdult = parseInt('[[${p != null ? (p["default_adult_qty"] ?: 1) : 1}]]') || 1;
+ var pvLockAdult = '[[${p != null ? (p["lock_adult_qty_yn"] ?: "N") : "N"}]]' === 'Y';
+ var pvQty = { o1: pvDefaultAdult, o2: 0, o3: 0, o4: 0 };
+ function pvRequireDeparture() {
+   var sel = document.getElementById('pv_start_date');
+   if (sel && sel.value) return true;
+   if (sel) {
+     sel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+     sel.focus();
+     sel.classList.add('pv-booking-select--highlight');
+     setTimeout(function () {
+       sel.classList.remove('pv-booking-select--highlight');
+     }, 1200);
+   }
+   return false;
+ }
+ function changeQty(opt, delta) {
+   if (!pvRequireDeparture()) return;
+   if (opt === 'o1' && pvLockAdult) return;
+   var min = (opt === 'o1') ? pvDefaultAdult : 0;
+   pvQty[opt] = Math.max(min, Math.min(10, pvQty[opt] + delta));
+   var qtyEl = document.getElementById('pv_' + opt + '_qty');
+   if (qtyEl) qtyEl.textContent = pvQty[opt];
+   updateSubtotals();
+ }
+ function updateSubtotals() {
+   var total = 0;
+   ['o1', 'o2', 'o3', 'o4'].forEach(function (opt) {
+     var priceEl = document.getElementById('pv_' + opt + '_price');
+     var subEl = document.getElementById('pv_' + opt + '_subtotal');
+     if (priceEl && subEl) {
+       var price = parseInt(priceEl.value) || 0;
+       var sub = price * pvQty[opt];
+       subEl.textContent = sub.toLocaleString() + '원';
+       total += sub;
+     }
+   });
+   var totalEl = document.getElementById('pv_total_price');
+   if (totalEl) totalEl.textContent = total.toLocaleString() + '원';
+ }
+ function getBookingData() {
+   var departure = document.getElementById('pv_start_date');
+   var selected = departure ? departure.options[departure.selectedIndex] : null;
+   return {
+     productId: '[[${p != null ? p["product_id"] : ""}]]',
+     productName: '[[${p != null ? p["name"] : ""}]]',
+     productSubtitle: '[[${p != null ? (p["subtitle"] ?: "") : ""}]]',
+     productThumbnail: '[[${p != null ? (p["thumbnail"] ?: "") : ""}]]',
+     departureId: selected ? (selected.dataset.departureId || '') : '',
+     departureDate: departure ? departure.value : '',
+     departureTime: selected ? ((selected.textContent || '').trim()) : '',
+     remainingSeats: selected ? parseInt(selected.dataset.remaining || 0) : 0,
+     option1Qty: pvQty.o1,
+     option2Qty: pvQty.o2,
+     option3Qty: pvQty.o3,
+     option4Qty: pvQty.o4,
+     headcount: pvQty.o1 + pvQty.o2 + pvQty.o3 + pvQty.o4,
+     totalPrice: parseInt((document.getElementById('pv_total_price') || {}).textContent.replace(/[^0-9]/g, '')) || 0
+   };
+ }
+ function appendHidden(form, name, value) {
+   var input = document.createElement('input');
+   input.type = 'hidden';
+   input.name = name;
+   input.value = value == null ? '' : value;
+   form.appendChild(input);
+ }
+ document.addEventListener('DOMContentLoaded', function () {
+   var bookBtn = document.getElementById('pv_book_btn');
+   if (!bookBtn) return;
+   bookBtn.addEventListener('click', function (e) {
+     e.preventDefault();
+     var data = getBookingData();
+     if (!data.departureId) {
+       alert('출발일을 선택해 주세요.');
+       return;
+     }
+     var form = document.createElement('form');
+     form.method = 'post';
+     form.action = '/user/package-reserve';
+     appendHidden(form, 'productId', data.productId);
+     appendHidden(form, 'productName', data.productName);
+     appendHidden(form, 'productSubtitle', data.productSubtitle);
+     appendHidden(form, 'productThumbnail', data.productThumbnail);
+     appendHidden(form, 'departureId', data.departureId);
+     appendHidden(form, 'departureDate', data.departureDate);
+     appendHidden(form, 'departureTime', data.departureTime);
+     appendHidden(form, 'remainingSeats', data.remainingSeats);
+     appendHidden(form, 'option1Qty', data.option1Qty);
+     appendHidden(form, 'option2Qty', data.option2Qty);
+     appendHidden(form, 'option3Qty', data.option3Qty);
+     appendHidden(form, 'option4Qty', data.option4Qty);
+     appendHidden(form, 'headcount', data.headcount);
+     appendHidden(form, 'totalPrice', data.totalPrice);
+     document.body.appendChild(form);
+     form.submit();
+   });
+ });
+ updateSubtotals();
+    </script>
+    <script>
+      (function() {
+        var btn = document.getElementById('pvShareBtn');
+        var modal = document.getElementById('pvShareModal');
+        if (!btn || !modal) return;
+
+        var backdrop = document.getElementById('pvShareBackdrop');
+        var closeBtn = document.getElementById('pvShareClose');
+        var urlInput = document.getElementById('pvShareUrl');
+        var copyBtn = document.getElementById('pvShareCopy');
+        var hint = document.getElementById('pvShareHint');
+
+        function productIdFromUrl() {
+          try {
+            return new URLSearchParams(window.location.search).get('id') || '';
+          } catch (e) { return ''; }
+        }
+
+        function setHint(text, isError) {
+          hint.textContent = text;
+          hint.classList.toggle('is-error', !!isError);
+        }
+
+        function openModal() {
+          modal.hidden = false;
+          urlInput.value = '';
+          setHint('생성 중…', false);
+          buildShareUrl().then(function(url) {
+            urlInput.value = url;
+            setHint('링크를 복사해 친구·지인에게 공유해 보세요.', false);
+            setTimeout(function() { urlInput.focus(); urlInput.select(); }, 30);
+          });
+        }
+
+        function closeModal() {
+          modal.hidden = true;
+        }
+
+        function buildShareUrl() {
+          var id = productIdFromUrl();
+          if (!id) return Promise.resolve(window.location.href);
+          return fetch('/api/share/package/' + encodeURIComponent(id), { credentials: 'same-origin' })
+            .then(function(r) { return r.ok ? r.json() : null; })
+            .then(function(data) {
+              if (data && data.code) {
+                return window.location.origin + '/s/' + data.code;
+              }
+              return window.location.href;
+            })
+            .catch(function() { return window.location.href; });
+        }
+
+        btn.addEventListener('click', openModal);
+        closeBtn.addEventListener('click', closeModal);
+        backdrop.addEventListener('click', closeModal);
+        document.addEventListener('keydown', function(e) {
+          if (!modal.hidden && e.key === 'Escape') closeModal();
+        });
+
+        copyBtn.addEventListener('click', function() {
+          var url = urlInput.value;
+          if (!url) return;
+          var done = function() { setHint('복사되었습니다. 붙여넣어 공유하세요.', false); };
+          var fail = function() {
+            urlInput.focus(); urlInput.select();
+            setHint('자동 복사에 실패했습니다. 수동으로 복사해 주세요.', true);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(done).catch(fail);
+          } else {
+            try {
+              urlInput.focus(); urlInput.select();
+              var ok = document.execCommand('copy');
+              ok ? done() : fail();
+            } catch (e) { fail(); }
+          }
+        });
+      })();
+    </script>
+ </body>
+</html>

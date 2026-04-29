@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KTX 결제 — 에어피벗</title>
+  <link rel="stylesheet" th:href="@{/user/css/index.css}" href="/user/css/index.css" />
+  <link rel="stylesheet" th:href="@{/user/css/ktx_payment.css}" href="/user/css/ktx_payment.css" />
+  <link rel="stylesheet" th:href="@{/user/css/non_member_order.css}" href="/user/css/non_member_order.css" />
+</head>
+<body class="front" th:attr="data-booking-id=${saveId}, data-bid=${session.id}">
+  <header th:replace="~{user/top :: top}"></header>
+
+  <main>
+    <div class="yb-container ap-page">
+      <section class="ap-hero-card">
+        <div class="ap-hero-left">
+          <h2 class="ap-page-title">KTX 결제</h2>
+          <p class="ap-page-desc">
+            실제 PG 연동 전 단계이므로, 현재는 <strong>가상 결제 완료</strong> 버튼으로 예약 확정 처리를 진행합니다.
+          </p>
+        </div>
+        </section>
+
+      <div class="ap-layout">
+        <section class="ap-main">
+          
+          <section class="ap-card">
+            <div class="ap-card-head">
+              <h3 class="ap-card-title">예약 열차편</h3>
+              <p class="ap-card-desc">선택된 열차편과 운임 정보를 확인해 주세요.</p>
+            </div>
+            
+            <div class="nmo-summary-section" style="padding-top: 10px;">
+              <div class="nmo-summary-card">
+                <div class="nmo-ktx-badge go">가는편</div>
+                <div class="nmo-summary-body">
+                  <p class="nmo-product-title" th:text="${payInfo.btrainno + ' (' + payInfo.bseatclass + ')'}">열차번호 (좌석등급)</p>
+                  <p class="nmo-meta"><span th:text="${payInfo.bstart}">서울</span> → <span th:text="${payInfo.bend}">부산</span></p>
+                  <p class="nmo-meta" th:text="${'선택 좌석: ' + payInfo.bseat}">선택 좌석 정보</p>
+                  <p class="nmo-meta">
+						일시: 
+						<span th:text="${payInfo.bgodate}">2026-04-14</span>
+						<strong th:text="${payInfo.bgotime}" style="margin-left:5px;">09:15 출발</strong>
+				  </p>
+                </div>
+              </div>
+
+              <div class="nmo-summary-card" th:if="${payInfo.btraintype == 'round'}" style="margin-top:12px;">
+                <div class="nmo-ktx-badge return">오는편</div>
+                <div class="nmo-summary-body">
+                  <p class="nmo-product-title" th:text="${payInfo.breturntrainno + ' (' + payInfo.breturnseatclass + ')'}">열차번호 (좌석등급)</p>
+                  <p class="nmo-meta"><span th:text="${payInfo.bend}">부산</span> → <span th:text="${payInfo.bstart}">서울</span></p>
+                  <p class="nmo-meta" th:text="${'선택 좌석: ' + payInfo.breturnseat}">선택 좌석 정보</p>
+                  <p class="nmo-meta">
+						일시: 
+						<span th:text="${payInfo.breturndate}">2026-04-14</span>
+						<strong th:text="${payInfo.breturntime}" style="margin-left:5px;">09:15 출발</strong>
+				  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="ap-card">
+            <div class="ap-card-head">
+              <h3 class="ap-card-title">예약자 정보</h3>
+              <p class="ap-card-desc">예약 입력 단계에서 저장한 정보를 표시합니다.</p>
+            </div>
+			<div class="ap-booker-item">
+		        <span class="ap-booker-label">이름</span>
+		        <strong class="ap-booker-value" th:text="${payInfo.bname}"></strong>
+		      </div>
+		      <div class="ap-booker-item">
+		        <span class="ap-booker-label">휴대폰</span>
+		        <strong class="ap-booker-value" th:text="${payInfo.btel}"></strong>
+		      </div>
+		      <div class="ap-booker-item ap-booker-item--full">
+		        <span class="ap-booker-label">이메일</span>
+		        <strong class="ap-booker-value" th:text="${payInfo.bemail}"></strong>
+		      </div>
+          </section>
+
+          <section class="ap-card">
+            <div class="ap-card-head">
+              <h3 class="ap-card-title">결제 수단</h3>
+              <p class="ap-card-desc">현재는 가상 결제 화면입니다.</p>
+            </div>
+
+            <div class="ap-pay-methods">
+              <label class="ap-pay-method is-active">
+                <input type="radio" name="payMethod" checked />
+                <span class="ap-pay-method-name">신용카드</span>
+                <span class="ap-pay-method-sub">테스트 결제</span>
+              </label>
+
+              <label class="ap-pay-method">
+                <input type="radio" name="payMethod" disabled />
+                <span class="ap-pay-method-name">간편결제</span>
+                <span class="ap-pay-method-sub">추후 연동 예정</span>
+              </label>
+
+              <label class="ap-pay-method">
+                <input type="radio" name="payMethod" disabled />
+                <span class="ap-pay-method-name">가상계좌</span>
+                <span class="ap-pay-method-sub">추후 연동 예정</span>
+              </label>
+            </div>
+
+            <div class="ap-test-note">
+              <strong>안내</strong>
+              <p>
+                현재 PG 모듈이 실제 결제를 처리하지 않으므로,
+                아래 <b>가상 결제 완료</b> 버튼을 누르면 예약 확정 API를 호출합니다.
+              </p>
+            </div>
+          </section>
+        </section>
+
+        <aside class="ap-side">
+          <section class="ap-side-card">
+            <h3 class="ap-side-title">결제 요약</h3>
+
+            <div class="ap-summary-row">
+              <span>승객 수</span>
+              <strong id="apPassengerSummary" th:text="${'성인 ' + payInfo.badult + ', 아동 ' + payInfo.bchild + ', 유아 ' + payInfo.binfant}">-</strong>
+            </div>
+
+            <div class="ap-summary-total">
+              <div class="ap-summary-total-label">최종 결제 금액</div>
+              <div class="ap-summary-total-value" id="apTotalPrice" th:text="${#numbers.formatInteger(payInfo.bpay, 0, 'COMMA') + '원'}">0원</div>
+            </div>
+
+            <button type="button" class="ap-pay-btn" id="apFakePayBtn">가상 결제 완료</button>
+            <button type="button" class="ap-back-btn" id="apBackReserveBtn">예약 정보 수정</button>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer th:replace="~{user/footer :: footer}"></footer>
+  
+  <script th:inline="javascript">
+    const payInfo = [[${payInfo}]];
+  </script>
+  <script th:src="@{/user/js/ktx_payment.js(v=20260416)}"
+          src="/user/js/ktx_payment.js?v=20260416"
+          defer></script>
+</body>
+</html>

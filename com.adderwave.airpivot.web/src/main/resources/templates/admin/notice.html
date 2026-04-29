@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>공지사항 관리 — AirPivot 관리자</title>
+    <link rel="stylesheet" href="/admin/css/index.css" />
+    <link rel="stylesheet" href="/admin/css/product_new.css" />
+    <link rel="stylesheet" href="/admin/css/notice.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+        <p class="pn-page-title">공지사항을 관리할 수 있습니다.</p>
+
+        <section class="pn-section">
+          <h3 class="pn-section-title">검색</h3>
+          <form class="nt-search" action="/admin/notice" method="get">
+            <select class="nt-select" name="searchType">
+              <option value="제목" th:selected="${searchType == '제목'}">제목</option>
+              <option value="내용" th:selected="${searchType == '내용'}">내용</option>
+            </select>
+            <input type="text" class="nt-input" name="searchKeyword" placeholder="검색어를 입력하세요" th:value="${searchKeyword}" />
+            <button type="submit" class="nt-btn nt-btn--primary">검색</button>
+            <button type="button" class="nt-btn nt-btn--ghost" onclick="location.href='/admin/notice'">전체목록</button>
+          </form>
+        </section>
+
+        <section class="pn-section">
+          <div class="nt-list-head">
+            <h3 class="pn-section-title nt-list-title">공지사항 리스트</h3>
+            <button type="button" class="nt-btn nt-btn--primary nt-btn--register" onclick="location.href='/admin/notice-write'">공지사항 등록</button>
+          </div>
+
+          <div class="nt-table-wrap">
+            <table class="nt-table">
+              <thead>
+                <tr>
+                  <th>번호</th>
+                  <th>제목</th>
+                  <th>글쓴이</th>
+                  <th>조회</th>
+                  <th>작성일</th>
+                  <th>관리</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:if="${#lists.isEmpty(list)}">
+                  <td colspan="6" class="nt-center">등록된 공지사항이 없습니다.</td>
+                </tr>
+
+                <tr th:each="n, stat : ${list}">
+                  <td class="nt-center" th:text="${totalCount - ((currentPage - 1) * limit) - stat.index}"></td>
+
+                  <td class="nt-title">
+                    <a th:href="@{/admin/notice-edit/{id}(id=${n.noticeNo})}" th:text="${n.title}"></a>
+                  </td>
+                  <td class="nt-center" th:text="${n.author}"></td>
+                  <td class="nt-center" th:text="${n.viewCount}"></td>
+                  <td class="nt-center" th:text="${n.regDate}"></td>
+                  <td class="nt-center">
+                    <div class="nt-actions">
+                      <button type="button" class="nt-action-btn nt-action-btn--edit"
+                              th:onclick="|location.href='/admin/notice-edit/${n.noticeNo}'|">수정</button>
+
+                        <form th:action="@{/admin/notice-delete/{id}(id=${n.noticeNo})}"
+						      method="post"
+						      style="display:inline;"
+						      onsubmit="return confirm('정말 삭제하시겠습니까?');">
+						    <button type="submit" class="nt-action-btn nt-action-btn--del">삭제</button>
+						</form>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <nav class="nt-pagination" aria-label="페이지" th:if="${totalPages > 0}">
+            <!-- 이전 블록 -->
+            <a th:if="${startPage > 1}"
+               th:href="@{/admin/notice(page=${startPage - 1}, searchType=${searchType}, searchKeyword=${searchKeyword})}"
+               class="nt-page-btn">이전</a>
+
+            <button th:unless="${startPage > 1}" type="button" class="nt-page-btn" disabled>이전</button>
+
+            <!-- 현재 블록 페이지 번호 -->
+            <th:block th:each="num : ${#numbers.sequence(startPage, endPage)}">
+              <span th:if="${num == currentPage}" class="nt-page-current" aria-current="page" th:text="${num}"></span>
+              <a th:unless="${num == currentPage}"
+                 class="nt-page-link"
+                 th:href="@{/admin/notice(page=${num}, searchType=${searchType}, searchKeyword=${searchKeyword})}"
+                 th:text="${num}"></a>
+            </th:block>
+
+            <!-- 다음 블록 -->
+            <a th:if="${endPage < totalPages}"
+               th:href="@{/admin/notice(page=${endPage + 1}, searchType=${searchType}, searchKeyword=${searchKeyword})}"
+               class="nt-page-btn">다음</a>
+
+            <button th:unless="${endPage < totalPages}" type="button" class="nt-page-btn" disabled>다음</button>
+          </nav>
+        </section>
+      </main>
+    </div>
+
+    <script th:inline="javascript">
+      const alertMsg = /*[[${msg}]]*/ null;
+      if (alertMsg) {
+        alert(alertMsg);
+      }
+    </script>
+  </body>
+</html>

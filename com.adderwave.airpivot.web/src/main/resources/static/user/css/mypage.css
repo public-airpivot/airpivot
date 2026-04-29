@@ -1,0 +1,113 @@
+/* 마이페이지 전용 스타일 */
+
+/* 상단 프로필 요약 박스 */
+.mp-profile-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #f9f9f9;
+    border: 1px solid #eee;
+    padding: 30px;
+    border-radius: 8px;
+    margin-bottom: 50px;
+}
+
+.summary-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.user-icon {
+    width: 64px;
+    height: 64px;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 32px;
+}
+
+.user-name {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-badge {
+    font-size: 0.75rem;
+    font-weight: 400;
+    background-color: #333;
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.user-id {
+    color: #888;
+    font-size: 0.95rem;
+}
+
+/* 예약 리스트 그리드 */
+.reservation-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.res-card {
+    display: flex;
+    align-items: center;
+    padding: 25px;
+    background-color: #fff;
+    border: 1px solid #e1e1e1;
+    border-radius: 8px;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.2s ease-in-out;
+}
+
+.res-card:hover {
+    border-color: #000; /* 에어피벗 포인트 컬러가 있다면 변경 */
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    transform: translateY(-2px);
+}
+
+.res-icon {
+    font-size: 2.5rem;
+    margin-right: 20px;
+}
+
+.res-content h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.res-content p {
+    font-size: 0.85rem;
+    color: #777;
+}
+
+/* 반응형 처리 */
+@media (max-width: 768px) {
+    .reservation-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .mp-profile-summary {
+        flex-direction: column;
+        text-align: center;
+        gap: 20px;
+    }
+
+    .summary-left {
+        flex-direction: column;
+    }
+}

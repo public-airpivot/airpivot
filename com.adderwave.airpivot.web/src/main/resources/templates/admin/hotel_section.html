@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>추천숙소 테마 관리 — AirPivot 관리자</title>
+  <link rel="stylesheet" href="/admin/css/index.css" />
+  <link rel="stylesheet" href="/admin/css/hotel.css?v=20260416" />
+</head>
+<body>
+  <div class="layout">
+    <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+    <main class="main">
+      <header th:replace="~{admin/fragments :: topbar}"></header>
+
+      <section class="pn-section">
+        <div class="htl-list-head">
+          <h3 class="pn-section-title">추천숙소 테마 관리</h3>
+          <button class="htl-btn htl-btn--primary" onclick="showAddForm()">+ 테마 추가</button>
+        </div>
+        <p style="color:#64748b; font-size:13px; margin:8px 0 16px;">추천숙소 보기에 사용할 테마를 생성하고 제목, 설명, 노출 순서를 관리합니다.</p>
+
+        <div id="addForm" style="display:none;margin-bottom:16px;padding:16px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;">
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;">
+            <label style="flex:1;min-width:200px;font-size:13px;font-weight:800;color:#64748b;">제목<input type="text" id="newTitle" style="display:block;width:100%;height:36px;padding:0 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;margin-top:4px;" /></label>
+            <label style="flex:2;min-width:200px;font-size:13px;font-weight:800;color:#64748b;">설명<input type="text" id="newDesc" style="display:block;width:100%;height:36px;padding:0 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;margin-top:4px;" /></label>
+            <button class="htl-btn htl-btn--primary" onclick="addSection()">추가</button>
+            <button class="htl-btn" onclick="document.getElementById('addForm').style.display='none'">취소</button>
+          </div>
+        </div>
+
+        <div class="htl-table-wrap">
+          <table class="htl-table" style="min-width:700px;">
+            <thead>
+              <tr>
+                <th>순서</th>
+                <th>제목</th>
+                <th>설명</th>
+                <th>노출</th>
+                <th>순서 변경</th>
+                <th>관리</th>
+              </tr>
+            </thead>
+            <tbody id="sectionTableBody">
+              <tr><td colspan="6" class="htl-center">로딩 중...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const API = '/api/hotel/admin/display/sections';
+    let sections = [];
+
+    document.addEventListener('DOMContentLoaded', loadSections);
+
+    async function loadSections() {
+      const res = await fetch(API);
+      sections = await res.json();
+      render();
+    }
+
+    let editingId = null;
+
+    function render() {
+      const tbody = document.getElementById('sectionTableBody');
+      if (!sections.length) { tbody.innerHTML = '<tr><td colspan="6" class="htl-center">등록된 섹션이 없습니다</td></tr>'; return; }
+      tbody.innerHTML = sections.map((s, i) => {
+        if (editingId === s.sectionId) {
+          return `<tr style="background:#fffbeb;">
+            <td class="htl-center">${s.displayOrder}</td>
+            <td><input type="text" id="editTitle" value="${s.title}" style="width:100%;height:32px;padding:0 8px;border:2px solid #2563eb;border-radius:6px;font-size:14px;font-weight:700;" /></td>
+            <td><input type="text" id="editDesc" value="${s.description || ''}" style="width:100%;height:32px;padding:0 8px;border:2px solid #2563eb;border-radius:6px;font-size:14px;" /></td>
+            <td class="htl-center"><span class="htl-badge ${s.isVisible ? 'htl-badge--active' : 'htl-badge--inactive'}">${s.isVisible ? '노출' : '숨김'}</span></td>
+            <td class="htl-center">-</td>
+            <td class="htl-center">
+              <button class="htl-btn htl-btn--sm htl-btn--primary" onclick="saveEdit(${s.sectionId})">저장</button>
+              <button class="htl-btn htl-btn--sm" onclick="cancelEdit()">취소</button>
+            </td>
+          </tr>`;
+        }
+        return `<tr>
+          <td class="htl-center">${s.displayOrder}</td>
+          <td><strong>${s.title}</strong></td>
+          <td>${s.description || ''}</td>
+          <td class="htl-center"><span class="htl-badge ${s.isVisible ? 'htl-badge--active' : 'htl-badge--inactive'}" style="cursor:pointer" onclick="toggleVisible(${s.sectionId}, ${!s.isVisible})">${s.isVisible ? '노출' : '숨김'}</span></td>
+          <td class="htl-center">
+            <button class="htl-btn htl-btn--sm" onclick="moveOrder(${s.sectionId}, -1)" ${i === 0 ? 'disabled' : ''}>▲</button>
+            <button class="htl-btn htl-btn--sm" onclick="moveOrder(${s.sectionId}, 1)" ${i === sections.length - 1 ? 'disabled' : ''}>▼</button>
+          </td>
+          <td class="htl-center">
+            <button class="htl-btn htl-btn--sm" onclick="editSection(${s.sectionId})">수정</button>
+            <button class="htl-btn htl-btn--sm" style="color:#ef4444" onclick="deleteSection(${s.sectionId})">삭제</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function showAddForm() { document.getElementById('addForm').style.display = ''; document.getElementById('newTitle').focus(); }
+
+    async function addSection() {
+      const title = document.getElementById('newTitle').value;
+      const description = document.getElementById('newDesc').value;
+      if (!title) { alert('제목을 입력하세요'); return; }
+      await fetch(API, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({title, description}) });
+      document.getElementById('newTitle').value = '';
+      document.getElementById('newDesc').value = '';
+      document.getElementById('addForm').style.display = 'none';
+      loadSections();
+    }
+
+    async function toggleVisible(id, visible) {
+      await fetch(API + '/' + id, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({isVisible: visible}) });
+      loadSections();
+    }
+
+    async function moveOrder(id, dir) {
+      const idx = sections.findIndex(s => s.sectionId === id);
+      const swapIdx = idx + dir;
+      if (swapIdx < 0 || swapIdx >= sections.length) return;
+      const a = sections[idx], b = sections[swapIdx];
+      await fetch(API + '/' + a.sectionId, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({displayOrder: b.displayOrder}) });
+      await fetch(API + '/' + b.sectionId, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({displayOrder: a.displayOrder}) });
+      loadSections();
+    }
+
+    function editSection(id) {
+      editingId = id;
+      render();
+      document.getElementById('editTitle').focus();
+    }
+
+    function cancelEdit() {
+      editingId = null;
+      render();
+    }
+
+    async function saveEdit(id) {
+      const title = document.getElementById('editTitle').value;
+      const description = document.getElementById('editDesc').value;
+      if (!title) { alert('제목을 입력하세요'); return; }
+      await fetch(API + '/' + id, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({title, description}) });
+      editingId = null;
+      loadSections();
+    }
+
+    async function deleteSection(id) {
+      if (!confirm('이 섹션을 삭제하시겠습니까? 포함된 호텔 배치도 삭제됩니다.')) return;
+      await fetch(API + '/' + id, { method: 'DELETE' });
+      loadSections();
+    }
+  </script>
+</body>
+</html>

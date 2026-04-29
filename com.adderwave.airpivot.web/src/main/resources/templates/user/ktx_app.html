@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KTX — AirPivot</title>
+  <link rel="stylesheet" href="/user/css/index.css?v=20260420m" />
+  <link href="/user/ktx/dist/css/app.css?v=20260418" rel="stylesheet" />
+</head>
+<body>
+  <div th:replace="~{user/top_with_search :: top_with_search('ktx')}"></div>
+
+  <div id="app"></div>
+
+  <div th:replace="~{user/footer :: footer}"></div>
+
+  <script defer src="/user/ktx/dist/js/chunk-vendors.js"></script>
+  <script defer src="/user/ktx/dist/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>상품 상세 — AirPivot 관리자</title>
+    <link rel="stylesheet" href="/admin/css/index.css?v=20260405-5" />
+    <link rel="stylesheet" href="/admin/css/member_view.css" />
+    <style>
+      .pv-highlight {
+        animation: pvHighlight 2s ease;
+      }
+      @keyframes pvHighlight {
+        0%   { background: #fef9c3; }
+        100% { background: transparent; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+
+        <section class="member-view-panel" th:if="${p != null}">
+          <h3 class="member-view-panel-title">상품 정보</h3>
+          <dl class="member-view-fields">
+            <div class="member-view-row" id="field-상품명">
+              <dt class="member-view-label">상품명</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${p['name'] != null and !#strings.isEmpty(p['name']) ? p['name'] : '-'}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row" id="field-판매상태">
+              <dt class="member-view-label">판매상태</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${p['status'] != null and !#strings.isEmpty(p['status']) ? p['status'] : '-'}"></span>
+                <span class="member-view-text" th:if="${p['close_reason'] != null and !#strings.isEmpty(p['close_reason'])}" th:text="${'(' + (p['close_reason'] == '수동마감' ? '기타' : p['close_reason']) + ')'}"></span>
+                <span class="member-view-text" th:if="${p['close_memo'] != null and !#strings.isEmpty(p['close_memo'])}" th:text="${' — ' + p['close_memo']}" style="color:#6b7280;"></span>
+              </dd>
+            </div>
+            <div class="member-view-row" id="field-노출상태">
+              <dt class="member-view-label">노출상태</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${p['visible'] == 'N' ? '숨김' : (p['visible'] == 'Y' ? '표시' : '-')}"></span>
+                <span class="pn-auto-hide-reason pn-auto-hide-reason--show" style="margin-left:8px;"
+                      th:if="${p['visible'] == 'Y' and (p['status'] == '판매대기' or (p['status'] == '판매마감' and p['close_reason'] == '기간만료'))}">수동 노출 지정</span>
+                <span class="pn-auto-hide-reason pn-auto-hide-reason--hide" style="margin-left:8px;"
+                      th:if="${p['visible'] == 'N' and p['status'] == '판매중'}">수동 숨김 지정</span>
+              </dd>
+            </div>
+            <div class="member-view-row" id="field-카테고리">
+              <dt class="member-view-label">카테고리</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${p['category_name'] != null and !#strings.isEmpty(p['category_name']) ? p['category_name'] : '-'}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row" id="field-지역구분">
+              <dt class="member-view-label">지역구분</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${p['region_name'] != null and !#strings.isEmpty(p['region_name']) ? p['region_name'] : '-'}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row" id="field-판매기간">
+              <dt class="member-view-label">판매기간</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${(p['sale_start_date'] != null or p['sale_end_date'] != null) ? ((p['sale_start_date'] != null ? p['sale_start_date'] : '-') + ' ~ ' + (p['sale_end_date'] != null ? p['sale_end_date'] : '-')) : '-'}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row" id="field-등록일">
+              <dt class="member-view-label">등록일</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${p['created_at'] != null ? p['created_at'] : '-'}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row" id="field-수정일">
+              <dt class="member-view-label">수정일</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${p['updated_at'] != null ? p['updated_at'] : '-'}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row" id="field-상품이미지" th:if="${p['images'] != null and !p['images'].isEmpty()}">
+              <dt class="member-view-label">상품 이미지</dt>
+              <dd class="member-view-value">
+                <div class="pv-admin-slider" id="pvAdminSlider" style="position:relative; width:480px; overflow:hidden; border-radius:8px; border:1px solid #e5e7eb;">
+                  <div class="pv-admin-slider-track" id="pvAdminTrack" style="display:flex; transition:transform .4s ease;">
+                    <div th:each="img : ${p['images']}" style="min-width:100%;"><img th:src="${img['image_path']}" style="width:100%; display:block; aspect-ratio:16/9; object-fit:cover;" /></div>
+                  </div>
+                  <button id="pvAdminPrev" type="button" style="position:absolute;top:50%;left:8px;transform:translateY(-50%);width:32px;height:32px;border:none;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;padding:0;">&#10094;</button>
+                  <button id="pvAdminNext" type="button" style="position:absolute;top:50%;right:8px;transform:translateY(-50%);width:32px;height:32px;border:none;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;padding:0;">&#10095;</button>
+                  <div id="pvAdminDots" style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:5px;">
+                    <span th:each="img, iter : ${p['images']}" style="width:8px;height:8px;border-radius:50%;cursor:pointer;" th:style="${iter.index == 0} ? 'background:#fff;width:8px;height:8px;border-radius:50%;cursor:pointer;' : 'background:rgba(255,255,255,.5);width:8px;height:8px;border-radius:50%;cursor:pointer;'"></span>
+                  </div>
+                </div>
+                <script>
+                  (function(){
+                    var t=document.getElementById('pvAdminTrack');if(!t)return;
+                    var slides=t.children,n=slides.length,c=0,timer=null;if(n<=1)return;
+                    var dots=document.getElementById('pvAdminDots').children;
+                    t.appendChild(slides[0].cloneNode(true));
+                    function ud(){for(var j=0;j<dots.length;j++)dots[j].style.background=(j===c%n)?'#fff':'rgba(255,255,255,.5)';}
+                    function go(i){c=i;t.style.transition='transform .5s ease';t.style.transform='translateX(-'+c*100+'%)';ud();}
+                    t.addEventListener('transitionend',function(){if(c>=n){t.style.transition='none';c=0;t.style.transform='translateX(0)';}});
+                    function start(){if(timer)clearInterval(timer);timer=setInterval(function(){go(c+1);},3000);}
+                    function stop(){if(timer){clearInterval(timer);timer=null;}}
+                    document.getElementById('pvAdminPrev').onclick=function(){stop();if(c<=0){t.style.transition='none';c=n;t.style.transform='translateX(-'+c*100+'%)';requestAnimationFrame(function(){requestAnimationFrame(function(){go(n-1);});});}else go(c-1);start();};
+                    document.getElementById('pvAdminNext').onclick=function(){stop();go(c+1);start();};
+                    for(var i=0;i<dots.length;i++)(function(idx){dots[idx].onclick=function(){stop();go(idx);start();};})(i);
+                    var sl=document.getElementById('pvAdminSlider');
+                    sl.onmouseenter=function(){stop();};sl.onmouseleave=function(){start();};
+                    start();
+                  })();
+                </script>
+              </dd>
+            </div>
+            <div class="member-view-row" id="field-썸네일" th:if="${(p['images'] == null or p['images'].isEmpty()) and p['thumbnail'] != null and #strings.length(p['thumbnail']) > 0}">
+              <dt class="member-view-label">썸네일</dt>
+              <dd class="member-view-value">
+                <img th:src="${p['thumbnail']}" alt="썸네일" style="max-width:200px; max-height:200px; border-radius:6px; border:1px solid #ddd;" />
+              </dd>
+            </div>
+            <div class="member-view-row" id="field-한줄소개" th:if="${p['subtitle'] != null and #strings.length(p['subtitle']) > 0}">
+              <dt class="member-view-label">한줄소개</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${p['subtitle']}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row" id="field-검색어" th:if="${p['keywords'] != null and #strings.length(p['keywords']) > 0}">
+              <dt class="member-view-label">검색어</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${p['keywords']}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row" id="field-출발일정" th:if="${p.containsKey('departures') and p['departures'] != null and !p['departures'].isEmpty()}">
+              <dt class="member-view-label">출발일정</dt>
+              <dd class="member-view-value">
+                <table style="border-collapse:collapse; font-size:13px; width:100%; max-width:750px;">
+                  <thead>
+                    <tr style="background:#f3f4f6;">
+                      <th style="padding:6px 10px; border:1px solid #e5e7eb; text-align:left;">출발일</th>
+                      <th style="padding:6px 10px; border:1px solid #e5e7eb; text-align:center;">시간</th>
+                      <th style="padding:6px 10px; border:1px solid #e5e7eb; text-align:center;">상태</th>
+                      <th style="padding:6px 10px; border:1px solid #e5e7eb; text-align:center;">최소</th>
+                      <th style="padding:6px 10px; border:1px solid #e5e7eb; text-align:center;">최대</th>
+                      <th style="padding:6px 10px; border:1px solid #e5e7eb; text-align:center;">예약</th>
+                      <th style="padding:6px 10px; border:1px solid #e5e7eb; text-align:center;">잔여</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="dep : ${p['departures']}">
+                      <td style="padding:5px 10px; border:1px solid #e5e7eb;" th:text="${dep['departure_date']}"></td>
+                      <td style="padding:5px 10px; border:1px solid #e5e7eb; text-align:center;" th:text="${dep['departure_time'] != null and dep['departure_time'] != '' ? dep['departure_time'] : '추후 안내'}"></td>
+                      <td style="padding:5px 10px; border:1px solid #e5e7eb; text-align:center;" th:text="${dep['status']}"></td>
+                      <td style="padding:5px 10px; border:1px solid #e5e7eb; text-align:center;" th:text="${dep['min_seats']}"></td>
+                      <td style="padding:5px 10px; border:1px solid #e5e7eb; text-align:center;" th:text="${dep['max_seats']}"></td>
+                      <td style="padding:5px 10px; border:1px solid #e5e7eb; text-align:center;" th:text="${dep['reserved_seats']}"></td>
+                      <td style="padding:5px 10px; border:1px solid #e5e7eb; text-align:center;" th:text="${dep['remaining_seats']}"></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </dd>
+            </div>
+            <div class="member-view-row" id="field-출발확정" th:if="${(!p.containsKey('departures') or p['departures'] == null or p['departures'].isEmpty()) and p['departure_confirmed'] != null and #strings.length(p['departure_confirmed']) > 0}">
+              <dt class="member-view-label">출발확정 (레거시)</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${p['departure_confirmed']}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row" id="field-주요정보" th:if="${p['summary'] != null and #strings.length(p['summary']) > 0}">
+              <dt class="member-view-label">주요정보</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${p['summary']}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row member-view-row--editor" id="field-상세설명" th:if="${p['description'] != null and #strings.length(p['description']) > 0}">
+              <dt class="member-view-label">상세설명</dt>
+              <dd class="member-view-value">
+                <div class="member-view-richtext" th:utext="${p['description']}"></div>
+              </dd>
+            </div>
+            <!-- 인원별 요금 -->
+            <div class="member-view-row" th:if="${p['option1_name'] != null or p['option2_name'] != null or p['option3_name'] != null or p['option4_name'] != null}">
+              <dt class="member-view-label">인원별 요금</dt>
+              <dd class="member-view-value">
+                <div th:if="${p['option1_name'] != null}"><strong th:text="${p['option1_name']}"></strong> <span th:text="${p['option1_desc']}"></span> — 정상가 <span th:text="${p['option1_regular_price'] != null ? #numbers.formatInteger(p['option1_regular_price'], 0, 'COMMA') + '원' : '-'}"></span> / 할인가 <span th:text="${p['option1_sale_price'] != null ? #numbers.formatInteger(p['option1_sale_price'], 0, 'COMMA') + '원' : '-'}"></span></div>
+                <div th:if="${p['option2_name'] != null}"><strong th:text="${p['option2_name']}"></strong> <span th:text="${p['option2_desc']}"></span> — 정상가 <span th:text="${p['option2_regular_price'] != null ? #numbers.formatInteger(p['option2_regular_price'], 0, 'COMMA') + '원' : '-'}"></span> / 할인가 <span th:text="${p['option2_sale_price'] != null ? #numbers.formatInteger(p['option2_sale_price'], 0, 'COMMA') + '원' : '-'}"></span></div>
+                <div th:if="${p['option3_name'] != null}"><strong th:text="${p['option3_name']}"></strong> <span th:text="${p['option3_desc']}"></span> — 정상가 <span th:text="${p['option3_regular_price'] != null ? #numbers.formatInteger(p['option3_regular_price'], 0, 'COMMA') + '원' : '-'}"></span> / 할인가 <span th:text="${p['option3_sale_price'] != null ? #numbers.formatInteger(p['option3_sale_price'], 0, 'COMMA') + '원' : '-'}"></span></div>
+                <div th:if="${p['option4_name'] != null}"><strong th:text="${p['option4_name']}"></strong> <span th:text="${p['option4_desc']}"></span> — 정상가 <span th:text="${p['option4_regular_price'] != null ? #numbers.formatInteger(p['option4_regular_price'], 0, 'COMMA') + '원' : '-'}"></span> / 할인가 <span th:text="${p['option4_sale_price'] != null ? #numbers.formatInteger(p['option4_sale_price'], 0, 'COMMA') + '원' : '-'}"></span></div>
+              </dd>
+            </div>
+            <!-- 포함/불포함 -->
+            <div class="member-view-row" th:if="${p['include1'] != null or p['include2'] != null or p['include3'] != null or p['include4'] != null or p['include5'] != null}">
+              <dt class="member-view-label">포함 항목</dt>
+              <dd class="member-view-value">
+                <ul style="margin:0; padding-left:18px;">
+                  <li th:if="${p['include1'] != null}" th:text="${p['include1']}"></li>
+                  <li th:if="${p['include2'] != null}" th:text="${p['include2']}"></li>
+                  <li th:if="${p['include3'] != null}" th:text="${p['include3']}"></li>
+                  <li th:if="${p['include4'] != null}" th:text="${p['include4']}"></li>
+                  <li th:if="${p['include5'] != null}" th:text="${p['include5']}"></li>
+                </ul>
+              </dd>
+            </div>
+            <div class="member-view-row" th:if="${p['exclude1'] != null or p['exclude2'] != null or p['exclude3'] != null}">
+              <dt class="member-view-label">불포함 항목</dt>
+              <dd class="member-view-value">
+                <ul style="margin:0; padding-left:18px;">
+                  <li th:if="${p['exclude1'] != null}" th:text="${p['exclude1']}"></li>
+                  <li th:if="${p['exclude2'] != null}" th:text="${p['exclude2']}"></li>
+                  <li th:if="${p['exclude3'] != null}" th:text="${p['exclude3']}"></li>
+                </ul>
+              </dd>
+            </div>
+            <div class="member-view-row" id="field-요금안내메모" th:if="${p['optional_info'] != null and #strings.length(p['optional_info']) > 0}">
+              <dt class="member-view-label">요금 안내 메모</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${p['optional_info']}"></span>
+              </dd>
+            </div>
+            <!-- 이용안내 -->
+            <div class="member-view-row" th:if="${p['guide1'] != null or p['guide2'] != null or p['guide3'] != null or p['guide4'] != null}">
+              <dt class="member-view-label">이용안내</dt>
+              <dd class="member-view-value">
+                <ul style="margin:0; padding-left:18px;">
+                  <li th:if="${p['guide1'] != null}" th:text="${p['guide1']}"></li>
+                  <li th:if="${p['guide2'] != null}" th:text="${p['guide2']}"></li>
+                  <li th:if="${p['guide3'] != null}" th:text="${p['guide3']}"></li>
+                  <li th:if="${p['guide4'] != null}" th:text="${p['guide4']}"></li>
+                </ul>
+              </dd>
+            </div>
+            <!-- 일정표 -->
+            <div class="member-view-row member-view-row--editor" th:if="${p['schedule_content'] != null and !p['schedule_content'].isEmpty()}">
+              <dt class="member-view-label">일정표</dt>
+              <dd class="member-view-value"><div class="member-view-richtext" th:utext="${p['schedule_content']}"></div></dd>
+            </div>
+            <!-- 선택관광 -->
+            <div class="member-view-row member-view-row--editor" th:if="${p['optional_tour_content'] != null and !p['optional_tour_content'].isEmpty()}">
+              <dt class="member-view-label">선택관광</dt>
+              <dd class="member-view-value"><div class="member-view-richtext" th:utext="${p['optional_tour_content']}"></div></dd>
+            </div>
+            <!-- 참고사항 -->
+            <div class="member-view-row member-view-row--editor" th:if="${p['note_title1'] != null}">
+              <dt class="member-view-label" th:text="${p['note_title1']}">참고사항</dt>
+              <dd class="member-view-value"><div class="member-view-richtext" th:utext="${p['note_desc1']}"></div></dd>
+            </div>
+            <div class="member-view-row member-view-row--editor" th:if="${p['note_title2'] != null}">
+              <dt class="member-view-label" th:text="${p['note_title2']}">참고사항</dt>
+              <dd class="member-view-value"><div class="member-view-richtext" th:utext="${p['note_desc2']}"></div></dd>
+            </div>
+            <div class="member-view-row member-view-row--editor" th:if="${p['note_title3'] != null}">
+              <dt class="member-view-label" th:text="${p['note_title3']}">참고사항</dt>
+              <dd class="member-view-value"><div class="member-view-richtext" th:utext="${p['note_desc3']}"></div></dd>
+            </div>
+
+            <div class="member-view-row" th:if="${p['pdf_file'] != null and !#strings.isEmpty(p['pdf_file'])}" id="field-PDF">
+              <dt class="member-view-label">PDF 안내</dt>
+              <dd class="member-view-value">
+                <a th:href="${p['pdf_file']}" target="_blank" th:text="${#strings.contains(p['pdf_file'], '/uploads/') ? #strings.substringAfter(p['pdf_file'], '/uploads/') : 'PDF 파일 보기'}" style="color:#1a73e8; text-decoration:underline;"></a>
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="member-view-panel" th:if="${p == null}">
+          <h3 class="member-view-panel-title">상품 정보</h3>
+          <p class="member-view-text">존재하지 않거나 삭제된 상품입니다.</p>
+        </section>
+
+        <div class="member-view-actions" style="justify-content: right;" th:if="${p != null}">
+          <a class="member-view-btn member-view-btn--ghost" href="/admin/product">상품 리스트</a>
+          <a class="member-view-btn member-view-btn--primary" th:href="@{/admin/product-edit(id=${p['product_id']})}">수정</a>
+        </div>
+        <div class="member-view-actions" style="justify-content: right;" th:if="${p == null}">
+          <a class="member-view-btn member-view-btn--ghost" href="/admin/product">상품 리스트</a>
+        </div>
+      </main>
+    </div>
+    <script th:inline="none">
+      (function() {
+        var params = new URLSearchParams(window.location.search);
+        var hl = params.get('hl');
+        if (hl) {
+          var el = document.getElementById('field-' + hl);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.classList.add('pv-highlight');
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>

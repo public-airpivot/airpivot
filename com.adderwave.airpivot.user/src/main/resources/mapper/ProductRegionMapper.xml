@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.adderwave.airpivot.user.mapper.ProductRegionMapper">
+
+    <select id="findAll" resultType="ProductRegion">
+        SELECT R.*, (SELECT COUNT(*) FROM PRODUCT P WHERE P.REGION_ID = R.REGION_ID AND P.DELETED_AT IS NULL) AS PRODUCT_COUNT
+        FROM PRODUCT_REGION R
+        ORDER BY R.DISPLAY_ORDER ASC, R.REGION_ID ASC
+    </select>
+
+    <select id="findById" resultType="ProductRegion">
+        SELECT * FROM PRODUCT_REGION WHERE REGION_ID = #{regionId}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO PRODUCT_REGION (REGION_ID, REGION_CODE, REGION_NAME, DISPLAY_ORDER)
+        VALUES (PRODUCT_REGION_SEQ.NEXTVAL, #{regionCode}, #{regionName}, #{displayOrder})
+    </insert>
+
+    <update id="update">
+        UPDATE PRODUCT_REGION SET REGION_CODE = #{regionCode}, REGION_NAME = #{regionName}, DISPLAY_ORDER = #{displayOrder}
+        WHERE REGION_ID = #{regionId}
+    </update>
+
+    <update id="updateDisplayOrder">
+        UPDATE PRODUCT_REGION
+        SET DISPLAY_ORDER = #{displayOrder}
+        WHERE REGION_ID = #{regionId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM PRODUCT_REGION WHERE REGION_ID = #{regionId}
+    </delete>
+
+    <select id="countProductsByRegion" resultType="int">
+        SELECT COUNT(*) FROM PRODUCT WHERE REGION_ID = #{regionId} AND DELETED_AT IS NULL
+    </select>
+
+</mapper>

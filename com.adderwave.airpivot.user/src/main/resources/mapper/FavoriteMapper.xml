@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.adderwave.airpivot.user.mapper.FavoriteMapper">
+
+<insert id="favoriteInsert">
+INSERT INTO FAVORITE (ID, PRODUCT_ID, FDATE) VALUES (#{ID}, #{PRODUCT_ID}, SYSDATE)
+</insert>
+
+<select id="favoriteSelect" resultType="Integer">
+SELECT COUNT(*) FROM FAVORITE WHERE ID=#{id} AND PRODUCT_ID=#{productId}
+</select>
+
+<select id="favoriteList" resultType="map">
+SELECT P.PRODUCT_ID, P.NAME, P.SUBTITLE,  P.THUMBNAIL, F.FDATE FROM FAVORITE F
+JOIN PRODUCT P ON F.PRODUCT_ID = P.PRODUCT_ID WHERE F.ID=#{id} ORDER BY F.FDATE DESC
+</select>
+
+<delete id="favoriteDelete">
+DELETE FROM FAVORITE WHERE ID=#{id} AND PRODUCT_ID=#{productId}
+</delete>
+
+</mapper>

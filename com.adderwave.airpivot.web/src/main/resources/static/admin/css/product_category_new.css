@@ -1,0 +1,277 @@
+/* 카테고리 등록 */
+
+.pcn-panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 24px 24px;
+  max-width: 640px;
+}
+
+.pcn-panel--wide {
+  max-width: 980px;
+}
+
+.pcn-panel-title {
+  margin: 0 0 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.pcn-form {
+  margin: 0;
+}
+
+.pcn-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  gap: 24px;
+  align-items: start;
+}
+
+.pcn-alert {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pcn-alert--error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.pcn-field {
+  margin-bottom: 20px;
+}
+
+.pcn-field:last-of-type {
+  margin-bottom: 24px;
+}
+
+.pcn-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-sub);
+}
+
+.pcn-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.pcn-input {
+  flex: 1 1 200px;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text-main);
+}
+
+.pcn-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+.pcn-input--narrow {
+  flex: 0 1 160px;
+  max-width: 200px;
+}
+
+.pcn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 18px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  border-radius: 8px;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid transparent;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+.pcn-btn--ghost {
+  flex: 0 0 auto;
+  color: var(--accent);
+  background: #fff;
+  border-color: var(--accent);
+}
+
+.pcn-btn--ghost:hover {
+  background: #eff6ff;
+}
+
+.pcn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.pcn-btn--primary {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.pcn-btn--primary:hover {
+  filter: brightness(1.05);
+}
+
+.pcn-btn--secondary {
+  color: var(--text-main);
+  background: #fff;
+  border-color: var(--border);
+}
+
+.pcn-btn--secondary:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.pcn-btn--move {
+  min-width: 108px;
+}
+
+.pcn-btn--move:disabled {
+  cursor: not-allowed;
+  color: #94a3b8;
+  border-color: #e2e8f0;
+  background: #f8fafc;
+}
+
+.pcn-order-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.pcn-order-current {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.pcn-helper {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-sub);
+}
+
+.pcn-order-panel {
+  padding: 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.pcn-order-title {
+  margin: 0 0 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.pcn-order-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pcn-order-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.pcn-order-item--active {
+  border-color: var(--accent);
+  background: #eff6ff;
+  box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.08);
+}
+
+.pcn-order-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pcn-order-item--active .pcn-order-index {
+  background: var(--accent);
+  color: #fff;
+}
+
+.pcn-order-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pcn-order-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.pcn-order-code {
+  font-size: 12px;
+  color: var(--text-sub);
+}
+
+@media (max-width: 520px) {
+  .pcn-input-row {
+    flex-direction: column;
+  }
+
+  .pcn-btn--ghost {
+    width: 100%;
+  }
+
+  .pcn-input--narrow {
+    flex: 1 1 auto;
+    max-width: none;
+  }
+}
+
+@media (max-width: 880px) {
+  .pcn-layout {
+    grid-template-columns: 1fr;
+  }
+}

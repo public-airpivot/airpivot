@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>회원 상세정보 — AirPivot 관리자</title>
+    <link rel="stylesheet" href="/admin/css/index.css" />
+    <link rel="stylesheet" href="/admin/css/member_view.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+        <section class="member-view-panel">
+          <h3 class="member-view-panel-title">기본 정보</h3>
+          <dl class="member-view-fields">
+            <div class="member-view-row">
+              <dt class="member-view-label">아이디</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${member['id']}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row">
+              <dt class="member-view-label">가입일</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${member['joinDate']}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row">
+              <dt class="member-view-label">상태</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${member['status']} + ' 회원'"></span>
+              </dd>
+            </div>
+            <div class="member-view-row">
+              <dt class="member-view-label">이름</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${member['name']}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row">
+              <dt class="member-view-label">국가</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${member['country']}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row">
+              <dt class="member-view-label">휴대전화</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${member['phone']}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row">
+              <dt class="member-view-label">이메일</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${member['email']}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row">
+              <dt class="member-view-label">우편번호</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${member['postalCode']}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row">
+              <dt class="member-view-label">도로명 주소</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${member['address']}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row">
+              <dt class="member-view-label">상세주소</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${member['addressDetail']}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row member-view-row--editor">
+              <dt class="member-view-label">참고사항</dt>
+              <dd class="member-view-value">
+                <form method="post" action="/admin/member-update" id="remarksForm">
+                  <input type="hidden" name="id" th:value="${member['id']}" />
+                  <input type="hidden" name="remarks" id="remarksHidden" />
+                  <div id="editor" style="min-height:200px;" th:utext="${member['remarks'] != null ? member['remarks'] : ''}"></div>
+                  <div style="text-align:right; margin-top:10px;">
+                    <button type="submit" class="member-view-btn member-view-btn--primary" style="border:none; cursor:pointer;">참고사항 저장</button>
+                  </div>
+                </form>
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <div class="member-view-actions" style="justify-content: space-between;">
+          <div style="display:flex; gap:8px;">
+            <form method="post" action="/admin/member-to-dormant" onsubmit="return confirm('이 회원을 휴면 처리하시겠습니까?\n개인정보(연락처, 주소 등)가 파기됩니다.');">
+              <input type="hidden" name="id" th:value="${member['id']}" />
+              <button type="submit" class="member-view-btn" style="background:#f59e0b; color:#fff; border:none; cursor:pointer;">휴면 전환</button>
+            </form>
+            <button type="button" class="member-view-btn" style="background:#ef4444; color:#fff; border:none; cursor:pointer;" onclick="document.getElementById('withdrawModal').style.display='flex'">탈퇴 처리</button>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <a class="member-view-btn member-view-btn--ghost" href="/admin/member">전체목록</a>
+          </div>
+        </div>
+      </main>
+    </div>
+    <div id="withdrawModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.4); justify-content:center; align-items:center; z-index:999;">
+      <div style="background:#fff; border-radius:12px; padding:24px; width:420px; box-shadow:0 8px 24px rgba(0,0,0,0.2);">
+        <h3 style="margin:0 0 16px;">탈퇴 처리</h3>
+        <form method="post" action="/admin/member-withdraw">
+          <input type="hidden" name="id" th:value="${member['id']}" />
+          <div style="margin-bottom:12px;">
+            <label style="display:block; font-size:14px; font-weight:600; margin-bottom:6px;">탈퇴 유형</label>
+            <select name="type" style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:8px;">
+              <option value="강제탈퇴">강제탈퇴</option>
+              <option value="자진탈퇴">자진탈퇴</option>
+            </select>
+          </div>
+          <div style="margin-bottom:16px;">
+            <label style="display:block; font-size:14px; font-weight:600; margin-bottom:6px;">탈퇴 사유</label>
+            <textarea name="reason" rows="4" style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:8px; resize:vertical;" placeholder="탈퇴 사유를 입력하세요" maxlength="500"></textarea>
+          </div>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" onclick="document.getElementById('withdrawModal').style.display='none'" style="padding:8px 16px; border:1px solid #d1d5db; border-radius:8px; background:#fff; cursor:pointer;">취소</button>
+            <button type="submit" style="padding:8px 16px; border:none; border-radius:8px; background:#ef4444; color:#fff; cursor:pointer;" onclick="return confirm('정말 탈퇴 처리하시겠습니까?\n모든 개인정보가 파기됩니다.')">탈퇴 확인</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    <script th:inline="none">
+      var quill = new Quill('#editor', {
+        theme: 'snow',
+        modules: { toolbar: [['bold', 'italic', 'underline'], [{ 'list': 'ordered' }, { 'list': 'bullet' }], ['link'], [{ 'header': [1, 2, 3, false] }]] }
+      });
+      document.getElementById('remarksForm').addEventListener('submit', function() {
+        document.getElementById('remarksHidden').value = quill.root.innerHTML;
+      });
+    </script>
+  </body>
+</html>

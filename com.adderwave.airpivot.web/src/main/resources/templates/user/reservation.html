@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>예약내역 — 에어피벗 데모</title>
+    <link rel="stylesheet" href="./css/index.css" />
+    <link rel="stylesheet" href="./css/reservation.css" />
+  </head>
+  <body class="front">
+    <header th:replace="~{user/top :: top}"></header>
+    <main>
+      <div class="yb-container rsv-page">
+        <section class="rsv-box" aria-label="예약내역">
+          <div class="rsv-head">
+            <h1 class="rsv-title">예약내역</h1>
+            <div class="rsv-year-wrap">
+              <label class="rsv-year-label" for="rsv_year">조회 연도</label>
+              <select class="rsv-year-select" id="rsv_year">
+                <option selected>2026년</option>
+                <option>2025년</option>
+                <option>2024년</option>
+                <option>2023년</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="rsv-legend" aria-label="예약 상태 안내">
+            <p class="rsv-legend-intro">예약사항은 다음과 같습니다.</p>
+            <ul class="rsv-legend-list">
+              <li>
+                <span class="rsv-badge rsv-badge--legend rsv-badge--new">예약중</span>
+                <span class="rsv-legend-desc">현재 예약에 대한 미확정인 상황입니다.</span>
+              </li>
+              <li>
+                <span class="rsv-badge rsv-badge--legend rsv-badge--confirmed">확정</span>
+                <span class="rsv-legend-desc">결제 및 확정된 상황입니다.</span>
+              </li>
+              <li>
+                <span class="rsv-badge rsv-badge--legend rsv-badge--waiting">결제대기</span>
+                <span class="rsv-legend-desc">결제 대기 중인 상황입니다.</span>
+              </li>
+              <li>
+                <span class="rsv-badge rsv-badge--legend rsv-badge--cancel">취소</span>
+                <span class="rsv-legend-desc">예약이 취소된 상황입니다.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="rsv-table-wrap">
+            <table class="rsv-table">
+              <thead>
+                <tr>
+                  <th class="rsv-th-date" scope="col">예약일</th>
+                  <th class="rsv-th-product" scope="col">상품</th>
+                  <th class="rsv-th-amount" scope="col" style="text-align: center !important;">총금액</th>
+                  <th class="rsv-th-status" scope="col" style="text-align: center !important;">상태</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="rsv-td-date" style="text-align: center;">2026-04-02</td>
+                  <td>방콕 셀프 여행 3박 4일</td>
+                  <td class="rsv-amount">120,000원</td>
+                  <td class="rsv-td-status" style="text-align: center;">
+                    <span class="rsv-badge rsv-badge--new">예약중</span>
+                  </td>
+                </tr>
+                <tr>
+                    <td class="rsv-td-date" style="text-align: center;">2026-04-02</td>
+                    <td>도쿄 셀프 여행 3박 4일</td>
+                    <td class="rsv-amount">120,000원</td>
+                    <td class="rsv-td-status" style="text-align: center;">
+                      <span class="rsv-badge rsv-badge--confirmed">확정</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="rsv-td-date" style="text-align: center;">2026-04-02</td>
+                    <td>도쿄 셀프 여행 3박 4일</td>
+                    <td class="rsv-amount">120,000원</td>
+                    <td class="rsv-td-status" style="text-align: center;">
+                      <span class="rsv-badge rsv-badge--waiting">결제대기</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="rsv-td-date" style="text-align: center;">2026-04-02</td>
+                    <td>도쿄 셀프 여행 3박 4일</td>
+                    <td class="rsv-amount">120,000원</td>
+                    <td class="rsv-td-status" style="text-align: center;">
+                      <span class="rsv-badge rsv-badge--cancel">취소</span>
+                    </td>
+                  </tr>
+                <tr>
+                    <td colspan="4" style="text-align: center;">예약내역이 없습니다.</td>
+                  </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer th:replace="~{user/footer :: footer}"></footer>
+  </body>
+</html>

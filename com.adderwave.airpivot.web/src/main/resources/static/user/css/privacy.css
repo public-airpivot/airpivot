@@ -1,0 +1,99 @@
+/* 개인정보 처리방침 전용 스타일 */
+
+.privacy-date {
+    text-align: right;
+    color: #666;
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+}
+
+.privacy-content {
+    line-height: 1.8;
+    color: #333;
+    font-size: 0.95rem;
+}
+
+.privacy-section {
+    margin-bottom: 40px;
+}
+
+.privacy-section h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #111;
+    margin-bottom: 15px;
+    padding-left: 10px;
+    border-left: 4px solid #0056b3; /* 포인트 컬러 */
+}
+
+.privacy-list {
+    list-style: none;
+    padding-left: 10px;
+}
+
+.privacy-list li::before {
+    content: "•";
+    color: #0056b3;
+    display: inline-block;
+    width: 1em;
+    margin-left: -1em;
+}
+
+/* 표 스타일링 */
+.privacy-table-wrapper {
+    width: 100%;
+    overflow-x: auto; /* 모바일 대응 */
+    margin: 20px 0;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+}
+
+.privacy-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px; /* 너무 좁아지지 않게 설정 */
+    background: #fff;
+}
+
+.privacy-table th, 
+.privacy-table td {
+    padding: 12px 15px;
+    border: 1px solid #e0e0e0;
+    text-align: left;
+    font-size: 0.9rem;
+}
+
+.privacy-table th {
+    background-color: #f8f9fa;
+    color: #333;
+    font-weight: 600;
+}
+
+.privacy-table tr:hover {
+    background-color: #fcfcfc;
+}
+
+/* 강조 박스 */
+.privacy-notice-box {
+    background-color: #f4f7fa;
+    padding: 20px;
+    border-radius: 5px;
+    color: #555;
+    margin-top: 10px;
+}
+
+/* DB 콘텐츠 영역 */
+.privacy-db-content {
+    margin-top: 30px;
+    border-top: 1px dashed #ccc;
+    padding-top: 30px;
+}
+
+@media (max-width: 768px) {
+    .corp-title {
+        font-size: 1.5rem;
+    }
+    .privacy-section h3 {
+        font-size: 1.1rem;
+    }
+}

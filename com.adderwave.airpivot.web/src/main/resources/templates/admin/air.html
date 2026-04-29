@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>상품 등록 — 에어피벗 관리자</title>
+    <link rel="stylesheet" href="./css/index.css" />
+    <link rel="stylesheet" href="./css/product_new.css" />
+    <link rel="stylesheet" href="./css/air.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+        
+        <p class="pn-page-title">항공 상품을 관리할 수 있습니다.</p>
+
+        <section class="air-shell" aria-label="항공사별 이익율 설정">
+          <div class="air-tabs" aria-label="항공사 탭">
+            <button type="button" class="air-tab air-tab--active">대한항공</button>
+            <button type="button" class="air-tab">아시아나</button>
+            <button type="button" class="air-tab">제주항공</button>
+            <button type="button" class="air-tab">진에어</button>
+            <button type="button" class="air-tab">티웨이</button>
+          </div>
+
+          <div class="air-body">
+            <section class="air-panel" aria-label="원가 이익율 입력">
+              <h3 class="air-panel-title">원가에 대한 이익율(%)</h3>
+              <p class="air-panel-desc">각 요일 구간별로 이익율(%)을 입력합니다.</p>
+
+              <div class="air-grid">
+                <div class="air-group">
+                  <h4 class="air-group-title">비수기 이익율</h4>
+                  <div class="air-months" aria-label="비수기 월 선택">
+                    <label class="air-month"><input type="checkbox" class="air-check" /> 1월</label>
+                    <label class="air-month"><input type="checkbox" class="air-check" /> 2월</label>
+                    <label class="air-month"><input type="checkbox" class="air-check" /> 3월</label>
+                    <label class="air-month"><input type="checkbox" class="air-check" /> 4월</label>
+                    <label class="air-month"><input type="checkbox" class="air-check" /> 5월</label>
+                    <label class="air-month"><input type="checkbox" class="air-check" /> 6월</label>
+                    <label class="air-month"><input type="checkbox" class="air-check" /> 7월</label>
+                    <label class="air-month"><input type="checkbox" class="air-check" /> 8월</label>
+                    <label class="air-month"><input type="checkbox" class="air-check" /> 9월</label>
+                    <label class="air-month"><input type="checkbox" class="air-check" /> 10월</label>
+                    <label class="air-month"><input type="checkbox" class="air-check" /> 11월</label>
+                    <label class="air-month"><input type="checkbox" class="air-check" /> 12월</label>
+                  </div>
+                  <div class="air-row">
+                    <span class="air-label">월요일</span>
+                    <input class="air-input" type="number" placeholder="%" />
+                  </div>
+                  <div class="air-row">
+                    <span class="air-label">화~목요일</span>
+                    <input class="air-input" type="number" placeholder="%" />
+                  </div>
+                  <div class="air-row">
+                    <span class="air-label">금~토요일</span>
+                    <input class="air-input" type="number" placeholder="%" />
+                  </div>
+                  <div class="air-row">
+                    <span class="air-label">일요일</span>
+                    <input class="air-input" type="number" placeholder="%" />
+                  </div>
+                </div>
+
+                <div class="air-group">
+                  <h4 class="air-group-title">성수기 이익율</h4>
+                  <div class="air-months" aria-label="성수기 월 선택">
+                    <label class="air-month"><input type="checkbox" class="air-check" /> 1월</label>
+                    <label class="air-month"><input type="checkbox" class="air-check" /> 2월</label>
+                    <label class="air-month"><input type="checkbox" class="air-check" /> 3월</label>
+                    <label class="air-month"><input type="checkbox" class="air-check" /> 4월</label>
+                    <label class="air-month"><input type="checkbox" class="air-check" /> 5월</label>
+                    <label class="air-month"><input type="checkbox" class="air-check" /> 6월</label>
+                    <label class="air-month"><input type="checkbox" class="air-check" /> 7월</label>
+                    <label class="air-month"><input type="checkbox" class="air-check" /> 8월</label>
+                    <label class="air-month"><input type="checkbox" class="air-check" /> 9월</label>
+                    <label class="air-month"><input type="checkbox" class="air-check" /> 10월</label>
+                    <label class="air-month"><input type="checkbox" class="air-check" /> 11월</label>
+                    <label class="air-month"><input type="checkbox" class="air-check" /> 12월</label>
+                  </div>
+                  <div class="air-row">
+                    <span class="air-label">월요일</span>
+                    <input class="air-input" type="number" placeholder="%" />
+                  </div>
+                  <div class="air-row">
+                    <span class="air-label">화~목요일</span>
+                    <input class="air-input" type="number" placeholder="%" />
+                  </div>
+                  <div class="air-row">
+                    <span class="air-label">금~토요일</span>
+                    <input class="air-input" type="number" placeholder="%" />
+                  </div>
+                  <div class="air-row">
+                    <span class="air-label">일요일</span>
+                    <input class="air-input" type="number" placeholder="%" />
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="air-panel" aria-label="특정일정 이익율 입력">
+              <div class="air-panel-head">
+                <h3 class="air-panel-title">특정일정 이익율</h3>
+                <span class="air-chip">최대 10개</span>
+              </div>
+              <p class="air-panel-desc">기간(시작일 ~ 종료일)별 이익율(%)을 입력합니다.</p>
+
+              <div class="air-schedule">
+                <div class="air-schedule-head">
+                  <span>기간(시작일 ~ 종료일)</span>
+                  <span>이익율(%)</span>
+                </div>
+
+                <div class="air-schedule-row">
+                  <div class="air-date" style="display: flex; gap: 10px; align-items: center;">
+                    <input class="air-input air-input--date" type="date" name="startDate" />
+                    <span class="air-range-sep">~</span>
+                    <input class="air-input air-input--date" type="date" name="endDate" />
+                  </div>
+                  <input class="air-input air-input--pct" type="number" placeholder="%" style="width: 80px;" />
+                </div>
+                <div class="air-schedule-row">
+                  <div class="air-date" style="display: flex; gap: 10px; align-items: center;">
+                    <input class="air-input air-input--date" type="date" name="startDate" />
+                    <span class="air-range-sep">~</span>
+                    <input class="air-input air-input--date" type="date" name="endDate" />
+                  </div>
+                  <input class="air-input air-input--pct" type="number" placeholder="%" style="width: 80px;" />
+                </div>
+                <div class="air-schedule-row">
+                  <div class="air-date" style="display: flex; gap: 10px; align-items: center;">
+                    <input class="air-input air-input--date" type="date" name="startDate" />
+                    <span class="air-range-sep">~</span>
+                    <input class="air-input air-input--date" type="date" name="endDate" />
+                  </div>
+                  <input class="air-input air-input--pct" type="number" placeholder="%" style="width: 80px;" />
+                </div>
+                <div class="air-schedule-row">
+                  <div class="air-date" style="display: flex; gap: 10px; align-items: center;">
+                    <input class="air-input air-input--date" type="date" name="startDate" />
+                    <span class="air-range-sep">~</span>
+                    <input class="air-input air-input--date" type="date" name="endDate" />
+                  </div>
+                  <input class="air-input air-input--pct" type="number" placeholder="%" style="width: 80px;" />
+                </div>
+                <div class="air-schedule-row">
+                  <div class="air-date" style="display: flex; gap: 10px; align-items: center;">
+                    <input class="air-input air-input--date" type="date" name="startDate" />
+                    <span class="air-range-sep">~</span>
+                    <input class="air-input air-input--date" type="date" name="endDate" />
+                  </div>
+                  <input class="air-input air-input--pct" type="number" placeholder="%" style="width: 80px;" />
+                </div>
+                <div class="air-schedule-row">
+                  <div class="air-date" style="display: flex; gap: 10px; align-items: center;">
+                    <input class="air-input air-input--date" type="date" name="startDate" />
+                    <span class="air-range-sep">~</span>
+                    <input class="air-input air-input--date" type="date" name="endDate" />
+                  </div>
+                  <input class="air-input air-input--pct" type="number" placeholder="%" style="width: 80px;" />
+                </div>
+                <div class="air-schedule-row">
+                  <div class="air-date" style="display: flex; gap: 10px; align-items: center;">
+                    <input class="air-input air-input--date" type="date" name="startDate" />
+                    <span class="air-range-sep">~</span>
+                    <input class="air-input air-input--date" type="date" name="endDate" />
+                  </div>
+                  <input class="air-input air-input--pct" type="number" placeholder="%" style="width: 80px;" />
+                </div>
+                <div class="air-schedule-row">
+                  <div class="air-date" style="display: flex; gap: 10px; align-items: center;">
+                    <input class="air-input air-input--date" type="date" name="startDate" />
+                    <span class="air-range-sep">~</span>
+                    <input class="air-input air-input--date" type="date" name="endDate" />
+                  </div>
+                  <input class="air-input air-input--pct" type="number" placeholder="%" style="width: 80px;" />
+                </div>
+                <div class="air-schedule-row">
+                  <div class="air-date" style="display: flex; gap: 10px; align-items: center;">
+                    <input class="air-input air-input--date" type="date" name="startDate" />
+                    <span class="air-range-sep">~</span>
+                    <input class="air-input air-input--date" type="date" name="endDate" />
+                  </div>
+                  <input class="air-input air-input--pct" type="number" placeholder="%" style="width: 80px;" />
+                </div>
+                <div class="air-schedule-row">
+                  <div class="air-date" style="display: flex; gap: 10px; align-items: center;">
+                    <input class="air-input air-input--date" type="date" name="startDate" />
+                    <span class="air-range-sep">~</span>
+                    <input class="air-input air-input--date" type="date" name="endDate" />
+                  </div>
+                  <input class="air-input air-input--pct" type="number" placeholder="%" style="width: 80px;" />
+                </div>
+
+              </div>
+            </section>
+
+            <section class="air-panel" aria-label="소아/유아 할인율 입력">
+              <h3 class="air-panel-title">소아/유아 성인기준 할인율(%)</h3>
+              <p class="air-panel-desc">성인 운임 대비 할인율(%)을 입력합니다.</p>
+
+              <div class="air-discount-grid">
+                <div class="air-discount-row">
+                  <span class="air-label">소아 할인율</span>
+                  <input class="air-input" type="number" placeholder="%" />
+                </div>
+                <div class="air-discount-row">
+                  <span class="air-label">유아 할인율</span>
+                  <input class="air-input" type="number" placeholder="%" />
+                </div>
+              </div>
+            </section>
+
+            <div class="air-actions">
+              <button type="button" class="pn-btn pn-btn--primary">설정 저장</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+   <script src = "/admin/js/air.js"></script>
+  </body>
+</html>

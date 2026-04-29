@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>카테고리 수정 — AirPivot 관리자</title>
+    <link rel="stylesheet" href="/admin/css/index.css?v=20260405-5" />
+    <link rel="stylesheet" href="/admin/css/product_category_new.css?v=20260405-2" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+
+        <section class="pcn-panel pcn-panel--wide">
+          <h3 class="pcn-panel-title">카테고리 수정</h3>
+          <div class="pcn-alert pcn-alert--error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+          <form class="pcn-form" action="/admin/product-category-edit" method="post">
+            <input type="hidden" name="categoryId" th:value="${category['category_id']}" />
+            <input type="hidden" name="displayOrder" id="displayOrder" th:value="${category['display_order']}" />
+
+            <div class="pcn-layout">
+              <div class="pcn-form-column">
+                <div class="pcn-field">
+                  <label class="pcn-label" for="categoryCode">카테고리 코드</label>
+                  <div class="pcn-input-row">
+                    <input type="text" class="pcn-input" id="categoryCode" name="categoryCode"
+                           placeholder="영문 코드 입력 (예: pkg, honeymoon)" autocomplete="off"
+                           maxlength="50" th:value="${category['category_code']}" required />
+                  </div>
+                </div>
+                <div class="pcn-field">
+                  <label class="pcn-label" for="categoryName">카테고리명</label>
+                  <div class="pcn-input-row">
+                    <input type="text" class="pcn-input" id="categoryName" name="categoryName"
+                           placeholder="카테고리명을 입력하세요" autocomplete="off"
+                           maxlength="100" th:value="${category['category_name']}" required />
+                  </div>
+                </div>
+                <div class="pcn-field" style="margin-top:20px;padding-top:16px;border-top:1px solid #e5e7eb;">
+                  <label class="pcn-label" style="font-size:15px;font-weight:800;">예약 규칙</label>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin-top:8px;">
+                    <div>
+                      <label class="pcn-label" style="font-size:12px;">기본 성인 수량</label>
+                      <input type="number" class="pcn-input" name="defaultAdultQty" min="1" max="10"
+                             th:value="${category['default_adult_qty'] ?: 1}" style="width:80px;" />
+                    </div>
+                    <div>
+                      <label class="pcn-label" style="font-size:12px;">성인 수량 고정</label>
+                      <select class="pcn-input" name="lockAdultQtyYn" style="width:80px;">
+                        <option value="N" th:selected="${category['lock_adult_qty_yn'] != 'Y'}">아니오</option>
+                        <option value="Y" th:selected="${category['lock_adult_qty_yn'] == 'Y'}">예</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="pcn-label" style="font-size:12px;">아동 사용</label>
+                      <select class="pcn-input" name="useChildYn" style="width:80px;">
+                        <option value="Y" th:selected="${category['use_child_yn'] != 'N'}">사용</option>
+                        <option value="N" th:selected="${category['use_child_yn'] == 'N'}">미사용</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="pcn-label" style="font-size:12px;">유아 사용</label>
+                      <select class="pcn-input" name="useInfantYn" style="width:80px;">
+                        <option value="Y" th:selected="${category['use_infant_yn'] != 'N'}">사용</option>
+                        <option value="N" th:selected="${category['use_infant_yn'] == 'N'}">미사용</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="pcn-label" style="font-size:12px;">장애인 사용</label>
+                      <select class="pcn-input" name="useDisabledYn" style="width:80px;">
+                        <option value="N" th:selected="${category['use_disabled_yn'] != 'Y'}">미사용</option>
+                        <option value="Y" th:selected="${category['use_disabled_yn'] == 'Y'}">사용</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div style="margin-top:8px;">
+                    <label class="pcn-label" style="font-size:12px;">예약 안내문구</label>
+                    <input type="text" class="pcn-input" name="bookingNotice" placeholder="예: 아동 추가 시 해당 숙소로 문의하세요"
+                           maxlength="500" th:value="${category['booking_notice']}" />
+                  </div>
+                </div>
+                <div class="pcn-field">
+                  <label class="pcn-label">노출순서</label>
+                  <div class="pcn-order-toolbar">
+                    <button type="button" class="pcn-btn pcn-btn--secondary pcn-btn--move" data-move="-1">위로 이동</button>
+                    <button type="button" class="pcn-btn pcn-btn--secondary pcn-btn--move" data-move="1">아래로 이동</button>
+                    <span class="pcn-order-current">
+                      현재 <strong id="orderPosition" th:text="${category['display_order']}">1</strong>번째
+                    </span>
+                  </div>
+                  <p class="pcn-helper">위/아래 버튼으로 순서를 조정한 뒤 저장하면 전체 카테고리 순서가 함께 정리됩니다.</p>
+                </div>
+              </div>
+
+              <aside class="pcn-order-panel">
+                <h4 class="pcn-order-title">전체 카테고리 순서</h4>
+                <ol class="pcn-order-list" id="orderList" th:attr="data-current-id=${category['category_id']}">
+                  <li th:each="c : ${categories}"
+                      class="pcn-order-item"
+                      th:classappend="${c['category_id'] == category['category_id']} ? ' pcn-order-item--active'"
+                      th:attr="data-id=${c['category_id']}">
+                    <span class="pcn-order-index">01</span>
+                    <div class="pcn-order-text">
+                      <strong class="pcn-order-name" th:text="${c['category_name']}">카테고리명</strong>
+                      <span class="pcn-order-code" th:text="${c['category_code']}">category-code</span>
+                    </div>
+                  </li>
+                </ol>
+              </aside>
+            </div>
+            <div class="pcn-actions">
+              <button type="submit" class="pcn-btn pcn-btn--primary">카테고리 수정</button>
+              <a href="/admin/product-category" class="pcn-btn pcn-btn--secondary">카테고리 리스트</a>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      (() => {
+        const orderList = document.getElementById('orderList');
+        const displayOrderInput = document.getElementById('displayOrder');
+        const positionLabel = document.getElementById('orderPosition');
+        const moveButtons = document.querySelectorAll('.pcn-btn--move');
+
+        if (!orderList || !displayOrderInput || !positionLabel) return;
+
+        function getItems() {
+          return Array.from(orderList.querySelectorAll('.pcn-order-item'));
+        }
+
+        function getActiveItem() {
+          return orderList.querySelector('.pcn-order-item--active');
+        }
+
+        function refreshOrderState() {
+          const items = getItems();
+          const activeItem = getActiveItem();
+          const activeIndex = items.indexOf(activeItem);
+
+          items.forEach((item, index) => {
+            const orderIndex = item.querySelector('.pcn-order-index');
+            if (orderIndex) {
+              orderIndex.textContent = String(index + 1).padStart(2, '0');
+            }
+          });
+
+          if (activeIndex >= 0) {
+            displayOrderInput.value = String(activeIndex + 1);
+            positionLabel.textContent = String(activeIndex + 1);
+          }
+
+          moveButtons.forEach((button) => {
+            const direction = Number(button.dataset.move || '0');
+            button.disabled = direction < 0 ? activeIndex <= 0 : activeIndex === items.length - 1;
+          });
+        }
+
+        moveButtons.forEach((button) => {
+          button.addEventListener('click', () => {
+            const activeItem = getActiveItem();
+            if (!activeItem) return;
+
+            const direction = Number(button.dataset.move || '0');
+            const sibling = direction < 0 ? activeItem.previousElementSibling : activeItem.nextElementSibling;
+            if (!sibling) return;
+
+            if (direction < 0) {
+              orderList.insertBefore(activeItem, sibling);
+            } else {
+              orderList.insertBefore(sibling, activeItem);
+            }
+
+            refreshOrderState();
+          });
+        });
+
+        refreshOrderState();
+      })();
+    </script>
+  </body>
+</html>

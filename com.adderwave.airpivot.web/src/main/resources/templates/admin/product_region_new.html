@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>지역구분 등록 — AirPivot 관리자</title>
+    <link rel="stylesheet" href="/admin/css/index.css?v=20260405-5" />
+    <link rel="stylesheet" href="/admin/css/product_category_new.css?v=20260405-2" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+
+        <section class="pcn-panel">
+          <h3 class="pcn-panel-title">지역구분 정보</h3>
+          <div class="pcn-alert pcn-alert--error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+          <form class="pcn-form" action="/admin/product-region-new" method="post">
+            <div class="pcn-field">
+              <label class="pcn-label" for="regionCode">지역구분 코드</label>
+              <div class="pcn-input-row">
+                <input type="text" class="pcn-input" id="regionCode" name="regionCode"
+                       placeholder="영문 코드 입력 (예: overseas, domestic)" autocomplete="off" maxlength="50" required />
+              </div>
+            </div>
+            <div class="pcn-field">
+              <label class="pcn-label" for="regionName">지역구분명</label>
+              <div class="pcn-input-row">
+                <input type="text" class="pcn-input" id="regionName" name="regionName"
+                       placeholder="지역구분명을 입력하세요" autocomplete="off" maxlength="100" required />
+              </div>
+            </div>
+            <div class="pcn-field">
+              <label class="pcn-label" for="displayOrder">노출순서</label>
+              <input type="number" class="pcn-input" id="displayOrder" name="displayOrder"
+                     placeholder="숫자 입력" inputmode="numeric" value="1" required />
+            </div>
+            <div class="pcn-actions">
+              <button type="submit" class="pcn-btn pcn-btn--primary">지역구분 등록</button>
+              <a href="/admin/product-category?tab=region" class="pcn-btn pcn-btn--secondary">지역구분 리스트</a>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

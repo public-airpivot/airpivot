@@ -1,0 +1,159 @@
+/* 1:1 문의 작성 (qa_write.html) */
+
+.qaw-page {
+  padding: 32px 0 48px;
+}
+
+.qaw-head {
+  margin-bottom: 24px;
+}
+
+.qaw-head-title {
+  margin: 0 0 8px;
+  font-size: 26px;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+}
+
+.qaw-head-desc {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-sub);
+  line-height: 1.5;
+}
+
+.qaw-form {
+  width: 100%;
+}
+
+.qaw-panel {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px 22px 26px;
+  margin-bottom: 18px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.qaw-field {
+  margin-bottom: 18px;
+}
+
+.qaw-field:last-child {
+  margin-bottom: 0;
+}
+
+.qaw-field--full {
+  margin-bottom: 0;
+}
+
+.qaw-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #374151;
+}
+
+.qaw-input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text-main);
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.qaw-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.qaw-textarea {
+  width: 100%;
+  min-height: 220px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.6;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.qaw-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.qaw-panel .cke {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.qaw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.qaw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 24px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid transparent;
+  box-sizing: border-box;
+}
+
+.qaw-btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.qaw-btn--primary:hover {
+  filter: brightness(0.95);
+}
+
+.qaw-btn--ghost {
+  background: #fff;
+  border-color: var(--border);
+  color: var(--text-main);
+}
+
+.qaw-btn--ghost:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@media (max-width: 560px) {
+  .qaw-page {
+    padding: 24px 0 40px;
+  }
+
+  .qaw-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .qaw-btn {
+    width: 100%;
+  }
+}

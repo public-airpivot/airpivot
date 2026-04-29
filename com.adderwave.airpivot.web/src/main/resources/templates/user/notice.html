@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>공지사항 — 에어피벗 데모</title>
+    <link rel="stylesheet" th:href="@{/user/css/index.css}" />
+    <link rel="stylesheet" th:href="@{/user/css/notice.css}" />
+  </head>
+  <body class="front">
+    <header th:replace="~{user/top :: top}"></header>
+    
+    <main>
+      <div class="yb-container notice-page">
+        <header class="notice-head">
+          <h1 class="notice-head-title">공지사항</h1>
+          <p class="notice-head-desc">에어피벗의 새소식과 안내를 확인해 보세요.</p>
+        </header>
+
+        <section class="notice-card" aria-labelledby="notice-search-title">
+          <h2 id="notice-search-title" class="notice-card-title">검색</h2>
+          <form class="notice-search" action="/user/notice" method="get">
+            <label class="visually-hidden" for="notice_search_scope">검색 구분</label>
+            <select id="notice_search_scope" name="searchType" class="notice-select">
+              <option value="제목" th:selected="${searchType == '제목'}">제목</option>
+              <option value="내용" th:selected="${searchType == '내용'}">내용</option>
+            </select>
+            <label class="visually-hidden" for="notice_search_q">검색어</label>
+            <input
+              id="notice_search_q"
+              type="search"
+              name="searchKeyword"
+              class="notice-input"
+              placeholder="검색어를 입력하세요"
+              autocomplete="off"
+              th:value="${searchKeyword}"
+            />
+            <button type="submit" class="notice-btn notice-btn--primary">검색</button>
+            <button type="button" class="notice-btn notice-btn--ghost" onclick="location.href='/user/notice'">초기화</button>
+          </form>
+        </section>
+
+        <section class="notice-card" aria-labelledby="notice-list-title">
+          <h2 id="notice-list-title" class="notice-card-title">목록</h2>
+          <div class="notice-table-wrap">
+            <table class="notice-table">
+              <thead>
+                <tr>
+                  <th scope="col">번호</th>
+                  <th scope="col">제목</th>
+                  <th scope="col">글쓴이</th>
+                  <th scope="col">조회</th>
+                  <th scope="col">작성일</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:if="${#lists.isEmpty(list)}">
+                  <td colspan="5" class="notice-td-center" style="text-align: center;">등록된 공지사항이 없습니다.</td>
+                </tr>
+                <tr th:each="n, stat : ${list}">
+                  <td class="notice-td-num" th:text="${totalCount - ((currentPage - 1) * limit) - stat.index}"></td>
+                  <td class="notice-td-title">
+                    <a th:href="@{/user/notice-view/{id}(id=${n.noticeNo})}" th:text="${n.title}"></a>
+                  </td>
+                  <td class="notice-td-meta" th:text="${n.author}"></td>
+                  <td class="notice-td-meta" th:text="${n.viewCount}"></td>
+                  <td class="notice-td-meta" th:text="${n.regDate}"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <nav class="notice-pagination" aria-label="페이지" th:if="${totalPages > 0}">
+	
+		  <a th:if="${startPage > 1}"
+		     th:href="@{/user/notice(page=${startPage - 1}, searchType=${searchType}, searchKeyword=${searchKeyword})}"
+		     class="notice-page-btn">이전</a>
+		
+		  <button th:unless="${startPage > 1}" type="button" class="notice-page-btn" disabled>이전</button>
+		
+
+		  <th:block th:each="num : ${#numbers.sequence(startPage, endPage)}">
+		    <span th:if="${num == currentPage}"
+		          class="notice-page-current"
+		          aria-current="page"
+		          th:text="${num}"></span>
+		
+		    <a th:unless="${num == currentPage}"
+		       class="notice-page-link"
+		       th:href="@{/user/notice(page=${num}, searchType=${searchType}, searchKeyword=${searchKeyword})}"
+		       th:text="${num}"></a>
+		  </th:block>
+		
+		  <!-- 다음 블록 -->
+		  <a th:if="${endPage < totalPages}"
+		     th:href="@{/user/notice(page=${endPage + 1}, searchType=${searchType}, searchKeyword=${searchKeyword})}"
+		     class="notice-page-btn">다음</a>
+		
+		  <button th:unless="${endPage < totalPages}" type="button" class="notice-page-btn" disabled>다음</button>
+		</nav>
+        </section>
+      </div>
+    </main>
+    <footer th:replace="~{user/footer :: footer}"></footer>
+  </body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>API 연결 테스트</title>
+    <style>
+        body { font-family: sans-serif; padding: 40px; background: #f3f5f9; }
+        .card { background: #fff; border-radius: 12px; padding: 30px; max-width: 600px; margin: 0 auto; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        h1 { font-size: 22px; margin-bottom: 24px; }
+        .item { padding: 16px; margin-bottom: 12px; border-radius: 8px; }
+        .success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+        .fail { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+        .data { margin-top: 8px; font-size: 14px; color: #374151; }
+        a { display: inline-block; margin-top: 20px; color: #2563eb; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>API 연결 테스트</h1>
+
+        <div class="item" th:classappend="${#strings.contains(userApi, '성공')} ? 'success' : 'fail'">
+            <strong>airpivot.user (Oracle / JPA / 14579)</strong>
+            <div th:text="${userApi}"></div>
+            <div class="data" th:if="${userData}" th:text="'DB 응답: ' + ${userData}"></div>
+        </div>
+
+        <div class="item" th:classappend="${#strings.contains(apiStatus, '성공')} ? 'success' : 'fail'">
+            <strong>airpivot.api (MySQL / MyBatis / 14580)</strong>
+            <div th:text="${apiStatus}"></div>
+            <div class="data" th:if="${apiData}" th:text="'DB 응답: ' + ${apiData}"></div>
+        </div>
+
+        <a href="/admin/index">대시보드로 돌아가기</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>패키지 결제 — 에어피벗</title>
+ <meta name="user-api-url" th:content="${userApiUrl}" />
+ <link rel="stylesheet" th:href="@{/user/css/index.css}" href="/user/css/index.css" />
+ <link rel="stylesheet" th:href="@{/user/css/package_payment.css}" href="/user/css/package_payment.css" />
+</head>
+<body class="front">
+ <header th:replace="~{user/top :: top}"></header>
+ <main>
+   <div class="yb-container pp-page">
+     <section class="pp-hero-card">
+       <div class="pp-hero-left">
+         <h2 class="pp-page-title">상품 결제</h2>
+         <p class="pp-page-desc">
+           선택한 예약 정보를 확인한 뒤 결제 단계로 이동합니다.
+         </p>
+       </div>
+       <div class="pp-hero-right">
+         <div class="pp-booking-code-label">예약번호</div>
+         <div class="pp-booking-code" id="ppBookingCodeText">불러오는 중...</div>
+       </div>
+     </section>
+     <div class="pp-layout">
+       <section class="pp-main">
+         <section class="pp-card">
+           <div class="pp-card-head">
+             <h3 class="pp-card-title">예약 상품</h3>
+             <p class="pp-card-desc">선택한 패키지 상품과 출발 정보를 확인해 주세요.</p>
+           </div>
+           <div id="ppPackageArea">불러오는 중...</div>
+         </section>
+         <section class="pp-card">
+           <div class="pp-card-head">
+             <h3 class="pp-card-title">예약자 정보</h3>
+             <p class="pp-card-desc">예약 입력 단계에서 저장된 예약자 정보를 표시합니다.</p>
+           </div>
+           <div class="pp-booker-grid" id="ppBookerArea">불러오는 중...</div>
+         </section>
+         <section class="pp-card">
+           <div class="pp-card-head">
+             <h3 class="pp-card-title">결제 수단</h3>
+             <p class="pp-card-desc">원하시는 결제 방식을 선택해 주세요.</p>
+           </div>
+           <div class="pp-pay-methods">
+             <label class="pp-pay-method pp-pay-method--card is-active" data-method="신용카드">
+               <input type="radio" name="payMethod" value="신용카드" checked />
+               <span class="pp-pay-method-name">신용카드</span>
+               <span class="pp-pay-method-sub">기본 결제</span>
+             </label>
+             <label class="pp-pay-method pp-pay-method--kakao" data-method="카카오페이">
+               <input type="radio" name="payMethod" value="카카오페이" />
+               <span class="pp-pay-method-name">카카오페이</span>
+               <span class="pp-pay-method-sub">노란 톤 강조</span>
+             </label>
+             <label class="pp-pay-method pp-pay-method--naver" data-method="네이버페이">
+               <input type="radio" name="payMethod" value="네이버페이" />
+               <span class="pp-pay-method-name">네이버페이</span>
+               <span class="pp-pay-method-sub">네이버페이 스타일</span>
+             </label>
+             <label class="pp-pay-method pp-pay-method--toss" data-method="토스페이">
+               <input type="radio" name="payMethod" value="토스페이" />
+               <span class="pp-pay-method-name">토스페이</span>
+               <span class="pp-pay-method-sub">파란 톤 강조</span>
+             </label>
+             <label class="pp-pay-method pp-pay-method--bank" data-method="가상계좌">
+               <input type="radio" name="payMethod" value="가상계좌" />
+               <span class="pp-pay-method-name">가상계좌</span>
+               <span class="pp-pay-method-sub">추후 연동 예정</span>
+             </label>
+           </div>
+           <div class="pp-test-note">
+             <strong>안내</strong>
+             <p>
+               현재 선택한 결제 수단에 따라 결제 단계로 이동합니다.
+             </p>
+           </div>
+         </section>
+       </section>
+       <aside class="pp-side">
+         <section class="pp-side-card">
+           <h3 class="pp-side-title">결제 요약</h3>
+           <div class="pp-summary-row">
+             <span>예약 상태</span>
+             <strong id="ppBookingStatus">불러오는 중...</strong>
+           </div>
+           <div class="pp-summary-row">
+             <span>예약번호</span>
+             <strong id="ppBookingCodeSummary">불러오는 중...</strong>
+           </div>
+           <div class="pp-summary-row">
+             <span>이용 인원</span>
+             <strong id="ppPassengerSummary">-</strong>
+           </div>
+           <div class="pp-summary-row">
+             <span>출발일</span>
+             <strong id="ppDepartureDate">-</strong>
+           </div>
+           <div class="pp-summary-row">
+             <span>선택 옵션</span>
+             <strong id="ppOptionSummary">-</strong>
+           </div>
+           <div class="pp-summary-row">
+             <span>결제 수단</span>
+             <strong id="ppPayMethodSummary">신용카드</strong>
+           </div>
+           <div class="pp-summary-total">
+             <div class="pp-summary-total-label">최종 결제 금액</div>
+             <div class="pp-summary-total-value" id="ppTotalPrice">0원</div>
+           </div>
+           <button type="button" class="pp-pay-btn" id="ppFakePayBtn">결제 진행</button>
+           <button type="button" class="pp-back-btn" id="ppBackReserveBtn">예약 정보 수정</button>
+         </section>
+       </aside>
+     </div>
+   </div>
+ </main>
+ <footer th:replace="~{user/footer :: footer}"></footer>
+ <script th:inline="javascript">
+   window.PACKAGE_PAYMENT_META = {
+     reservationId: /*[[${reservationId}]]*/ 0
+   };
+   window.LOGIN_MEMBER_INFO = {
+     isLogin: /*[[${session.loginId != null}]]*/ false,
+     memberId: /*[[${session.loginId}]]*/ '',
+     name: /*[[${session.loginName}]]*/ '',
+     phone: /*[[${session.loginPhone}]]*/ '',
+     email: /*[[${session.loginEmail}]]*/ ''
+   };
+ </script>
+ <script>
+   (() => {
+     const apiUrl = document.querySelector('meta[name="user-api-url"]')?.content || '';
+     const reservationId = Number(window.PACKAGE_PAYMENT_META?.reservationId || 0);
+     const loginInfo = window.LOGIN_MEMBER_INFO || {};
+     if (!reservationId) {
+       alert('예약 정보가 없습니다.');
+       location.href = '/';
+       return;
+     }
+     loadReservationView();
+     bindPayMethodEvents();
+     document.getElementById('ppFakePayBtn').addEventListener('click', function () {
+       location.href = '/user/package-pay/' + reservationId;
+     });
+     document.getElementById('ppBackReserveBtn').addEventListener('click', function () {
+   	  location.href = '/user/package-reserve';
+   	});
+     async function loadReservationView() {
+       try {
+         const params = new URLSearchParams();
+         if (loginInfo.isLogin && loginInfo.memberId) {
+           params.set('memberId', loginInfo.memberId);
+         }
+         const query = params.toString() ? ('?' + params.toString()) : '';
+         const response = await fetch(apiUrl + '/package-reservations/' + reservationId + '/view' + query);
+         if (!response.ok) {
+           alert('예약 상세 정보를 불러올 수 없습니다.');
+           location.href = '/';
+           return;
+         }
+         const data = await response.json();
+         renderAll(data);
+       } catch (e) {
+         alert('예약 상세 조회 중 오류가 발생했습니다.');
+         location.href = '/';
+       }
+     }
+     function renderAll(data) {
+       renderBookingCode(data);
+       renderPackageCard(data);
+       renderBookerInfo(data);
+       renderSummary(data);
+     }
+     function renderBookingCode(data) {
+       const code = data.reservation_code || '예약번호 생성 전';
+       document.getElementById('ppBookingCodeText').textContent = code;
+       document.getElementById('ppBookingCodeSummary').textContent = code;
+       document.getElementById('ppBookingStatus').textContent = data.reservation_status || '결제대기';
+     }
+     function renderPackageCard(data) {
+       const productName = escapeHtml(data.product_name || '선택 상품');
+       const productSubtitle = escapeHtml(data.product_subtitle || '');
+       const productThumbnail = data.product_thumbnail || '';
+       const departureDate = escapeHtml(data.departure_date || '-');
+       const departureId = escapeHtml(data.departure_id || '-');
+       const remainingSeats = Number(data.remaining_seats || 0);
+       const headcount = Number(data.headcount || 0);
+       const totalPrice = Number(data.total_price || 0);
+       document.getElementById('ppPackageArea').innerHTML = `
+         <div class="pp-package-card">
+           ${productThumbnail ? `
+             <div class="pp-package-thumb-wrap">
+               <img src="${productThumbnail}" alt="" class="pp-package-thumb" />
+             </div>
+           ` : ''}
+           <div class="pp-package-header">
+             <span class="pp-package-badge">상품 예약</span>
+             <div class="pp-package-texts">
+               <div class="pp-package-name">${productName}</div>
+               ${productSubtitle ? `<div class="pp-package-subtitle">${productSubtitle}</div>` : ''}
+             </div>
+           </div>
+           <div class="pp-package-route">
+             <div class="pp-package-box">
+               <strong>${departureDate}</strong>
+               <span>출발일</span>
+             </div>
+             <div class="pp-package-mid">
+               <div class="pp-package-line"></div>
+               <div class="pp-package-duration">${headcount}명 이용</div>
+             </div>
+             <div class="pp-package-box">
+               <strong>${remainingSeats}석</strong>
+               <span>잔여석</span>
+             </div>
+           </div>
+           <div class="pp-package-meta">
+             <span>출발 ID ${departureId}</span>
+             <strong>${totalPrice.toLocaleString()}원</strong>
+           </div>
+         </div>
+       `;
+     }
+     function renderBookerInfo(data) {
+       document.getElementById('ppBookerArea').innerHTML = `
+         <div class="pp-booker-item">
+           <span class="pp-booker-label">예약자명</span>
+           <strong class="pp-booker-value">${escapeHtml(data.reserver_name || '-')}</strong>
+         </div>
+         <div class="pp-booker-item">
+           <span class="pp-booker-label">휴대폰</span>
+           <strong class="pp-booker-value">${escapeHtml(data.reserver_phone || '-')}</strong>
+         </div>
+         <div class="pp-booker-item pp-booker-item--full">
+           <span class="pp-booker-label">이메일</span>
+           <strong class="pp-booker-value">${escapeHtml(data.reserver_email || '-')}</strong>
+         </div>
+       `;
+     }
+     function renderSummary(data) {
+       const totalPrice = Number(data.total_price || 0);
+       document.getElementById('ppPassengerSummary').textContent =
+         (data.headcount || 0) + '명';
+       document.getElementById('ppDepartureDate').textContent =
+         data.departure_date || '-';
+       document.getElementById('ppOptionSummary').textContent =
+         `성인 ${data.option1_qty || 0} / 아동 ${data.option2_qty || 0} / 유아 ${data.option3_qty || 0} / 기타 ${data.option4_qty || 0}`;
+       document.getElementById('ppTotalPrice').textContent =
+         totalPrice.toLocaleString() + '원';
+     }
+     function bindPayMethodEvents() {
+       const methodLabels = document.querySelectorAll('.pp-pay-method');
+       methodLabels.forEach(label => {
+         label.addEventListener('click', function () {
+           const radio = label.querySelector('input[type="radio"]');
+           if (!radio) return;
+           radio.checked = true;
+           methodLabels.forEach(item => item.classList.remove('is-active'));
+           label.classList.add('is-active');
+           document.getElementById('ppPayMethodSummary').textContent =
+             label.dataset.method || radio.value || '-';
+         });
+       });
+     }
+     function escapeHtml(value) {
+       return String(value)
+         .replace(/&/g, '&amp;')
+         .replace(/</g, '&lt;')
+         .replace(/>/g, '&gt;')
+         .replace(/"/g, '&quot;')
+         .replace(/'/g, '&#39;');
+     }
+   })();
+ </script>
+</body>
+</html>

@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>데이터 파이프라인 관리 — AirPivot 관리자</title>
+  <link rel="stylesheet" href="/admin/css/index.css" />
+  <link rel="stylesheet" href="/admin/css/hotel.css?v=20260416" />
+  <style>
+    .collect-tabs { display:flex; gap:0; margin-bottom:20px; border-bottom:2px solid #e2e8f0; }
+    .collect-tab {
+      padding:10px 24px; font-size:14px; font-weight:600; color:#94a3b8; cursor:pointer;
+      border-bottom:2px solid transparent; margin-bottom:-2px; transition:all 0.2s;
+    }
+    .collect-tab:hover { color:#475569; }
+    .collect-tab.active { color:#2563eb; border-bottom-color:#2563eb; }
+    .collect-panel { display:none; }
+    .collect-panel.active { display:block; }
+
+    .api-status { padding:10px 14px; border-radius:8px; margin-bottom:16px; font-size:13px; font-weight:600; }
+    .api-status.ok { background:#ecfdf5; color:#059669; }
+    .api-status.warn { background:#fffbeb; color:#d97706; }
+    .api-status.danger { background:#fef2f2; color:#dc2626; }
+
+    .region-tabs { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
+    .region-chip, .country-chip, .city-chip {
+      display:inline-block; padding:5px 12px; margin:2px; border-radius:14px;
+      border:1.5px solid #e2e8f0; background:white; cursor:pointer; font-size:12px; color:#64748b; transition:all 0.15s;
+    }
+    .region-chip:hover, .country-chip:hover, .city-chip:hover { border-color:#2563eb; color:#2563eb; }
+    .region-chip.selected { background:#059669; color:white; border-color:#059669; }
+    .country-chip.selected { background:#059669; color:white; border-color:#059669; }
+    .city-chip.selected { background:#2563eb; color:white; border-color:#2563eb; }
+    .city-chip.airport { border-color:#f59e0b; background:#fffbeb; }
+    .city-chip.airport.selected { background:#2563eb; color:white; border-color:#2563eb; }
+
+    .scroll-box { max-height:180px; overflow-y:auto; padding:8px; background:#f8fafc; border-radius:8px; border:1px solid #e2e8f0; margin-bottom:10px; }
+    .section-label { font-size:12px; font-weight:700; color:#94a3b8; margin-bottom:6px; }
+
+    .form-row { display:flex; gap:12px; margin-bottom:12px; }
+    .form-row .field { flex:1; }
+    .form-row label { display:block; font-size:12px; color:#64748b; margin-bottom:4px; font-weight:600; }
+    .form-row input { width:100%; padding:8px 10px; border:1.5px solid #e2e8f0; border-radius:8px; font-size:13px; }
+
+    .collect-btn {
+      width:100%; padding:12px; border:none; border-radius:8px;
+      font-size:14px; font-weight:600; cursor:pointer; transition:background 0.2s;
+      background:#cbd5e1; color:#64748b;
+    }
+    .collect-btn.ready { background:#059669; color:white; }
+    .collect-btn.ready:hover { background:#047857; }
+    .collect-btn:disabled { cursor:not-allowed; }
+
+    .progress-area { display:none; margin-top:16px; padding:16px; background:white; border-radius:10px; border:1px solid #e2e8f0; }
+    .progress-area.visible { display:block; }
+    .progress-bar-wrap { height:20px; background:#e2e8f0; border-radius:10px; overflow:hidden; margin-bottom:8px; }
+    .progress-bar { height:100%; background:#059669; border-radius:10px; transition:width 0.3s; display:flex; align-items:center; justify-content:center; color:white; font-size:11px; font-weight:600; min-width:28px; }
+    .progress-log { max-height:250px; overflow-y:auto; font-family:Consolas,monospace; font-size:11px; line-height:1.8; color:#334155; background:#f8fafc; padding:10px; border-radius:6px; }
+    .log-item.success { color:#059669; }
+    .log-item.skip { color:#d97706; }
+    .log-item.error { color:#dc2626; }
+    .log-item.info { color:#2563eb; }
+    .result-summary { margin-top:10px; padding:10px 14px; background:#ecfdf5; border-radius:8px; font-size:13px; color:#059669; }
+
+    .stats-table { width:100%; border-collapse:collapse; font-size:13px; }
+    .stats-table th { padding:8px 12px; text-align:left; font-size:11px; color:#94a3b8; font-weight:700; border-bottom:1px solid #e2e8f0; background:#f8fafc; }
+    .stats-table td { padding:8px 12px; color:#334155; border-bottom:1px solid #f1f5f9; }
+    .stats-table tr:hover { background:#f8fafc; }
+    .progress-cell { display:flex; align-items:center; gap:6px; }
+    .mini-bar { flex:1; height:6px; background:#e2e8f0; border-radius:3px; overflow:hidden; max-width:80px; }
+    .mini-bar-fill { height:100%; border-radius:3px; }
+    .mini-bar-fill.low { background:#ef4444; }
+    .mini-bar-fill.mid { background:#f59e0b; }
+    .mini-bar-fill.high { background:#22c55e; }
+    .mini-bar-fill.full { background:#3b82f6; }
+    .collect-city-btn { padding:3px 10px; border:1px solid #2563eb; border-radius:4px; background:white; color:#2563eb; cursor:pointer; font-size:11px; }
+    .collect-city-btn:hover { background:#2563eb; color:white; }
+
+    .stats-accordion { margin-bottom:6px; border:1px solid #e2e8f0; border-radius:8px; overflow:hidden; }
+    .stats-accordion-head { padding:10px 14px; background:#f8fafc; cursor:pointer; display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:700; color:#334155; list-style:none; }
+    .stats-accordion-head::-webkit-details-marker { display:none; }
+    .stats-accordion-head::before { content:'▶'; font-size:10px; color:#94a3b8; margin-right:8px; transition:transform .2s; }
+    .stats-accordion[open] > .stats-accordion-head::before { transform:rotate(90deg); }
+    .stats-accordion-title { flex:1; }
+    .stats-accordion-badge { font-size:11px; font-weight:600; color:#94a3b8; }
+
+    .collect-new-section { margin-bottom:16px; border:1px solid #e2e8f0; border-radius:8px; overflow:hidden; }
+    .collect-new-section > summary { padding:10px 14px; background:#f0f4ff; cursor:pointer; font-size:13px; font-weight:700; color:#2563eb; list-style:none; }
+    .collect-new-section > summary::-webkit-details-marker { display:none; }
+    .collect-new-section > summary::before { content:'+ '; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+    <main class="main">
+      <header th:replace="~{admin/fragments :: topbar}"></header>
+
+      <section class="pn-section">
+        <h3 class="pn-section-title">데이터 파이프라인 관리</h3>
+        <p style="color:#64748b; font-size:13px; margin:8px 0 16px;">도시 수집부터 데이터 적재, 가격 업데이트, 이미지 확보까지 숙소 데이터 흐름을 운영합니다.</p>
+
+        <!-- 탭 -->
+        <div class="collect-tabs">
+          <div class="collect-tab active" data-tab="collect">도시 수집</div>
+          <div class="collect-tab" data-tab="data">수집 데이터 관리</div>
+        </div>
+
+        <!-- ===== 탭1: 도시 수집 ===== -->
+        <div class="collect-panel active" id="panel-collect">
+
+          <div class="api-status" id="apiStatus">
+            오늘 API 사용량: <span id="apiCount">-</span> / <span id="apiLimit">50</span>건
+            | 남은 횟수: <span id="apiRemaining">-</span>건
+          </div>
+
+          <!-- 도시별 수집 현황 (대권역 아코디언) -->
+          <div style="margin-bottom:20px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="section-label" style="margin:0;">도시별 수집 현황</span>
+              <span id="statsBadge" style="font-size:11px;padding:3px 10px;border-radius:10px;background:#94a3b8;color:white;">미조회</span>
+            </div>
+            <div id="statsLoadArea" style="padding:16px;text-align:center;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0;">
+              <button class="collect-btn ready" style="width:auto;padding:10px 24px;font-size:13px;" id="statsLoadBtn" onclick="loadStats()">불러오기</button>
+            </div>
+            <div id="statsProgressArea" style="display:none;padding:16px;background:white;border-radius:8px;border:1px solid #e2e8f0;">
+              <div style="font-size:13px;font-weight:600;color:#334155;margin-bottom:6px;" id="statsProgressLabel">수집 현황 불러오는 중...</div>
+              <div class="progress-bar-wrap"><div class="progress-bar" id="statsProgressBar" style="width:0%">0%</div></div>
+            </div>
+            <div id="statsBody"></div>
+          </div>
+
+          <!-- 신규 도시 수집 -->
+          <details class="collect-new-section">
+            <summary class="section-label" style="cursor:pointer;margin-bottom:8px;">신규 도시 수집 (새로운 도시 추가)</summary>
+            <div style="padding:8px 0;">
+              <div class="section-label">1. 대권역 선택</div>
+              <div class="region-tabs" id="regionTabs"></div>
+
+              <div class="section-label">2. 국가 선택</div>
+              <div class="scroll-box" id="countryArea">
+                <div id="countryMsg" style="padding:10px;text-align:center;color:#94a3b8;font-size:12px;">대권역을 먼저 선택해주세요</div>
+              </div>
+
+              <div class="section-label">3. 수집할 도시 선택</div>
+              <div class="scroll-box" id="cityArea">
+                <div id="cityMsg" style="padding:10px;text-align:center;color:#94a3b8;font-size:12px;">국가를 먼저 선택해주세요</div>
+              </div>
+            </div>
+          </details>
+
+          <div class="form-row" style="margin-top:12px;">
+            <div class="field"><label>체크인</label><input type="date" id="checkIn" value="2026-05-01" /></div>
+            <div class="field"><label>체크아웃</label><input type="date" id="checkOut" value="2026-05-03" /></div>
+            <div class="field"><label>수집할 호텔 수</label><input type="number" id="maxDetails" value="5" min="1" max="200" /></div>
+          </div>
+
+          <button class="collect-btn" id="collectBtn" disabled>도시를 선택해주세요</button>
+
+          <div class="progress-area" id="progressArea">
+            <div style="font-size:14px;font-weight:600;margin-bottom:8px;" id="progressTitle">수집 중...</div>
+            <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar" style="width:0%">0%</div></div>
+            <div class="progress-log" id="progressLog"></div>
+            <div class="result-summary" id="resultSummary" style="display:none;"></div>
+          </div>
+        </div>
+
+        <!-- ===== 탭2: 수집 데이터 관리 ===== -->
+        <div class="collect-panel" id="panel-data">
+
+          <div style="display:flex;gap:8px;margin-bottom:16px;">
+            <button class="collect-btn ready" style="width:auto;padding:8px 20px;font-size:13px;" id="importBtn" onclick="importAllHotels()">전체 DB 저장</button>
+            <button class="collect-btn ready" style="width:auto;padding:8px 20px;font-size:13px;background:#d97706;" id="importPricesBtn" onclick="importAllPrices()">가격 업데이트</button>
+            <button class="collect-btn ready" style="width:auto;padding:8px 20px;font-size:13px;background:#2563eb;" onclick="downloadAllImages()">전체 이미지 다운로드</button>
+          </div>
+          <div id="importProgressArea" style="display:none;margin-bottom:16px;">
+            <div style="font-size:13px;font-weight:700;color:#334155;margin-bottom:6px;" id="importProgressLabel">DB 저장 진행 중...</div>
+            <div class="progress-bar-wrap"><div class="progress-bar" id="importProgressBar" style="width:0%">0%</div></div>
+            <div id="importResultMsg" style="display:none;margin-top:8px;padding:10px 14px;background:#ecfdf5;border-radius:8px;font-size:13px;color:#059669;"></div>
+          </div>
+
+          <div id="cacheHotelsLoading" style="padding:30px;text-align:center;color:#94a3b8;font-size:13px;">캐시 데이터 로딩 중...</div>
+          <div id="cacheHotelsBody"></div>
+
+          <!-- 호텔 미리보기 모달 -->
+          <div id="previewModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:9999;overflow-y:auto;">
+            <div style="max-width:800px;margin:40px auto;background:white;border-radius:12px;padding:24px;position:relative;">
+              <button onclick="document.getElementById('previewModal').style.display='none'" style="position:absolute;top:12px;right:16px;border:none;background:none;font-size:24px;cursor:pointer;color:#94a3b8;">✕</button>
+              <div id="previewContent">로딩 중...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 탭3 삭제: 수집 현황은 탭1에 통합 -->
+      </section>
+    </main>
+  </div>
+
+  <script>
+    var API = '/api/hotel/admin/collect';
+    var REGION_NAMES = {europe:'유럽',asia_pacific:'아시아·태평양',americas:'미주',africa_mideast:'아프리카·중동'};
+    var AIRPORT_CITIES = {
+      UK:['LON','MAN','EDI','BHX','GLA','BRS','LPL','NCL','BFS','LTN'],
+      FR:['PAR','NCE','LYO','MRS','TLS','BOD','NTE','STR'],
+      DE:['BER','MUC','FRA','HAM','DUS','CGN','STR','HAJ','DRS','LEJ'],
+      ES:['MAD','BCN','AGP','PMI','ALC','VLC','SVQ','BIO','TFN','ACE','LPA','IBZ'],
+      IT:['ROM','MIL','VCE','FLR','NAP','CTA','BGY','PSA','BLQ','TRN'],
+      NL:['AMS'],PT:['LIS','OPO','FAO'],GR:['ATH','SKG','HER','CFU','RHO','KGS'],
+      TR:['IST','ANK','AYT','ADB','DLM','BJV'],CH:['ZRH','GVA','BSL'],
+      AT:['VIE','SZG','INN'],BE:['BRU'],IE:['DUB'],CZ:['PRG'],PL:['WAW','KRK','GDN'],
+      HU:['BUD'],RO:['BUH'],BG:['SOF'],HR:['ZAG','SPU','DBV'],
+      NO:['OSL','BGO'],SE:['STO','GOT'],DK:['CPH'],FI:['HEL'],
+      RU:['MOW','LED','SVX','KZN','ROV','AER'],
+      JP:['TYO','OSA','KIX','NGO','FUK','SPK','OKA','NRT','SDJ'],
+      KR:['SEL','PUS','CJU','ICN'],CN:['PEK','SHA','SHG','CAN','SZX','CTU','HGH','WUH','NKG','XMN'],
+      TH:['BKK','CNX','HKT','USM','KBV'],IN:['DEL','BOM','BLR','MAA','HYD','CCU','GOI','AMD','COK','JAI'],
+      ID:['JKT','BAL','SUB','YOG','DPS'],SG:['SIN'],MY:['KUL','BKI','KCH','PEN','LGK'],
+      PH:['MNL','CEB'],VN:['HAN','SGN','DAD'],KH:['REP','PNH'],
+      HK:['HKG'],MO:['MFM'],TW:['TPE'],
+      AE:['DXB','AUH'],SA:['RUH','JED'],QA:['DOH'],BH:['BAH'],KW:['KWI'],OM:['MCT'],
+      IL:['TLV'],JO:['AMM'],LB:['BEY'],
+      AU:['SYD','MEL','BNE','PER','ADL','CNS','OOL'],NZ:['AKL','WLG','CHC','ZQN'],
+      MV:['MLE'],LK:['CMB'],NP:['KTM'],
+      US:['NYC','LAX','SFO','MIA','CHI','LAS','ORL','HNL','WAS','BOS','SEA','ATL','DFW','DEN','PHX','SAN','HOU','MSP','DTW','PHL','TPA'],
+      CA:['YTO','YVR','YMQ','YYC','YOW','YEG','YHZ','YWG'],
+      MX:['MEX','CUN','GDL','SJD','PVR','MTY','ACA'],
+      BR:['RIO','SAO','BSB','SSA','REC','FOR','CWB','BHZ','POA','FLN','MAO','GIG'],
+      AR:['BUE','COR','MDZ','IGR','BRC','SLA'],CL:['SCL','IQQ','CCP'],
+      CO:['BOG','MDE','CTG','CLO'],PE:['LIM','CUZ','AQP'],
+      EC:['UIO','GYE'],PA:['PTY'],CR:['SJO'],
+      CU:['HAV','VRA'],DO:['PUJ','SDQ'],JM:['MBJ','KIN'],
+      ZA:['JNB','CPT','DUR'],EG:['CAI','HRG','SSH','LXR','ASW'],
+      MA:['CMN','MRK','RAK','FEZ','AGA'],KE:['NBO','MBA'],
+      TZ:['DAR','JRO','ZNZ'],ET:['ADD'],NG:['LOS','ABV'],
+      TN:['TUN','DJE'],GH:['ACC'],SN:['DSS'],MU:['MRU'],SC:['SEZ']
+    };
+
+    // 대권역 순서 (API 응답의 region 필드 사용)
+    var REGION_ORDER = ['유럽', '아시아·태평양', '미주', '아프리카·중동'];
+
+    // ===== 탭 전환 =====
+    document.querySelectorAll('.collect-tab').forEach(function(tab) {
+      tab.addEventListener('click', function() {
+        document.querySelectorAll('.collect-tab').forEach(function(t){ t.classList.remove('active'); });
+        document.querySelectorAll('.collect-panel').forEach(function(p){ p.classList.remove('active'); });
+        tab.classList.add('active');
+        document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+      });
+    });
+
+    // ===== API 카운터 =====
+    function loadCounter() {
+      fetch(API + '/counter').then(function(r){return r.json();}).then(function(d) {
+        var ce = document.getElementById('apiCount');
+        var re = document.getElementById('apiRemaining');
+        var le = document.getElementById('apiLimit');
+        if(ce) ce.textContent = d.count;
+        if(re) re.textContent = d.remaining;
+        if(le) le.textContent = d.limit;
+        var st = document.getElementById('apiStatus');
+        st.className = 'api-status ' + (d.remaining > 20 ? 'ok' : (d.remaining > 5 ? 'warn' : 'danger'));
+      }).catch(function(){});
+    }
+    loadCounter();
+
+    // ===== 도시 수집 =====
+    var selectedCity = '';
+    var allData = null;
+    var btn = document.getElementById('collectBtn');
+
+    function loadDestinations(cb) {
+      if (allData) { cb(); return; }
+      document.getElementById('countryMsg').textContent = '대권역을 먼저 선택해주세요';
+      fetch(API + '/destinations')
+        .then(function(r){return r.json();})
+        .then(function(d){ allData = d; cb(); })
+        .catch(function(){ document.getElementById('countryMsg').textContent = '로딩 실패'; });
+    }
+
+    function initRegions() {
+      loadDestinations(function() {
+        var el = document.getElementById('regionTabs');
+        el.innerHTML = '';
+        ['europe','asia_pacific','americas','africa_mideast'].forEach(function(key) {
+          var rd = allData[key]; if(!rd) return;
+          var chip = document.createElement('span');
+          chip.className = 'region-chip';
+          chip.innerHTML = REGION_NAMES[key] + ' <span style="font-size:10px;opacity:0.7;">(' + rd.totalCities + ')</span>';
+          chip.addEventListener('click', function() {
+            el.querySelectorAll('.region-chip').forEach(function(x){ x.classList.remove('selected'); });
+            chip.classList.add('selected');
+            renderCountries(key);
+            document.getElementById('cityArea').innerHTML = '<div style="padding:10px;text-align:center;color:#94a3b8;font-size:12px;">국가를 선택해주세요</div>';
+          });
+          el.appendChild(chip);
+        });
+      });
+    }
+
+    function renderCountries(region) {
+      var rd = allData[region]; if(!rd) return;
+      var el = document.getElementById('countryArea');
+      el.innerHTML = '';
+      rd.countries.forEach(function(c) {
+        var chip = document.createElement('span');
+        chip.className = 'country-chip';
+        chip.innerHTML = c.name + ' <span style="font-size:10px;opacity:0.6;">' + c.code + ' (' + c.cityCount + ')</span>';
+        chip.addEventListener('click', function() {
+          el.querySelectorAll('.country-chip').forEach(function(x){ x.classList.remove('selected'); });
+          chip.classList.add('selected');
+          renderCities(c);
+        });
+        el.appendChild(chip);
+      });
+    }
+
+    function renderCities(country) {
+      var el = document.getElementById('cityArea');
+      el.innerHTML = '';
+      var airportCodes = AIRPORT_CITIES[country.code] || [];
+      var airportList = [], otherList = [];
+      country.cities.forEach(function(city) {
+        if (airportCodes.indexOf(city.code) >= 0) airportList.push(city);
+        else otherList.push(city);
+      });
+      airportList.sort(function(a,b){ return airportCodes.indexOf(a.code) - airportCodes.indexOf(b.code); });
+
+      if (airportList.length > 0) {
+        var lbl = document.createElement('div');
+        lbl.style.cssText = 'font-size:10px;font-weight:700;color:#f59e0b;margin:4px 0;padding:2px 6px;background:#fffbeb;border-radius:4px;display:inline-block;';
+        lbl.textContent = '✈ 국제공항 도시 (' + airportList.length + ')';
+        el.appendChild(lbl);
+        airportList.forEach(function(c){ el.appendChild(makeCityChip(c, true)); });
+      }
+      if (otherList.length > 0) {
+        var lbl2 = document.createElement('div');
+        lbl2.style.cssText = 'font-size:10px;font-weight:700;color:#94a3b8;margin:8px 0 4px;padding:2px 6px;background:#f1f5f9;border-radius:4px;display:inline-block;';
+        lbl2.textContent = '전체 도시 (' + otherList.length + ')';
+        el.appendChild(lbl2);
+        otherList.forEach(function(c){ el.appendChild(makeCityChip(c, false)); });
+      }
+    }
+
+    function makeCityChip(city, isAirport) {
+      var chip = document.createElement('span');
+      chip.className = 'city-chip' + (isAirport ? ' airport' : '');
+      chip.innerHTML = (isAirport ? '&#9992; ' : '') + city.name + ' <span style="font-size:10px;opacity:0.6;margin-left:2px;">' + city.code + '</span>';
+      chip.addEventListener('click', function() {
+        document.getElementById('cityArea').querySelectorAll('.city-chip').forEach(function(x){ x.classList.remove('selected'); });
+        chip.classList.add('selected');
+        selectedCity = city.code;
+        btn.disabled = false;
+        btn.className = 'collect-btn ready';
+        btn.textContent = city.name + ' (' + city.code + ') 데이터 수집 시작';
+      });
+      return chip;
+    }
+
+    function selectCityFromStats(destCode, destName) {
+      selectedCity = destCode;
+      btn.disabled = false;
+      btn.className = 'collect-btn ready';
+      btn.textContent = destName + ' (' + destCode + ') 데이터 수집 시작';
+      document.querySelectorAll('.collect-tab')[0].click();
+      setTimeout(function(){ btn.scrollIntoView({behavior:'smooth',block:'center'}); }, 100);
+    }
+
+    initRegions();
+
+    // ===== 수집 실행 =====
+    btn.addEventListener('click', startCollect);
+
+    function addLog(text, type) {
+      var log = document.getElementById('progressLog');
+      var item = document.createElement('div');
+      item.className = 'log-item ' + (type || '');
+      item.textContent = text;
+      log.appendChild(item);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function startCollect() {
+      if (!selectedCity) return;
+      var checkIn = document.getElementById('checkIn').value;
+      var checkOut = document.getElementById('checkOut').value;
+      var maxDetails = document.getElementById('maxDetails').value;
+
+      btn.disabled = true;
+      btn.textContent = '수집 중...';
+      btn.className = 'collect-btn';
+
+      var area = document.getElementById('progressArea');
+      area.classList.add('visible');
+      document.getElementById('progressLog').innerHTML = '';
+      document.getElementById('resultSummary').style.display = 'none';
+      document.getElementById('progressTitle').textContent = selectedCity + ' 데이터 수집 중...';
+      document.getElementById('progressBar').style.width = '10%';
+      document.getElementById('progressBar').textContent = '수집 중...';
+
+      addLog('[시작] ' + selectedCity + ' 검색 + 호텔 상세 수집', 'info');
+
+      var params = new URLSearchParams({
+        destination: selectedCity, checkIn: checkIn, checkOut: checkOut, adults: 2, maxDetails: maxDetails
+      });
+
+      fetch(API + '/search?' + params.toString(), { method: 'POST' })
+        .then(function(res){
+          if (!res.ok) throw new Error('HTTP ' + res.status + ' - 관리자 로그인 상태를 확인하세요');
+          return res.json();
+        })
+        .then(function(data) {
+          document.getElementById('progressBar').style.width = '100%';
+          document.getElementById('progressBar').textContent = '완료';
+
+          if (data.error) {
+            addLog('[실패] ' + data.error, 'error');
+            document.getElementById('progressTitle').textContent = '수집 실패';
+          } else if (!data.success) {
+            addLog('[실패] ' + (data.message || '알 수 없는 오류'), 'error');
+            document.getElementById('progressTitle').textContent = '수집 실패';
+          } else {
+            addLog('[검색] 총 ' + data.totalHotels + '개 호텔 발견', 'info');
+            addLog('[수집] 새로 수집: ' + data.collected + '개 호텔 상세', 'success');
+            if (data.skipped > 0) addLog('[스킵] 이미 캐시됨: ' + data.skipped + '개', 'skip');
+            if (data.collectedHotels && data.collectedHotels.length) {
+              data.collectedHotels.forEach(function(h){ addLog('  + ' + h, 'success'); });
+            }
+            addLog('[완료] API 사용: ' + data.apiCount + '/50 | 남은 횟수: ' + data.remaining, 'info');
+            document.getElementById('progressTitle').textContent = '수집 완료';
+            var summary = document.getElementById('resultSummary');
+            summary.style.display = 'block';
+            summary.textContent = '검색: ' + data.totalHotels + '개 | 새 수집: ' + data.collected + '개 | 스킵: ' + data.skipped + '개 | 남은 API: ' + data.remaining + '건';
+            loadCounter();
+          }
+          btn.disabled = false;
+          btn.className = 'collect-btn ready';
+          btn.textContent = '다시 수집';
+        })
+        .catch(function(err) {
+          addLog('[오류] ' + err.message, 'error');
+          document.getElementById('progressTitle').textContent = '수집 오류';
+          btn.disabled = false;
+          btn.className = 'collect-btn ready';
+          btn.textContent = '재시도';
+        });
+    }
+
+    // ===== 수집 현황 (대권역별 아코디언) =====
+    function loadStats() {
+      var loadArea = document.getElementById('statsLoadArea');
+      var progressArea = document.getElementById('statsProgressArea');
+      var progressBar = document.getElementById('statsProgressBar');
+      var statsBodyEl = document.getElementById('statsBody');
+      var badgeEl = document.getElementById('statsBadge');
+
+      loadArea.style.display = 'none';
+      progressArea.style.display = 'block';
+      statsBodyEl.innerHTML = '';
+      badgeEl.textContent = '로딩 중...';
+      badgeEl.style.background = '#2563eb';
+      progressBar.style.width = '0%';
+      progressBar.textContent = '0%';
+
+      var pct = 0;
+      var statsTimer = setInterval(function() {
+        if (pct < 99) {
+          pct += 1;
+          progressBar.style.width = pct + '%';
+          progressBar.textContent = pct + '%';
+        }
+      }, 1000);
+
+      function finishProgress() {
+        clearInterval(statsTimer);
+        progressBar.style.width = '100%';
+        progressBar.textContent = '100%';
+      }
+
+      fetch(API + '/stats').then(function(r){return r.json();}).then(function(stats) {
+        finishProgress();
+        setTimeout(function() {
+          progressArea.style.display = 'none';
+          renderStats(stats);
+        }, 300);
+      }).catch(function(e){
+        finishProgress();
+        progressArea.style.display = 'none';
+        loadArea.style.display = '';
+        statsBodyEl.innerHTML = '<div style="padding:20px;text-align:center;color:#dc2626;font-size:13px;">현황 로드 실패</div>';
+        badgeEl.textContent = '실패';
+        badgeEl.style.background = '#dc2626';
+      });
+    }
+
+    function renderStats(stats) {
+      var body = document.getElementById('statsBody');
+      var badge = document.getElementById('statsBadge');
+      var filtered = (stats || []).filter(function(s){ return s.collectedCount > 0; });
+      if (filtered.length === 0) {
+        body.innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8;font-size:13px;">아직 수집된 데이터가 없습니다.</div>';
+        badge.textContent = '0개 도시';
+        return;
+      }
+        var totalCollected = 0;
+        filtered.forEach(function(s){ totalCollected += s.collectedCount; });
+        badge.textContent = filtered.length + '개 도시 / ' + totalCollected + '개 호텔';
+
+        // 대권역별 그룹핑 (API region 필드 사용)
+        var grouped = {};
+        REGION_ORDER.forEach(function(r){ grouped[r] = []; });
+        grouped['기타'] = [];
+
+        filtered.forEach(function(s) {
+          var region = s.region || '기타';
+          if (!grouped[region]) grouped[region] = [];
+          grouped[region].push(s);
+        });
+
+        var html = '';
+        REGION_ORDER.concat(['기타']).forEach(function(region) {
+          var cities = grouped[region];
+          if (!cities || cities.length === 0) return;
+
+          var regionHotels = 0;
+          cities.forEach(function(s){ regionHotels += s.collectedCount; });
+
+          html += '<details class="stats-accordion">';
+          html += '<summary class="stats-accordion-head">';
+          html += '<span class="stats-accordion-title">' + region + '</span>';
+          html += '<span class="stats-accordion-badge">' + cities.length + '개 도시 · ' + regionHotels + '개 호텔</span>';
+          html += '</summary>';
+          html += '<table class="stats-table"><thead><tr><th>국가</th><th>도시</th><th>수집 현황</th><th></th></tr></thead><tbody>';
+
+          cities.forEach(function(s) {
+            var pct = s.totalHotels > 0 ? Math.round(s.collectedCount / s.totalHotels * 100) : 0;
+            var cls = pct >= 100 ? 'full' : (pct >= 60 ? 'high' : (pct >= 30 ? 'mid' : 'low'));
+            var total = s.totalHotels >= 0 ? s.totalHotels : '?';
+            html += '<tr>' +
+              '<td>' + (s.countryName||'-') + ' <span style="font-size:10px;color:#94a3b8;">' + s.countryCode + '</span></td>' +
+              '<td><strong>' + s.destName + '</strong> <span style="font-size:10px;color:#94a3b8;">' + s.destCode + '</span></td>' +
+              '<td><div class="progress-cell"><span style="min-width:50px;">' + s.collectedCount + '/' + total + '</span>' +
+                '<div class="mini-bar"><div class="mini-bar-fill ' + cls + '" style="width:' + Math.min(pct,100) + '%"></div></div>' +
+                '<span style="font-size:10px;color:#94a3b8;">' + pct + '%</span></div></td>' +
+              '<td><button class="collect-city-btn" onclick="selectCityFromStats(\'' + s.destCode + '\',\'' + s.destName + '\')">수집</button></td></tr>';
+          });
+          html += '</tbody></table></details>';
+        });
+
+      body.innerHTML = html;
+    }
+
+    // ===== 탭2: 수집 데이터 관리 =====
+    var cacheLoaded = false;
+
+    document.querySelectorAll('.collect-tab').forEach(function(tabEl) {
+      tabEl.addEventListener('click', function() {
+        if (tabEl.dataset.tab === 'data' && !cacheLoaded) { loadCacheHotels(); cacheLoaded = true; }
+      });
+    });
+
+    function loadCacheHotels() {
+      fetch(API + '/cache-hotels').then(function(r){return r.json();}).then(function(data) {
+        document.getElementById('cacheHotelsLoading').style.display = 'none';
+        var body = document.getElementById('cacheHotelsBody');
+        if (data.error) { body.innerHTML = '<div style="padding:20px;color:#dc2626;">' + data.error + '</div>'; return; }
+
+        var html = '<div style="font-size:13px;color:#64748b;margin-bottom:12px;">총 <strong>' + data.totalHotels + '</strong>개 호텔 캐시</div>';
+        var dests = data.destinations;
+        for (var destKey in dests) {
+          var hotels = dests[destKey];
+          html += '<details style="margin-bottom:8px;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;">';
+          html += '<summary style="padding:10px 14px;background:#f8fafc;cursor:pointer;font-size:13px;font-weight:600;color:#334155;">' + destKey + ' <span style="font-size:11px;color:#94a3b8;font-weight:400;">(' + hotels.length + '개 호텔)</span></summary>';
+          html += '<div style="padding:8px;">';
+
+          for (var i = 0; i < hotels.length; i++) {
+            var h = hotels[i];
+            html += '<div style="display:flex;align-items:center;gap:10px;padding:6px 8px;border-bottom:1px solid #f1f5f9;font-size:12px;">';
+            if (h.thumbnail) {
+              html += '<img src="' + h.thumbnail + '" style="width:50px;height:35px;object-fit:cover;border-radius:4px;flex-shrink:0;" onerror="this.style.display=\'none\'" />';
+            } else {
+              html += '<div style="width:50px;height:35px;background:#f1f5f9;border-radius:4px;flex-shrink:0;"></div>';
+            }
+            html += '<div style="flex:1;min-width:0;">';
+            html += '<span style="font-weight:600;color:#334155;">' + h.name + '</span>';
+            html += ' <span style="color:#94a3b8;">' + h.hotelCode + '</span>';
+            if (h.category) html += ' <span style="font-size:10px;color:#94a3b8;">(' + h.category + ')</span>';
+            html += ' <span style="font-size:10px;color:#94a3b8;">img:' + h.imageCount + '</span>';
+            html += '</div>';
+            html += '<div style="display:flex;gap:4px;flex-shrink:0;">';
+            html += '<button class="collect-city-btn" onclick="previewHotel(' + h.hotelCode + ')">미리보기</button>';
+            html += '<button class="collect-city-btn" style="border-color:#059669;color:#059669;" onclick="importHotel(' + h.hotelCode + ',this)">DB저장</button>';
+            html += '<button class="collect-city-btn" style="border-color:#d97706;color:#d97706;" onclick="downloadHotelImages(' + h.hotelCode + ',this)">이미지</button>';
+            html += '</div></div>';
+          }
+          html += '</div></details>';
+        }
+        body.innerHTML = html;
+      }).catch(function(e) {
+        document.getElementById('cacheHotelsLoading').textContent = '로드 실패: ' + e.message;
+      });
+    }
+
+    function previewHotel(code) {
+      var modal = document.getElementById('previewModal');
+      var content = document.getElementById('previewContent');
+      modal.style.display = 'block';
+      content.innerHTML = '로딩 중...';
+
+      fetch(API + '/preview/' + code).then(function(r){return r.json();}).then(function(data) {
+        if (data.error) { content.innerHTML = '<div style="color:#dc2626;">' + data.error + '</div>'; return; }
+
+        var html = '<h3 style="margin:0 0 8px;font-size:16px;">' + data.name + ' <span style="font-size:12px;color:#94a3b8;">' + data.hotelCode + '</span></h3>';
+        html += '<div style="font-size:12px;color:#64748b;margin-bottom:12px;">';
+        html += data.category + ' | ' + data.destinationName + ' | ' + data.countryCode;
+        if (data.address) html += '<br>' + data.address;
+        html += '<br>전체 이미지: ' + data.totalImages + '장</div>';
+
+        html += '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">';
+        var imgs = data.images || [];
+        for (var i = 0; i < imgs.length; i++) {
+          html += '<div style="position:relative;">';
+          html += '<img src="' + imgs[i].url + '" style="width:100%;height:100px;object-fit:cover;border-radius:4px;" onerror="this.src=\'\';this.alt=\'load fail\'" />';
+          html += '<span style="position:absolute;bottom:2px;left:2px;font-size:9px;background:rgba(0,0,0,0.6);color:white;padding:1px 4px;border-radius:2px;">' + imgs[i].type + '</span>';
+          html += '</div>';
+        }
+        html += '</div>';
+
+        html += '<div style="margin-top:12px;display:flex;gap:8px;">';
+        html += '<button class="collect-btn ready" style="width:auto;padding:8px 20px;font-size:13px;" onclick="importHotel(' + data.hotelCode + ',this)">DB 저장</button>';
+        html += '<button class="collect-btn ready" style="width:auto;padding:8px 20px;font-size:13px;background:#2563eb;" onclick="downloadHotelImages(' + data.hotelCode + ',this)">이미지 다운로드</button>';
+        html += '</div>';
+
+        content.innerHTML = html;
+      }).catch(function(e) { content.innerHTML = '오류: ' + e.message; });
+    }
+
+    function importHotel(code, btn) {
+      if(btn) { btn.disabled = true; btn.textContent = '...'; }
+      fetch(API + '/import/' + code, {method:'POST'}).then(function(r){return r.json();}).then(function(d) {
+        if(btn) { btn.textContent = d.success ? 'OK' : 'FAIL'; btn.disabled = false; }
+      }).catch(function(){ if(btn) { btn.textContent = 'ERR'; btn.disabled = false; } });
+    }
+
+    function downloadHotelImages(code, btn) {
+      if(btn) { btn.disabled = true; btn.textContent = '...'; }
+      fetch(API + '/download-images/' + code, {method:'POST'}).then(function(r){return r.json();}).then(function(d) {
+        if(btn) { btn.textContent = d.downloaded + '장'; btn.disabled = false; }
+      }).catch(function(){ if(btn) { btn.textContent = 'ERR'; btn.disabled = false; } });
+    }
+
+    function pollProgress(taskId, callback) {
+      var timer = setInterval(function() {
+        fetch(API + '/progress/' + taskId).then(function(r){return r.json();}).then(function(p) {
+          callback(p);
+        }).catch(function(){});
+      }, 1000);
+      return timer;
+    }
+
+    function importAllHotels() {
+      var area = document.getElementById('importProgressArea');
+      var label = document.getElementById('importProgressLabel');
+      var bar = document.getElementById('importProgressBar');
+      var result = document.getElementById('importResultMsg');
+      var btn = document.getElementById('importBtn');
+
+      area.style.display = '';
+      result.style.display = 'none';
+      label.textContent = 'DB 저장 진행 중...';
+      bar.style.width = '0%';
+      bar.textContent = '0%';
+      btn.disabled = true;
+      btn.textContent = '진행 중...';
+
+      var timer = pollProgress('import', function(p) {
+        var pct = p.percent || 0;
+        var labelText = p.label || 'DB 저장 진행 중';
+        label.textContent = labelText + '... ' + pct + '% (' + p.current + '/' + p.total + ')';
+        bar.style.width = pct + '%';
+        bar.textContent = pct + '%';
+
+        if (p.done) {
+          clearInterval(timer);
+          label.textContent = '완료';
+          bar.style.width = '100%';
+          bar.textContent = '100%';
+          result.style.display = '';
+          result.textContent = p.message || '완료';
+          btn.disabled = false;
+          btn.textContent = '전체 DB 저장';
+        }
+      });
+
+      fetch(API + '/import', {method:'POST'}).then(function(r){return r.json();}).then(function(d) {
+        clearInterval(timer);
+        label.textContent = '완료';
+        bar.style.width = '100%';
+        bar.textContent = '100%';
+        result.style.display = '';
+        result.textContent = '신규: ' + d.created + ' | 스킵: ' + d.skipped + ' | 실패: ' + d.failed + ' | 전체: ' + d.total;
+        btn.disabled = false;
+        btn.textContent = '전체 DB 저장';
+      }).catch(function(e) {
+        clearInterval(timer);
+        label.textContent = '오류 발생';
+        result.style.display = '';
+        result.textContent = '오류: ' + e.message;
+        result.style.background = '#fef2f2';
+        result.style.color = '#dc2626';
+        btn.disabled = false;
+        btn.textContent = '전체 DB 저장';
+      });
+    }
+
+    function importAllPrices() {
+      var area = document.getElementById('importProgressArea');
+      var label = document.getElementById('importProgressLabel');
+      var bar = document.getElementById('importProgressBar');
+      var result = document.getElementById('importResultMsg');
+      var btn = document.getElementById('importPricesBtn');
+
+      area.style.display = '';
+      result.style.display = 'none';
+      result.style.background = '#ecfdf5';
+      result.style.color = '#059669';
+      label.textContent = '가격 업데이트 진행 중...';
+      bar.style.width = '0%';
+      bar.textContent = '0%';
+      btn.disabled = true;
+      btn.textContent = '진행 중...';
+
+      var timer = pollProgress('importPrices', function(p) {
+        var pct = p.percent || 0;
+        var labelText = p.label || '가격 업데이트 진행 중';
+        label.textContent = labelText + '... ' + pct + '% (' + p.current + '/' + p.total + ')';
+        bar.style.width = pct + '%';
+        bar.textContent = pct + '%';
+
+        if (p.done) {
+          clearInterval(timer);
+          label.textContent = '완료';
+          bar.style.width = '100%';
+          bar.textContent = '100%';
+          result.style.display = '';
+          result.textContent = p.message || '완료';
+          btn.disabled = false;
+          btn.textContent = '가격 업데이트';
+        }
+      });
+
+      fetch(API + '/import-prices', {method:'POST'}).then(function(r){return r.json();}).then(function(d) {
+        clearInterval(timer);
+        label.textContent = '완료';
+        bar.style.width = '100%';
+        bar.textContent = '100%';
+        result.style.display = '';
+        result.textContent = '호텔 가격: ' + (d.updated||0) + '건 | 객실 가격: ' + (d.roomsUpdated||0) + '건';
+        btn.disabled = false;
+        btn.textContent = '가격 업데이트';
+      }).catch(function(e) {
+        clearInterval(timer);
+        label.textContent = '오류 발생';
+        result.style.display = '';
+        result.textContent = '오류: ' + e.message;
+        result.style.background = '#fef2f2';
+        result.style.color = '#dc2626';
+        btn.disabled = false;
+        btn.textContent = '가격 업데이트';
+      });
+    }
+
+    function downloadAllImages() {
+      var area = document.getElementById('importProgressArea');
+      var label = document.getElementById('importProgressLabel');
+      var bar = document.getElementById('importProgressBar');
+      var result = document.getElementById('importResultMsg');
+
+      area.style.display = '';
+      result.style.display = 'none';
+      label.textContent = '이미지 다운로드 진행 중...';
+      bar.style.width = '0%';
+      bar.textContent = '0%';
+
+      var timer = pollProgress('download', function(p) {
+        var pct = p.percent || 0;
+        label.textContent = '이미지 다운로드 진행 중... ' + pct + '% (' + p.current + '/' + p.total + ')';
+        bar.style.width = pct + '%';
+        bar.textContent = pct + '%';
+        if (p.done) {
+          clearInterval(timer);
+          label.textContent = '완료';
+          bar.style.width = '100%';
+          result.style.display = '';
+          result.textContent = p.message || '완료';
+        }
+      });
+
+      fetch(API + '/download-images', {method:'POST'}).then(function(r){return r.json();}).then(function(d) {
+        clearInterval(timer);
+        label.textContent = '완료';
+        bar.style.width = '100%';
+        bar.textContent = '100%';
+        result.style.display = '';
+        result.textContent = '다운로드: ' + d.downloaded + ' | 대상: ' + d.pending + ' | 실패: ' + d.failed;
+      }).catch(function(e) {
+        clearInterval(timer);
+        label.textContent = '오류';
+        result.style.display = '';
+        result.textContent = '오류: ' + e.message;
+        result.style.background = '#fef2f2';
+        result.style.color = '#dc2626';
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>관리자 계정관리 — AirPivot</title>
+  <link rel="stylesheet" href="/master/css/master.css?v=2" />
+</head>
+<body>
+  <div class="master-layout">
+    <!-- 헤더 -->
+    <header class="master-header">
+      <a href="/master/index" class="master-header-brand" aria-label="AirPivot 시스템 관리">
+        <img src="/user/images/wordmark_en_dark.svg" alt="AirPivot" class="master-header-wordmark" />
+        <span class="master-header-badge">SYSTEM OPERATIONS</span>
+      </a>
+      <div class="master-header-right">
+        <a href="/master/index" class="master-header-link master-header-link--active">관리자 계정관리</a>
+        <a href="/master/products" class="master-header-link">상품 삭제관리</a>
+        <a href="/master/change-password" class="master-header-link">비밀번호 변경</a>
+        <a href="/master/logout" class="master-logout">로그아웃</a>
+      </div>
+    </header>
+
+    <!-- 메인 -->
+    <main class="master-main">
+      <div class="master-title-row">
+        <h2>관리자 계정관리</h2>
+        <button type="button" class="btn-primary" onclick="openCreateModal()">+ 계정 등록</button>
+      </div>
+
+      <!-- 알림 -->
+      <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+      <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+      <!-- 관리자 목록 테이블 -->
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>아이디</th>
+              <th>이름</th>
+              <th>이메일</th>
+              <th>전화번호</th>
+              <th>생성일</th>
+              <th>관리</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="admin : ${admins}">
+              <td th:text="${admin['aid']}"></td>
+              <td th:text="${admin['aname']}"></td>
+              <td th:text="${admin['aemail'] ?: '-'}"></td>
+              <td th:text="${admin['aphone'] ?: '-'}"></td>
+              <td th:text="${admin['createdAt'] != null ? #strings.substring(admin['createdAt'], 0, 10) : '-'}"></td>
+              <td>
+                <button type="button" class="btn-edit"
+                        th:attr="onclick='openEditModal(\'' + ${admin['aid']} + '\', \'' + ${admin['aname']} + '\', \'' + (${admin['aemail'] ?: ''}) + '\', \'' + (${admin['aphone'] ?: ''}) + '\')'">수정</button>
+                <button type="button" class="btn-delete"
+                        th:attr="onclick='openDeleteModal(\'' + ${admin['aid']} + '\', \'' + ${admin['aname']} + '\')'">삭제</button>
+              </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(admins)}">
+              <td colspan="6" class="empty-row">등록된 관리자가 없습니다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <!-- 등록 모달 -->
+  <div id="createModal" class="modal-overlay" style="display:none;">
+    <div class="modal-card">
+      <h3>관리자 계정 등록</h3>
+      <form method="post" action="/master/admins/create">
+        <div class="form-field">
+          <label for="c-aid">아이디 <span class="required">*</span></label>
+          <input type="text" id="c-aid" name="aid" required placeholder="영문/숫자, 4~20자" />
+        </div>
+        <div class="form-field">
+          <label for="c-apw">초기 비밀번호 <span class="required">*</span></label>
+          <input type="password" id="c-apw" name="apw" required placeholder="4자 이상" />
+        </div>
+        <div class="form-field">
+          <label for="c-aname">이름 <span class="required">*</span></label>
+          <input type="text" id="c-aname" name="aname" required />
+        </div>
+        <div class="form-field">
+          <label for="c-aemail">이메일</label>
+          <input type="email" id="c-aemail" name="aemail" />
+        </div>
+        <div class="form-field">
+          <label for="c-aphone">전화번호</label>
+          <input type="tel" id="c-aphone" name="aphone" placeholder="010-0000-0000" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" onclick="closeModal('createModal')">취소</button>
+          <button type="submit" class="btn-primary">등록</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 수정 모달 -->
+  <div id="editModal" class="modal-overlay" style="display:none;">
+    <div class="modal-card">
+      <h3>관리자 정보 수정</h3>
+      <form method="post" action="/master/admins/update">
+        <input type="hidden" id="e-aid" name="aid" />
+        <div class="form-field">
+          <label>아이디</label>
+          <input type="text" id="e-aid-display" disabled />
+        </div>
+        <div class="form-field">
+          <label for="e-aname">이름 <span class="required">*</span></label>
+          <input type="text" id="e-aname" name="aname" required />
+        </div>
+        <div class="form-field">
+          <label for="e-aemail">이메일</label>
+          <input type="email" id="e-aemail" name="aemail" />
+        </div>
+        <div class="form-field">
+          <label for="e-aphone">전화번호</label>
+          <input type="tel" id="e-aphone" name="aphone" placeholder="010-0000-0000" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" onclick="closeModal('editModal')">취소</button>
+          <button type="submit" class="btn-primary">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 삭제 모달 -->
+  <div id="deleteModal" class="modal-overlay" style="display:none;">
+    <div class="modal-card modal-card-sm">
+      <h3>관리자 삭제</h3>
+      <p><strong id="d-name"></strong> (<span id="d-aid-display"></span>) 계정을 삭제하시겠습니까?</p>
+      <p class="delete-warning">삭제된 계정은 복구할 수 없습니다.</p>
+      <form method="post" action="/master/admins/delete">
+        <input type="hidden" id="d-aid" name="aid" />
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" onclick="closeModal('deleteModal')">취소</button>
+          <button type="submit" class="btn-danger">삭제</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/master/js/master.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.adderwave.airpivot.user.mapper.AdminDashboardMapper">
+
+    <select id="countNewReservationsToday" resultType="int">
+        SELECT COUNT(*) FROM PACKAGE_RESERVATION
+        WHERE CREATED_AT <![CDATA[>=]]> TRUNC(SYSDATE)
+          AND RESERVATION_STATUS NOT IN ('사용자취소', '자동취소', '관리자취소')
+    </select>
+
+    <select id="countCanceledReservations" resultType="int">
+        SELECT COUNT(*) FROM PACKAGE_RESERVATION
+        WHERE RESERVATION_STATUS IN ('사용자취소', '자동취소', '관리자취소')
+    </select>
+
+    <select id="countExpiringProducts" resultType="int" parameterType="int">
+        SELECT COUNT(*) FROM PRODUCT
+        WHERE STATUS = '판매중'
+          AND DELETED_AT IS NULL
+          AND SALE_END_DATE IS NOT NULL
+          AND SALE_END_DATE <![CDATA[>=]]> TRUNC(SYSDATE)
+          AND SALE_END_DATE <![CDATA[<=]]> TRUNC(SYSDATE) + #{days}
+    </select>
+
+    <select id="countNewMembersToday" resultType="int">
+        SELECT COUNT(*) FROM MEMBER
+        WHERE TRUNC(JOIN_DATE) = TRUNC(SYSDATE)
+    </select>
+
+    <select id="countUnansweredQa" resultType="int">
+        SELECT COUNT(*) FROM QNA WHERE QSTATUS = 'W'
+    </select>
+
+    <select id="countPendingEstimates" resultType="int">
+        SELECT COUNT(*) FROM ESTIMATE
+        WHERE STATUS IS NULL OR STATUS = '대기중'
+    </select>
+
+    <select id="reservationTrendsDaily" resultType="map" parameterType="int">
+        SELECT
+            TO_CHAR(CREATED_AT, 'YYYY-MM-DD') AS DAY,
+            SUM(CASE WHEN RESERVATION_STATUS IN ('사용자취소','자동취소','관리자취소') THEN 1 ELSE 0 END) AS CANCELED,
+            SUM(CASE WHEN RESERVATION_STATUS NOT IN ('사용자취소','자동취소','관리자취소') THEN 1 ELSE 0 END) AS NEW_CNT
+        FROM PACKAGE_RESERVATION
+        WHERE CREATED_AT <![CDATA[>=]]> TRUNC(SYSDATE) - #{days} + 1
+        GROUP BY TO_CHAR(CREATED_AT, 'YYYY-MM-DD')
+        ORDER BY DAY
+    </select>
+
+    <select id="reservationStatusDistribution" resultType="map" parameterType="int">
+        SELECT
+            NVL(RESERVATION_STATUS, '미지정') AS LABEL,
+            COUNT(*) AS CNT
+        FROM PACKAGE_RESERVATION
+        WHERE CREATED_AT <![CDATA[>=]]> TRUNC(SYSDATE) - #{days}
+        GROUP BY NVL(RESERVATION_STATUS, '미지정')
+        ORDER BY CNT DESC
+    </select>
+
+    <select id="recentNotices" resultType="map" parameterType="int">
+        SELECT NOTICE_NO, TITLE, AUTHOR,
+               TO_CHAR(REG_DATE, 'YYYY-MM-DD') AS REG_DATE,
+               VIEW_COUNT
+        FROM NOTICE_INFO
+        ORDER BY NOTICE_NO DESC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <select id="recentMembers" resultType="map" parameterType="int">
+        SELECT ID, NAME,
+               TO_CHAR(JOIN_DATE, 'YYYY-MM-DD') AS JOIN_DATE
+        FROM MEMBER
+        ORDER BY JOIN_DATE DESC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <select id="recentUnansweredQa" resultType="map" parameterType="int">
+        SELECT QIDX, QTITLE, QWRITER,
+               TO_CHAR(QDATE, 'YYYY-MM-DD') AS QDATE
+        FROM QNA
+        WHERE QSTATUS = 'W'
+        ORDER BY QIDX DESC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <select id="recentEstimates" resultType="map" parameterType="int">
+        SELECT ESTIMATE_NO, CUSTOMER_NAME, TRAVEL_TYPE, STATUS,
+               TO_CHAR(REG_DATE, 'YYYY-MM-DD') AS REG_DATE
+        FROM ESTIMATE
+        ORDER BY ESTIMATE_NO DESC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+    <select id="recentPackageReservations" resultType="map" parameterType="int">
+        SELECT PR.RESERVATION_ID,
+               PR.RESERVATION_CODE,
+               PR.RESERVER_NAME,
+               PR.RESERVATION_STATUS,
+               TO_CHAR(PR.CREATED_AT, 'YYYY-MM-DD') AS CREATED_AT,
+               P.NAME AS PRODUCT_NAME
+        FROM PACKAGE_RESERVATION PR
+        LEFT JOIN PRODUCT P ON P.PRODUCT_ID = PR.PRODUCT_ID
+        ORDER BY PR.RESERVATION_ID DESC
+        FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+</mapper>

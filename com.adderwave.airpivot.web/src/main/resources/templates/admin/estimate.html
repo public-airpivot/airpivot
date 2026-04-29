@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>견적요청 내역 — 에어피벗 관리자</title>
+    <link rel="stylesheet" th:href="@{/admin/css/index.css}" />
+    <link rel="stylesheet" th:href="@{/admin/css/estimate.css}" />
+</head>
+<body>
+    <div class="layout">
+        <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+        <main class="main">
+            <header th:replace="~{admin/fragments :: topbar}"></header>
+
+            <section aria-label="고객 견적 리스트">
+                <form class="est-search" action="/admin/estimate/list" method="get" style="margin-bottom: 20px;">
+                    <select class="est-select" name="type" id="type">
+                        <option value="" th:selected="${type == null or type == ''}">여행타입 전체</option>
+                        <option value="패키지" th:selected="${type == '패키지'}">패키지</option>
+                        <option value="자유여행" th:selected="${type == '자유여행'}">자유여행</option>
+                        <option value="골프" th:selected="${type == '골프'}">골프</option>
+                        <option value="허니문" th:selected="${type == '허니문'}">허니문</option>
+                        <option value="특가항공" th:selected="${type == '특가항공'}">특가항공</option>
+                        <option value="특가숙소" th:selected="${type == '특가숙소'}">특가숙소</option>
+                    </select>
+
+                    <input class="est-input"
+                           name="keyword"
+                           type="text"
+                           placeholder="예약자명 또는 전화번호"
+                           th:value="${keyword}" />
+
+                    <button class="est-btn est-btn--primary" type="submit">검색</button>
+                </form>
+
+                <div class="est-table-wrap">
+                    <table class="est-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">번호</th>
+                                <th scope="col">예약자명</th>
+                                <th scope="col">전화번호</th>
+                                <th scope="col">이메일</th>
+                                <th scope="col">여행구분</th>
+                                <th scope="col">등록일</th>
+                                <th scope="col">상태</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${#lists.isEmpty(list)}">
+                                <td colspan="7" class="est-center" style="padding: 50px 0;">조회된 내역이 없습니다.</td>
+                            </tr>
+
+                            <tr th:each="item : ${list}">
+                                <td class="est-center" th:text="${item.estimateNo}">1</td>
+                                <td class="est-center est-text">
+                                    <a th:href="@{/admin/estimate/view/{no}(no=${item.estimateNo})}"
+                                       th:text="${item.customerName}"
+                                       style="color: #2563eb; text-decoration: underline;">홍길동</a>
+                                </td>
+                                <td class="est-center est-text" th:text="${item.phone}">010-0000-0000</td>
+                                <td class="est-text" th:text="${item.email}">test@test.com</td>
+                                <td class="est-center est-text" th:text="${item.travelType}">패키지</td>
+                                <td class="est-center" th:text="${item.regDate}">2026-04-13</td>
+                                <td class="est-center">
+                                    <a th:href="@{/admin/estimate/view/{no}(no=${item.estimateNo})}"
+                                       th:classappend="${item.status == '대기중' ? 'est-badge--pending' : 'est-badge--done'}"
+                                       class="est-badge"
+                                       th:text="${item.status}">대기중</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 페이지네이션 -->
+                <div class="est-pagination" th:if="${totalCount != null and totalCount > 0}" style="margin-top: 20px; text-align: center;">
+
+                    <!-- 이전 블록 -->
+                    <a th:if="${hasPrev}"
+                       th:href="@{/admin/estimate/list(page=${startPage - 1}, type=${type}, keyword=${keyword})}"
+                       style="margin: 0 4px; text-decoration: none;">이전</a>
+
+                    <!-- 페이지 번호 -->
+                    <th:block th:each="p : ${#numbers.sequence(startPage, endPage)}">
+                        <a th:href="@{/admin/estimate/list(page=${p}, type=${type}, keyword=${keyword})}"
+                           th:text="${p}"
+                           th:style="${p == currentPage}
+                               ? 'margin:0 4px; font-weight:bold; color:#2563eb; text-decoration:none;'
+                               : 'margin:0 4px; color:#333; text-decoration:none;'">
+                            1
+                        </a>
+                    </th:block>
+
+                    <!-- 다음 블록 -->
+                    <a th:if="${hasNext}"
+                       th:href="@{/admin/estimate/list(page=${endPage + 1}, type=${type}, keyword=${keyword})}"
+                       style="margin: 0 4px; text-decoration: none;">다음</a>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

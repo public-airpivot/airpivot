@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>패키지 예약 완료 — 에어피벗</title>
+ <meta name="user-api-url" th:content="${userApiUrl}" />
+ <link rel="stylesheet" th:href="@{/user/css/index.css}" href="/user/css/index.css" />
+ <link rel="stylesheet" th:href="@{/user/css/package_complete.css}" href="/user/css/package_complete.css" />
+</head>
+<body class="front">
+ <header th:replace="~{user/top :: top}"></header>
+ <main>
+   <div class="yb-container pc-page">
+     <section class="pc-card">
+       <div class="pc-icon">✓</div>
+       <h2 class="pc-title">패키지 예약이 완료되었습니다.</h2>
+       <p class="pc-desc">결제가 정상적으로 처리되어 패키지 예약이 접수되었습니다.</p>
+       <div class="pc-summary" id="pcSummaryArea">불러오는 중...</div>
+       <div class="pc-actions">
+         <a href="/user/package" class="pc-btn pc-btn--line">패키지 상품으로 돌아가기</a>
+         <a href="/" class="pc-btn pc-btn--primary">메인으로 이동</a>
+       </div>
+     </section>
+   </div>
+ </main>
+ <footer th:replace="~{user/footer :: footer}"></footer>
+ <script th:inline="javascript">
+   window.PACKAGE_COMPLETE_META = {
+     reservationId: /*[[${reservationId}]]*/ 0
+   };
+   window.LOGIN_MEMBER_INFO = {
+     isLogin: /*[[${session.loginId != null}]]*/ false,
+     memberId: /*[[${session.loginId}]]*/ '',
+     name: /*[[${session.loginName}]]*/ '',
+     phone: /*[[${session.loginPhone}]]*/ '',
+     email: /*[[${session.loginEmail}]]*/ ''
+   };
+ </script>
+ <script>
+   (() => {
+     const apiUrl = document.querySelector('meta[name="user-api-url"]')?.content || '';
+     const reservationId = Number(window.PACKAGE_COMPLETE_META?.reservationId || 0);
+     const loginInfo = window.LOGIN_MEMBER_INFO || {};
+     const summaryArea = document.getElementById('pcSummaryArea');
+     if (!reservationId) {
+       summaryArea.innerHTML = '<p>완료된 예약 정보를 찾을 수 없습니다.</p>';
+       return;
+     }
+     loadReservationView();
+     async function loadReservationView() {
+       try {
+         const params = new URLSearchParams();
+         if (loginInfo.isLogin && loginInfo.memberId) {
+           params.set('memberId', loginInfo.memberId);
+         }
+         const query = params.toString() ? ('?' + params.toString()) : '';
+         const response = await fetch(apiUrl + '/package-reservations/' + reservationId + '/view' + query);
+         if (!response.ok) {
+           summaryArea.innerHTML = '<p>완료된 예약 정보를 불러올 수 없습니다.</p>';
+           return;
+         }
+         const data = await response.json();
+         renderComplete(data);
+       } catch (e) {
+         summaryArea.innerHTML = '<p>완료된 예약 정보를 불러오는 중 오류가 발생했습니다.</p>';
+       }
+     }
+     function renderComplete(data) {
+       const reservationCode = escapeHtml(data.reservation_code || '예약번호 생성 전');
+       const productId = escapeHtml(data.product_id || '-');
+       const departureId = escapeHtml(data.departure_id || '-');
+       const departureDate = escapeHtml(data.departure_date || '-');
+       const reserverName = escapeHtml(data.reserver_name || '-');
+       const headcount = Number(data.headcount || 0);
+       const totalPrice = Number(data.total_price || 0);
+       const productName = escapeHtml(data.product_name || '선택 상품');
+       const reservationStatus = escapeHtml(data.reservation_status || '-');
+       const statusRow = `
+         <div class="pc-row">
+           <span>예약 상태</span>
+           <strong>${reservationStatus}</strong>
+         </div>
+       `;
+       let notPaidGuide = '';
+       if (data.reservation_status !== '결제완료') {
+         notPaidGuide = `
+           <div class="pc-row" style="display:block;">
+             <strong style="color:#dc2626;">아직 결제가 완료된 예약이 아닙니다.</strong>
+             <div style="margin-top:10px;">
+               <a href="/user/package-payment/${reservationId}" class="pc-btn pc-btn--line">결제 페이지로 이동</a>
+             </div>
+           </div>
+         `;
+       }
+       summaryArea.innerHTML = `
+         ${statusRow}
+         <div class="pc-row">
+           <span>예약번호</span>
+           <strong>${reservationCode}</strong>
+         </div>
+         <div class="pc-row">
+           <span>상품 ID</span>
+           <strong>${productId}</strong>
+         </div>
+         <div class="pc-row">
+           <span>출발 ID</span>
+           <strong>${departureId}</strong>
+         </div>
+         <div class="pc-row">
+           <span>출발일</span>
+           <strong>${departureDate}</strong>
+         </div>
+         <div class="pc-row">
+           <span>예약자</span>
+           <strong>${reserverName}</strong>
+         </div>
+         <div class="pc-row">
+           <span>총 인원</span>
+           <strong>${headcount}명</strong>
+         </div>
+         <div class="pc-row">
+           <span>최종 결제 금액</span>
+           <strong>${totalPrice.toLocaleString()}원</strong>
+         </div>
+         <div class="pc-packages">
+           <div class="pc-package">
+             <div class="pc-package-title">패키지 예약 정보</div>
+             <div class="pc-package-route">${productName}</div>
+             <div class="pc-package-time">
+               출발일 ${departureDate} / 출발 ID ${departureId}
+             </div>
+           </div>
+         </div>
+         ${notPaidGuide}
+       `;
+     }
+     function escapeHtml(value) {
+       return String(value)
+         .replace(/&/g, '&amp;')
+         .replace(/</g, '&lt;')
+         .replace(/>/g, '&gt;')
+         .replace(/"/g, '&quot;')
+         .replace(/'/g, '&#39;');
+     }
+   })();
+ </script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>지역구분 수정 — AirPivot 관리자</title>
+    <link rel="stylesheet" href="/admin/css/index.css?v=20260405-5" />
+    <link rel="stylesheet" href="/admin/css/product_category_new.css?v=20260405-2" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+
+        <section class="pcn-panel pcn-panel--wide">
+          <h3 class="pcn-panel-title">지역구분 수정</h3>
+          <div class="pcn-alert pcn-alert--error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+          <form class="pcn-form" action="/admin/product-region-edit" method="post">
+            <input type="hidden" name="regionId" th:value="${region['region_id']}" />
+            <input type="hidden" name="displayOrder" id="displayOrder" th:value="${region['display_order']}" />
+
+            <div class="pcn-layout">
+              <div class="pcn-form-column">
+                <div class="pcn-field">
+                  <label class="pcn-label" for="regionCode">지역구분 코드</label>
+                  <div class="pcn-input-row">
+                    <input type="text" class="pcn-input" id="regionCode" name="regionCode"
+                           placeholder="영문 코드 입력 (예: overseas, domestic)" autocomplete="off"
+                           maxlength="50" th:value="${region['region_code']}" required />
+                  </div>
+                </div>
+                <div class="pcn-field">
+                  <label class="pcn-label" for="regionName">지역구분명</label>
+                  <div class="pcn-input-row">
+                    <input type="text" class="pcn-input" id="regionName" name="regionName"
+                           placeholder="지역구분명을 입력하세요" autocomplete="off"
+                           maxlength="100" th:value="${region['region_name']}" required />
+                  </div>
+                </div>
+                <div class="pcn-field">
+                  <label class="pcn-label">노출순서</label>
+                  <div class="pcn-order-toolbar">
+                    <button type="button" class="pcn-btn pcn-btn--secondary pcn-btn--move" data-move="-1">위로 이동</button>
+                    <button type="button" class="pcn-btn pcn-btn--secondary pcn-btn--move" data-move="1">아래로 이동</button>
+                    <span class="pcn-order-current">
+                      현재 <strong id="orderPosition" th:text="${region['display_order']}">1</strong>번째
+                    </span>
+                  </div>
+                  <p class="pcn-helper">위/아래 버튼으로 순서를 조정한 뒤 저장하면 전체 지역구분 순서가 함께 정리됩니다.</p>
+                </div>
+              </div>
+
+              <aside class="pcn-order-panel">
+                <h4 class="pcn-order-title">전체 지역구분 순서</h4>
+                <ol class="pcn-order-list" id="orderList" th:attr="data-current-id=${region['region_id']}">
+                  <li th:each="r : ${regions}"
+                      class="pcn-order-item"
+                      th:classappend="${r['region_id'] == region['region_id']} ? ' pcn-order-item--active'"
+                      th:attr="data-id=${r['region_id']}">
+                    <span class="pcn-order-index">01</span>
+                    <div class="pcn-order-text">
+                      <strong class="pcn-order-name" th:text="${r['region_name']}">지역구분명</strong>
+                      <span class="pcn-order-code" th:text="${r['region_code']}">region-code</span>
+                    </div>
+                  </li>
+                </ol>
+              </aside>
+            </div>
+            <div class="pcn-actions">
+              <button type="submit" class="pcn-btn pcn-btn--primary">지역구분 수정</button>
+              <a href="/admin/product-category?tab=region" class="pcn-btn pcn-btn--secondary">지역구분 리스트</a>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      (() => {
+        const orderList = document.getElementById('orderList');
+        const displayOrderInput = document.getElementById('displayOrder');
+        const positionLabel = document.getElementById('orderPosition');
+        const moveButtons = document.querySelectorAll('.pcn-btn--move');
+
+        if (!orderList || !displayOrderInput || !positionLabel) return;
+
+        function getItems() {
+          return Array.from(orderList.querySelectorAll('.pcn-order-item'));
+        }
+
+        function getActiveItem() {
+          return orderList.querySelector('.pcn-order-item--active');
+        }
+
+        function refreshOrderState() {
+          const items = getItems();
+          const activeItem = getActiveItem();
+          const activeIndex = items.indexOf(activeItem);
+
+          items.forEach((item, index) => {
+            const orderIndex = item.querySelector('.pcn-order-index');
+            if (orderIndex) {
+              orderIndex.textContent = String(index + 1).padStart(2, '0');
+            }
+          });
+
+          if (activeIndex >= 0) {
+            displayOrderInput.value = String(activeIndex + 1);
+            positionLabel.textContent = String(activeIndex + 1);
+          }
+
+          moveButtons.forEach((button) => {
+            const direction = Number(button.dataset.move || '0');
+            button.disabled = direction < 0 ? activeIndex <= 0 : activeIndex === items.length - 1;
+          });
+        }
+
+        moveButtons.forEach((button) => {
+          button.addEventListener('click', () => {
+            const activeItem = getActiveItem();
+            if (!activeItem) return;
+
+            const direction = Number(button.dataset.move || '0');
+            const sibling = direction < 0 ? activeItem.previousElementSibling : activeItem.nextElementSibling;
+            if (!sibling) return;
+
+            if (direction < 0) {
+              orderList.insertBefore(activeItem, sibling);
+            } else {
+              orderList.insertBefore(sibling, activeItem);
+            }
+
+            refreshOrderState();
+          });
+        });
+
+        refreshOrderState();
+      })();
+    </script>
+  </body>
+</html>

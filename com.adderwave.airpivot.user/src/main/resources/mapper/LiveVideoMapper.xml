@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.adderwave.airpivot.user.mapper.LiveVideoMapper">
+
+<resultMap type="com.adderwave.airpivot.user.dto.LiveVideo" id="liveVideoMap">
+	<id property="liveVideoId" column="LIVE_VIDEO_ID"/>
+	<result property="title" column="TITLE"/>
+	<result property="description" column="DESCRIPTION"/>
+    <result property="youtubeUrl" column="YOUTUBE_URL"/>
+    <result property="liveLabel" column="LIVE_LABEL"/>
+    <result property="benefitsText" column="BENEFITS_TEXT"/>
+    <result property="displayOrder" column="DISPLAY_ORDER"/>
+    <result property="isDisplay" column="IS_DISPLAY"/>
+</resultMap>
+
+
+<resultMap id="liveProductMap" type="com.adderwave.airpivot.user.dto.LiveVideoProductLink">
+    <id property="liveVideoProductMapId" column="LIVE_VIDEO_PRODUCT_MAP_ID"/>
+    <result property="liveVideoId" column="LIVE_VIDEO_ID"/>
+    <result property="productId" column="PRODUCT_ID"/>
+    <result property="displayOrder" column="DISPLAY_ORDER"/>
+    <result property="isDisplay" column="IS_DISPLAY"/>
+    <result property="productName" column="PRODUCT_NAME"/>
+    <result property="productThumbnail" column="PRODUCT_THUMBNAIL"/>
+    <result property="productSummary" column="PRODUCT_SUMMARY"/>
+</resultMap>
+
+
+<select id="selectDisplayLiveVideos" resultMap="liveVideoMap">
+        SELECT LIVE_VIDEO_ID, TITLE, DESCRIPTION, YOUTUBE_URL, LIVE_LABEL, BENEFITS_TEXT, DISPLAY_ORDER, IS_DISPLAY
+        FROM LIVE_VIDEO_INFO WHERE IS_DISPLAY = 'Y' ORDER BY DISPLAY_ORDER ASC, LIVE_VIDEO_ID DESC
+</select>
+
+
+<select id="selectAdminLiveVideoList" resultMap="liveVideoMap">
+        SELECT LIVE_VIDEO_ID, TITLE, DESCRIPTION, YOUTUBE_URL, LIVE_LABEL, BENEFITS_TEXT, DISPLAY_ORDER, IS_DISPLAY
+        FROM LIVE_VIDEO_INFO ORDER BY DISPLAY_ORDER ASC, LIVE_VIDEO_ID DESC
+</select>
+
+ <select id="selectLiveVideoById" resultMap="liveVideoMap">
+        SELECT LIVE_VIDEO_ID, TITLE, DESCRIPTION, YOUTUBE_URL, LIVE_LABEL, BENEFITS_TEXT, DISPLAY_ORDER, IS_DISPLAY
+        FROM LIVE_VIDEO_INFO WHERE LIVE_VIDEO_ID = #{liveVideoId}
+</select>
+
+<select id="selectDisplayProductsByVideoId" resultMap="liveProductMap">
+        SELECT M.LIVE_VIDEO_PRODUCT_MAP_ID, M.LIVE_VIDEO_ID, M.PRODUCT_ID, M.DISPLAY_ORDER, M.IS_DISPLAY,
+            P.NAME AS PRODUCT_NAME, P.THUMBNAIL AS PRODUCT_THUMBNAIL, P.SUMMARY AS PRODUCT_SUMMARY
+        FROM LIVE_VIDEO_PRODUCT_MAP M
+        JOIN PRODUCT P
+          ON P.PRODUCT_ID = M.PRODUCT_ID
+        WHERE M.LIVE_VIDEO_ID = #{liveVideoId}
+          AND M.IS_DISPLAY = 'Y'
+          AND P.VISIBLE = 'Y'
+        ORDER BY M.DISPLAY_ORDER ASC, M.LIVE_VIDEO_PRODUCT_MAP_ID ASC
+</select>
+
+<select id="selectAdminProductsByVideoId" resultMap="liveProductMap">
+        SELECT M.LIVE_VIDEO_PRODUCT_MAP_ID, M.LIVE_VIDEO_ID, M.PRODUCT_ID, M.DISPLAY_ORDER, M.IS_DISPLAY, P.NAME AS PRODUCT_NAME, P.THUMBNAIL AS PRODUCT_THUMBNAIL, P.SUMMARY AS PRODUCT_SUMMARY
+        FROM LIVE_VIDEO_PRODUCT_MAP M
+        LEFT JOIN PRODUCT P
+          ON P.PRODUCT_ID = M.PRODUCT_ID
+        WHERE M.LIVE_VIDEO_ID = #{liveVideoId}
+        ORDER BY M.DISPLAY_ORDER ASC, M.LIVE_VIDEO_PRODUCT_MAP_ID ASC
+</select>
+
+<select id="countProductExists" resultType="int">
+        SELECT COUNT(*)
+        FROM PRODUCT
+        WHERE PRODUCT_ID = #{productId}
+</select>
+
+<insert id="insertLiveVideo" parameterType="com.adderwave.airpivot.user.dto.LiveVideo">
+        <selectKey keyProperty="liveVideoId" resultType="long" order="BEFORE">
+            SELECT LIVE_VIDEO_INFO_SEQ.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO LIVE_VIDEO_INFO (LIVE_VIDEO_ID, TITLE, DESCRIPTION, YOUTUBE_URL, LIVE_LABEL, BENEFITS_TEXT, DISPLAY_ORDER, IS_DISPLAY, REG_DATE, MOD_DATE
+        ) VALUES (
+            #{liveVideoId}, #{title}, #{description}, #{youtubeUrl}, #{liveLabel, jdbcType=VARCHAR}, #{benefitsText, jdbcType=CLOB}, #{displayOrder},
+            #{isDisplay}, SYSTIMESTAMP, SYSTIMESTAMP
+        )
+</insert>
+
+<update id="updateLiveVideo" parameterType="com.adderwave.airpivot.user.dto.LiveVideo">
+        UPDATE LIVE_VIDEO_INFO
+           SET TITLE = #{title}, DESCRIPTION = #{description}, YOUTUBE_URL = #{youtubeUrl}, LIVE_LABEL = #{liveLabel, jdbcType=VARCHAR}, 
+           BENEFITS_TEXT = #{benefitsText, jdbcType=CLOB}, DISPLAY_ORDER = #{displayOrder}, IS_DISPLAY = #{isDisplay}, MOD_DATE = SYSTIMESTAMP
+         WHERE LIVE_VIDEO_ID = #{liveVideoId}
+</update>
+
+<delete id="deleteLiveVideo">
+        DELETE FROM LIVE_VIDEO_INFO WHERE LIVE_VIDEO_ID = #{liveVideoId}
+</delete>
+
+<delete id="deleteLiveVideoProductsByVideoId">
+        DELETE FROM LIVE_VIDEO_PRODUCT_MAP WHERE LIVE_VIDEO_ID = #{liveVideoId}
+</delete>
+
+<insert id="insertLiveVideoProduct" parameterType="com.adderwave.airpivot.user.dto.LiveVideoProductLink">
+        <selectKey keyProperty="liveVideoProductMapId" resultType="long" order="BEFORE">
+            SELECT LIVE_VIDEO_PRODUCT_MAP_SEQ.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO LIVE_VIDEO_PRODUCT_MAP (LIVE_VIDEO_PRODUCT_MAP_ID, LIVE_VIDEO_ID, PRODUCT_ID, DISPLAY_ORDER, IS_DISPLAY, REG_DATE, MOD_DATE
+        ) VALUES (
+            #{liveVideoProductMapId}, #{liveVideoId}, #{productId}, #{displayOrder}, #{isDisplay}, SYSTIMESTAMP, SYSTIMESTAMP
+        )
+</insert>
+
+</mapper>

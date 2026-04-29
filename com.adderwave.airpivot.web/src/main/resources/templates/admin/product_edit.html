@@ -1,0 +1,1177 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>상품 수정 — AirPivot 관리자</title>
+    <link rel="stylesheet" href="/admin/css/index.css?v=20260405-5" />
+    <link rel="stylesheet" href="/admin/css/product_new.css?v=20260407-1" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+
+        <p class="pn-page-title">상품을 수정합니다.</p>
+
+        <form class="pn-form" action="/admin/product-edit" method="post" enctype="multipart/form-data" novalidate>
+          <input type="hidden" name="productId" th:value="${p['product_id']}" />
+          <section class="pn-section" aria-labelledby="pn-basic-heading">
+            <h3 class="pn-section-title" id="pn-basic-heading">기본정보</h3>
+            <div class="pn-grid">
+              <div class="pn-field">
+                <label class="pn-label" for="pnCategory">카테고리 선택<span class="pn-required">*</span></label>
+                <select class="pn-select" id="pnCategory" name="categoryId" required>
+                  <option value="">카테고리를 선택하세요</option>
+                  <option th:each="c : ${categories}" th:value="${c['category_id']}" th:text="${c['category_name']}" th:selected="${p['category_id'] == c['category_id']}"
+                          th:attr="data-default-adult-qty=${c['default_adult_qty']},data-lock-adult-qty-yn=${c['lock_adult_qty_yn']},data-use-child-yn=${c['use_child_yn']},data-use-infant-yn=${c['use_infant_yn']},data-use-disabled-yn=${c['use_disabled_yn']},data-booking-notice=${c['booking_notice']}"></option>
+                </select>
+              </div>
+              <div class="pn-field">
+                <label class="pn-label" for="pnRegion">지역구분</label>
+                <select class="pn-select" id="pnRegion" name="regionId">
+                  <option value="">지역을 선택하세요</option>
+                  <option th:each="r : ${regions}" th:value="${r['region_id']}" th:text="${r['region_name']}" th:selected="${p['region_id'] != null and p['region_id'].toString() == r['region_id'].toString()}"></option>
+                </select>
+              </div>
+              <div class="pn-field">
+                <label class="pn-label">판매상태</label>
+                <input type="hidden" name="status" id="pnStatusHidden" th:value="${p['status']}" />
+                <input type="hidden" name="closeReason" id="pnCloseReasonHidden" th:value="${p['close_reason']}" />
+                <input type="hidden" name="closeMemo" id="pnCloseMemoHidden" th:value="${p['close_memo']}" />
+                <div class="pn-status-display">
+                  <span class="pn-status-current" id="pnStatusLabel"
+                        th:text="${p['status'] + (p['close_reason'] != null and !#strings.isEmpty(p['close_reason']) ? ' (' + (p['close_reason'] == '수동마감' ? '기타' : p['close_reason']) + ')' : '')}"></span>
+                  <!-- 판매중/판매대기: 일시중지, 마감 가능 -->
+                  <span th:if="${p['status'] == '판매중' or p['status'] == '판매대기'}" class="pn-status-actions">
+                    <button type="button" class="pn-btn pn-btn--sm pn-btn--ghost" onclick="pnChangeStatus('판매일시중지')">판매일시중지</button>
+                    <button type="button" class="pn-btn pn-btn--sm pn-btn--ghost" onclick="pnChangeStatus('판매마감','완판')">판매마감(완판)</button>
+                    <button type="button" class="pn-btn pn-btn--sm pn-btn--ghost" onclick="pnChangeStatus('판매마감','기타')">판매마감(기타)</button>
+                  </span>
+                  <!-- 판매일시중지 / 판매마감(기타): 활성화 가능 -->
+                  <span th:if="${p['status'] == '판매일시중지' or (p['status'] == '판매마감' and (p['close_reason'] == '기타' or p['close_reason'] == '수동마감'))}" class="pn-status-actions">
+                    <button type="button" class="pn-btn pn-btn--sm pn-btn--primary" onclick="pnActivate()">판매 활성화</button>
+                  </span>
+                  <!-- 판매마감(완판/기간만료): 변경 불가 -->
+                  <span th:if="${p['status'] == '판매마감' and (p['close_reason'] == '완판' or p['close_reason'] == '기간만료')}" class="pn-status-note">변경 불가</span>
+                </div>
+              </div>
+              <!-- 기타 마감 시 사유메모 입력 (JS로 토글) -->
+              <div class="pn-field pn-field--full" id="closeMemoField" style="display:none">
+                <label class="pn-label" for="pnCloseMemo">사유메모</label>
+                <input type="text" class="pn-input" id="pnCloseMemo" placeholder="마감 사유에 대한 간단한 메모" maxlength="500" th:value="${p['close_memo']}" />
+              </div>
+              <div class="pn-field">
+                <label class="pn-label">노출상태<span class="pn-required">*</span></label>
+                <div class="pn-radio-group">
+                  <label class="pn-radio"><input type="radio" name="visible" value="Y" th:checked="${p['visible'] == 'Y' or p['visible'] == null}"> 표시</label>
+                  <label class="pn-radio"><input type="radio" name="visible" value="N" th:checked="${p['visible'] == 'N'}"> 숨김</label>
+                  <span class="pn-auto-hide-reason pn-auto-hide-reason--show"
+                        th:if="${p['visible'] == 'Y' and (p['status'] == '판매대기' or (p['status'] == '판매마감' and p['close_reason'] == '기간만료'))}">수동 노출 지정</span>
+                  <span class="pn-auto-hide-reason pn-auto-hide-reason--hide"
+                        th:if="${p['visible'] == 'N' and p['status'] == '판매중'}">수동 숨김 지정</span>
+                  <span class="pn-manual-tag" id="pnManualTag" style="display:none;"></span>
+                </div>
+              </div>
+              <div class="pn-field pn-field--full">
+                <label class="pn-label" for="pnName">상품명<span class="pn-required">*</span></label>
+                <input type="text" class="pn-input" name="name" placeholder="상품명을 입력하세요" maxlength="200" th:value="${p['name']}" />
+              </div>
+              <div class="pn-field pn-field--full">
+                <label class="pn-label" for="pnSubtitle">한줄소개</label>
+                <input type="text" class="pn-input" name="subtitle" placeholder="목록·검색에 노출되는 짧은 소개" maxlength="200" th:value="${p['subtitle']}" />
+              </div>
+              <div class="pn-field pn-field--full">
+                <label class="pn-label" for="pnKeywords">검색어</label>
+                <input type="text" class="pn-input" name="keywords" placeholder="쉼표(,)로 구분하여 입력" maxlength="500" th:value="${p['keywords']}" />
+              </div>
+              <div class="pn-field pn-field--full">
+                <label class="pn-label">출발일정</label>
+                <div class="dep-common" style="display:flex; gap:12px; align-items:center; margin-bottom:10px; flex-wrap:wrap;">
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <label class="dep-field-label" style="margin-bottom:0;">출발시간</label>
+                    <select class="pn-select" id="depTimeSelect" style="width:95px; height:28px; font-size:12px; padding:2px 6px; border-radius:14px;">
+                      <option value="">선택</option>
+                      <option value="06:00">06:00</option><option value="06:30">06:30</option>
+                      <option value="07:00">07:00</option><option value="07:30">07:30</option>
+                      <option value="08:00">08:00</option><option value="08:30">08:30</option>
+                      <option value="09:00">09:00</option><option value="09:30">09:30</option>
+                      <option value="10:00">10:00</option><option value="10:30">10:30</option>
+                      <option value="11:00">11:00</option><option value="11:30">11:30</option>
+                      <option value="12:00">12:00</option><option value="12:30">12:30</option>
+                      <option value="13:00">13:00</option><option value="13:30">13:30</option>
+                      <option value="14:00">14:00</option><option value="14:30">14:30</option>
+                      <option value="15:00">15:00</option><option value="15:30">15:30</option>
+                      <option value="16:00">16:00</option><option value="16:30">16:30</option>
+                      <option value="17:00">17:00</option><option value="17:30">17:30</option>
+                      <option value="18:00">18:00</option><option value="18:30">18:30</option>
+                      <option value="19:00">19:00</option><option value="19:30">19:30</option>
+                      <option value="20:00">20:00</option><option value="20:30">20:30</option>
+                      <option value="21:00">21:00</option><option value="21:30">21:30</option>
+                      <option value="22:00">22:00</option><option value="22:30">22:30</option>
+                      <option value="23:00">23:00</option>
+                    </select>
+                    <label class="dep-tbd-label"><input type="checkbox" id="depTimeTbd" /> 추후 안내</label>
+                  </div>
+                </div>
+                <div class="dep-tabs">
+                  <button type="button" class="dep-tab dep-tab--active" data-dep-mode="pick">개별 날짜</button>
+                  <button type="button" class="dep-tab" data-dep-mode="text">직접 입력</button>
+                  <button type="button" class="dep-tab" data-dep-mode="range">범위+요일</button>
+                </div>
+                <div class="dep-mode" id="depModePick">
+                  <div style="display:flex; gap:8px; align-items:end; flex-wrap:wrap;">
+                    <div><label class="dep-field-label">출발일</label><input type="date" class="pn-input" id="depPickDate" style="width:155px;" /></div>
+                    <div><label class="dep-field-label">최소인원</label><input type="number" class="pn-input" id="depPickMinSeats" value="10" min="1" style="width:75px;" /></div>
+                    <div><label class="dep-field-label">최대인원</label><input type="number" class="pn-input" id="depPickMaxSeats" value="20" min="1" style="width:75px;" /></div>
+                    <button type="button" class="pn-btn pn-btn--secondary" id="depPickAdd" style="height:38px; align-self:end;">추가</button>
+                  </div>
+                </div>
+                <div class="dep-mode" id="depModeText" style="display:none;">
+                  <div style="display:flex; gap:8px; align-items:end; flex-wrap:wrap;">
+                    <div><label class="dep-field-label">날짜 입력</label><input type="text" class="pn-input" id="depTextInput" placeholder="04.30, 05.01, 05.04 (쉼표 또는 / 구분)" style="width:300px;" /></div>
+                    <div><label class="dep-field-label">최소인원</label><input type="number" class="pn-input" id="depTextMinSeats" value="10" min="1" style="width:75px;" /></div>
+                    <div><label class="dep-field-label">최대인원</label><input type="number" class="pn-input" id="depTextMaxSeats" value="20" min="1" style="width:75px;" /></div>
+                    <button type="button" class="pn-btn pn-btn--secondary" id="depTextAdd" style="height:38px; align-self:end;">추가</button>
+                  </div>
+                </div>
+                <div class="dep-mode" id="depModeRange" style="display:none;">
+                  <div style="display:flex; gap:8px; align-items:end; flex-wrap:wrap;">
+                    <div><label class="dep-field-label">출발시작일</label><input type="date" class="pn-input" id="depRangeStart" style="width:155px;" /></div>
+                    <span style="line-height:38px; align-self:end;">~</span>
+                    <div><label class="dep-field-label">마지막출발일</label><input type="date" class="pn-input" id="depRangeEnd" style="width:155px;" /></div>
+                    <div><label class="dep-field-label">최소인원</label><input type="number" class="pn-input" id="depRangeMinSeats" value="10" min="1" style="width:75px;" /></div>
+                    <div><label class="dep-field-label">최대인원</label><input type="number" class="pn-input" id="depRangeMaxSeats" value="20" min="1" style="width:75px;" /></div>
+                  </div>
+                  <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; align-items:center;">
+                    <label class="dep-day-label"><input type="checkbox" id="depDayAll" /> 전체</label>
+                    <span style="color:#d1d5db;">|</span>
+                    <label class="dep-day-label"><input type="checkbox" class="dep-day-cb" value="1" /> 월</label>
+                    <label class="dep-day-label"><input type="checkbox" class="dep-day-cb" value="2" /> 화</label>
+                    <label class="dep-day-label"><input type="checkbox" class="dep-day-cb" value="3" /> 수</label>
+                    <label class="dep-day-label"><input type="checkbox" class="dep-day-cb" value="4" /> 목</label>
+                    <label class="dep-day-label"><input type="checkbox" class="dep-day-cb" value="5" /> 금</label>
+                    <label class="dep-day-label"><input type="checkbox" class="dep-day-cb" value="6" /> 토</label>
+                    <label class="dep-day-label"><input type="checkbox" class="dep-day-cb" value="0" /> 일</label>
+                    <button type="button" class="pn-btn pn-btn--secondary" id="depRangeAdd" style="height:32px; font-size:13px;">생성</button>
+                  </div>
+                </div>
+                <div id="depChipList" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+                <input type="hidden" name="departuresJson" id="departuresJson" />
+              </div>
+              <div class="pn-field pn-field--full">
+                <span class="pn-label">기간설정</span>
+                <div class="pn-date-row">
+                  <div class="pn-date-field">
+                    <label class="pn-label" for="pnDateStart">판매 시작일</label>
+                    <input type="date" class="pn-input" name="saleStartDate" th:value="${p['sale_start_date']}">
+                  </div>
+                  <span class="pn-date-sep" aria-hidden="true">~</span>
+                  <div class="pn-date-field">
+                    <label class="pn-label" for="pnDateEnd">판매 종료일</label>
+                    <input type="date" class="pn-input" name="saleEndDate" th:value="${p['sale_end_date']}">
+                  </div>
+                </div>
+              </div>
+              <div class="pn-field pn-field--full">
+                <label class="pn-label" for="pnSummary">주요정보</label>
+                <textarea class="pn-textarea" name="summary" placeholder="상품의 핵심 정보를 입력하세요" maxlength="500" th:text="${p['summary']}"></textarea>
+              </div>
+              <div class="pn-field pn-field--full">
+                <label class="pn-label">상품 이미지 (최대 5장, 첫 번째가 대표 이미지)</label>
+                <div class="pn-images-list" id="pnImagesList">
+                  <div class="pn-img-item pn-img-saved" th:each="img, iter : ${p['images']}"
+                       th:data-image-id="${img['image_id']}" th:data-path="${img['image_path']}" draggable="true">
+                    <img th:src="${img['image_path']}" />
+                    <span class="pn-img-badge" th:text="${iter.index == 0} ? '대표' : ${iter.index + 1}"></span>
+                    <button type="button" class="pn-img-del" th:data-image-id="${img['image_id']}">X</button>
+                  </div>
+                </div>
+                <input type="file" class="pn-file" id="pnImageFile" accept="image/jpeg,image/png,image/webp,image/gif" multiple
+                       th:if="${p['images'] == null or p['images'].size() < 5}" />
+                <input type="hidden" id="pnThumbFile" name="thumbnailFile" value="" />
+                <p class="pn-file-hint">JPG·PNG·Webp, 파일당 5MB 이하 / 드래그로 순서 변경 가능</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="pn-section" aria-labelledby="pn-desc-heading">
+            <h3 class="pn-section-title" id="pn-desc-heading">상품설명</h3>
+            <div class="pn-field pn-field--full pn-field--editor">
+              <label class="pn-label" for="pnDescription">상세 설명</label>
+              <div class="pn-textarea pn-ckeditor" style="min-height:200px;" id="pnDescription"></div>
+              <input type="hidden" name="description" id="pnDescriptionHidden" />
+            </div>
+            <div id="descriptionData" th:utext="${p['description']}" style="display:none"></div>
+          </section>
+
+          <section class="pn-section" aria-labelledby="pn-booking-heading">
+            <h3 class="pn-section-title" id="pn-booking-heading">인원별 요금</h3>
+            <div class="pn-option-card">
+              <div class="pn-grid">
+                <div class="pn-field">
+                  <label class="pn-label" for="pnBookingAdultQty">기본 성인 인원</label>
+                  <input type="number" class="pn-input" id="pnBookingAdultQty" min="1" readonly placeholder="카테고리 기준으로 표시" th:value="${p['default_adult_qty']}" />
+                </div>
+                <div class="pn-field">
+                  <label class="pn-label" for="pnBookingAdultLock">성인 인원 고정</label>
+                  <input type="text" class="pn-input" id="pnBookingAdultLock" readonly placeholder="카테고리 기준으로 표시"
+                         th:value="${p['lock_adult_qty_yn'] == 'Y' ? '예' : (p['lock_adult_qty_yn'] == 'N' ? '아니오' : '')}" />
+                </div>
+              </div>
+              <p class="pn-file-hint" id="pnBookingRuleHint" style="margin-top:8px;">카테고리 예약 규칙을 따릅니다.</p>
+            </div>
+
+            <div class="pn-option-card" style="margin-top: 10px;" data-booking-row="adult">
+              <p class="pn-option-card-title">성인</p>
+              <input type="hidden" name="option1Name" value="성인" />
+              <div class="pn-grid">
+                <div class="pn-field pn-field--full">
+                  <label class="pn-label">한줄설명</label>
+                  <input type="text" class="pn-input" name="option1Desc" placeholder="예: 1인 기준 요금" maxlength="200" th:value="${p['option1_desc']}">
+                </div>
+                <div class="pn-field">
+                  <label class="pn-label">정상가</label>
+                  <div class="pn-price-field">
+                    <input type="number" class="pn-input pn-input--price" name="option1RegularPrice" placeholder="0" th:value="${p['option1_regular_price']}">
+                    <span class="pn-price-unit">원</span>
+                  </div>
+                </div>
+                <div class="pn-field">
+                  <label class="pn-label">할인가</label>
+                  <div class="pn-price-field">
+                    <input type="number" class="pn-input pn-input--price" name="option1SalePrice" placeholder="0" th:value="${p['option1_sale_price']}">
+                    <span class="pn-price-unit">원</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pn-option-card" style="margin-top: 10px;" data-booking-row="child">
+              <p class="pn-option-card-title">아동</p>
+              <input type="hidden" name="option2Name" value="아동" />
+              <div class="pn-grid">
+                <div class="pn-field pn-field--full">
+                  <label class="pn-label">한줄설명</label>
+                  <input type="text" class="pn-input" name="option2Desc" placeholder="예: 아동 요금 기준 안내" maxlength="200" th:value="${p['option2_desc']}">
+                </div>
+                <div class="pn-field">
+                  <label class="pn-label">정상가</label>
+                  <div class="pn-price-field">
+                    <input type="number" class="pn-input pn-input--price" name="option2RegularPrice" placeholder="0" th:value="${p['option2_regular_price']}">
+                    <span class="pn-price-unit">원</span>
+                  </div>
+                </div>
+                <div class="pn-field">
+                  <label class="pn-label">할인가</label>
+                  <div class="pn-price-field">
+                    <input type="number" class="pn-input pn-input--price" name="option2SalePrice" placeholder="0" th:value="${p['option2_sale_price']}">
+                    <span class="pn-price-unit">원</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pn-option-card" style="margin-top: 10px;" data-booking-row="infant">
+              <p class="pn-option-card-title">유아</p>
+              <input type="hidden" name="option3Name" value="유아" />
+              <div class="pn-grid">
+                <div class="pn-field pn-field--full">
+                  <label class="pn-label">한줄설명</label>
+                  <input type="text" class="pn-input" name="option3Desc" placeholder="예: 만 2세 미만, 0원" maxlength="200" th:value="${p['option3_desc']}">
+                </div>
+                <div class="pn-field">
+                  <label class="pn-label">정상가</label>
+                  <div class="pn-price-field">
+                    <input type="number" class="pn-input pn-input--price" name="option3RegularPrice" placeholder="0" th:value="${p['option3_regular_price']}">
+                    <span class="pn-price-unit">원</span>
+                  </div>
+                </div>
+                <div class="pn-field">
+                  <label class="pn-label">할인가</label>
+                  <div class="pn-price-field">
+                    <input type="number" class="pn-input pn-input--price" name="option3SalePrice" placeholder="0" th:value="${p['option3_sale_price']}">
+                    <span class="pn-price-unit">원</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pn-option-card" style="margin-top: 10px;" data-booking-row="disabled">
+              <p class="pn-option-card-title">장애인</p>
+              <input type="hidden" name="option4Name" value="장애인" />
+              <div class="pn-grid">
+                <div class="pn-field pn-field--full">
+                  <label class="pn-label">한줄설명</label>
+                  <input type="text" class="pn-input" name="option4Desc" placeholder="예: 장애인 요금 기준 안내" maxlength="200" th:value="${p['option4_desc']}">
+                </div>
+                <div class="pn-field">
+                  <label class="pn-label">정상가</label>
+                  <div class="pn-price-field">
+                    <input type="number" class="pn-input pn-input--price" name="option4RegularPrice" placeholder="0" th:value="${p['option4_regular_price']}">
+                    <span class="pn-price-unit">원</span>
+                  </div>
+                </div>
+                <div class="pn-field">
+                  <label class="pn-label">할인가</label>
+                  <div class="pn-price-field">
+                    <input type="number" class="pn-input pn-input--price" name="option4SalePrice" placeholder="0" th:value="${p['option4_sale_price']}">
+                    <span class="pn-price-unit">원</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pn-option-card" style="margin-top: 10px;">
+              <p class="pn-option-card-title">요금 안내 메모</p>
+              <div class="pn-field pn-field--full">
+                <label class="pn-label" for="pnBookingMemo">예약 박스에 함께 보여줄 안내문</label>
+                <textarea class="pn-textarea" id="pnBookingMemo" name="optionalInfo" placeholder="예: 아동 추가 시 해당 숙소로 문의하세요." maxlength="500" th:text="${p['optional_info']}"></textarea>
+              </div>
+            </div>
+          </section>
+
+          <section class="pn-section" aria-labelledby="pn-info-heading">
+            <h3 class="pn-section-title" id="pn-info-heading">상품정보</h3>
+            <div class="pn-info-block">
+              <h4 class="pn-info-block-title">포함 항목</h4>
+              <div class="pn-info-stack">
+                <input type="text" class="pn-input" name="include1" placeholder="포함 항목 1" maxlength="200" th:value="${p['include1']}" />
+                <input type="text" class="pn-input" name="include2" placeholder="포함 항목 2" maxlength="200" th:value="${p['include2']}" />
+                <input type="text" class="pn-input" name="include3" placeholder="포함 항목 3" maxlength="200" th:value="${p['include3']}" />
+                <input type="text" class="pn-input" name="include4" placeholder="포함 항목 4" maxlength="200" th:value="${p['include4']}" />
+                <input type="text" class="pn-input" name="include5" placeholder="포함 항목 5" maxlength="200" th:value="${p['include5']}" />
+              </div>
+            </div>
+            <div class="pn-info-block">
+              <h4 class="pn-info-block-title">불포함 항목</h4>
+              <div class="pn-info-stack">
+                <input type="text" class="pn-input" name="exclude1" placeholder="불포함 항목 1" maxlength="200" th:value="${p['exclude1']}" />
+                <input type="text" class="pn-input" name="exclude2" placeholder="불포함 항목 2" maxlength="200" th:value="${p['exclude2']}" />
+                <input type="text" class="pn-input" name="exclude3" placeholder="불포함 항목 3" maxlength="200" th:value="${p['exclude3']}" />
+              </div>
+            </div>
+            <div class="pn-info-block">
+              <h4 class="pn-info-block-title">이용안내</h4>
+              <div class="pn-info-stack">
+                <input type="text" class="pn-input" name="guide1" placeholder="이용안내 1" maxlength="200" th:value="${p['guide1']}" />
+                <input type="text" class="pn-input" name="guide2" placeholder="이용안내 2" maxlength="200" th:value="${p['guide2']}" />
+                <input type="text" class="pn-input" name="guide3" placeholder="이용안내 3" maxlength="200" th:value="${p['guide3']}" />
+                <input type="text" class="pn-input" name="guide4" placeholder="이용안내 4" maxlength="200" th:value="${p['guide4']}" />
+              </div>
+            </div>
+            <div class="pn-info-block">
+              <h4 class="pn-info-block-title">PDF 안내 첨부파일</h4>
+              <p th:if="${p['pdf_file'] != null and !#strings.isEmpty(p['pdf_file'])}" id="pnPdfCurrent" class="pn-file-current" style="margin-bottom:6px; color:#1a73e8;">
+                현재 파일: <a th:href="${p['pdf_file']}" target="_blank" th:text="${#strings.substringAfter(p['pdf_file'], '/uploads/')}" style="text-decoration:underline;">파일명</a>
+              </p>
+              <input type="file" class="pn-file" id="pnPdfFile" name="pdfFile" accept=".pdf,application/pdf">
+              <p class="pn-file-hint">PDF 파일만 등록할 수 있습니다. 새 파일을 선택하면 기존 파일이 교체됩니다.</p>
+              <p id="pnPdfUploadResult" style="display:none; margin-top:4px; color:#2e7d32; font-size:13px;"></p>
+            </div>
+          </section>
+
+          <section class="pn-section" aria-labelledby="pn-schedule-heading">
+            <h3 class="pn-section-title" id="pn-schedule-heading">일정표</h3>
+            <div class="pn-field pn-field--full">
+              <span class="pn-label" id="pn-schedule-use-label">일정표</span>
+              <div class="pn-radio-row" role="radiogroup" aria-labelledby="pn-schedule-use-label">
+                <label class="pn-radio-label">
+                  <input type="radio" name="scheduleUse" value="1" id="pnScheduleUseOn" th:checked="${p['schedule_use'] == '1' or p['schedule_use'] == null}" />
+                  사용
+                </label>
+                <label class="pn-radio-label">
+                  <input type="radio" name="scheduleUse" value="0" id="pnScheduleUseOff" th:checked="${p['schedule_use'] == '0'}" />
+                  미사용
+                </label>
+              </div>
+            </div>
+            <div class="pn-field pn-field--full" th:if="${p['schedule_content'] != null}" id="pnSchedulePreviewWrap">
+              <label class="pn-label">현재 등록된 일정표</label>
+              <div style="border:1px solid #ddd; border-radius:6px; padding:16px; background:#fafafa; margin-bottom:8px;" th:utext="${p['schedule_content']}"></div>
+              <p style="font-size:12px; color:#888; margin:0;">에디터로 입력 시 임의로 넣어둔 위 표는 삭제되며, 에디터에서 작성한 내용으로 변경됩니다.</p>
+            </div>
+            <div class="pn-field pn-field--full pn-field--editor" id="pnScheduleEditorWrap">
+              <label class="pn-label" for="pnScheduleContent">일정표 내용</label>
+              <div class="pn-textarea pn-ckeditor" style="min-height:200px;" id="pnScheduleContent"></div>
+              <input type="hidden" name="scheduleContent" id="pnScheduleContentHidden" />
+            </div>
+            <div id="scheduleData" th:utext="${p['schedule_content']}" style="display:none"></div>
+          </section>
+
+          <section class="pn-section" aria-labelledby="pn-tour-heading">
+            <h3 class="pn-section-title" id="pn-tour-heading">선택관광</h3>
+            <div class="pn-field pn-field--full">
+              <span class="pn-label" id="pn-optional-tour-use-label">선택관광</span>
+              <div class="pn-radio-row" role="radiogroup" aria-labelledby="pn-optional-tour-use-label">
+                <label class="pn-radio-label">
+                  <input type="radio" name="optionalTourUse" value="1" id="pnOptionalTourUseOn" th:checked="${p['optional_tour_use'] == '1' or p['optional_tour_use'] == null}" />
+                  사용
+                </label>
+                <label class="pn-radio-label">
+                  <input type="radio" name="optionalTourUse" value="0" id="pnOptionalTourUseOff" th:checked="${p['optional_tour_use'] == '0'}" />
+                  미사용
+                </label>
+              </div>
+            </div>
+            <div class="pn-field pn-field--full pn-field--editor" id="pnOptionalTourEditorWrap">
+              <label class="pn-label" for="pnOptionalTourContent">선택관광 내용</label>
+              <div class="pn-textarea pn-ckeditor" style="min-height:200px;" id="pnOptionalTourContent"></div>
+              <input type="hidden" name="optionalTourContent" id="pnOptionalTourContentHidden" />
+            </div>
+            <div id="optionalTourData" th:utext="${p['optional_tour_content']}" style="display:none"></div>
+          </section>
+
+          <section class="pn-section" aria-labelledby="pn-note-heading">
+            <h3 class="pn-section-title" id="pn-note-heading">참고사항</h3>
+            <div class="pn-note-item">
+              <h4 class="pn-note-item-title">참고사항 1</h4>
+              <div class="pn-field pn-field--full">
+                <label class="pn-label" for="pnNoteTitle1">제목</label>
+                <input type="text" class="pn-input" id="pnNoteTitle1" name="noteTitle1" placeholder="여권/비자" maxlength="100" th:value="${p['note_title1']}" />
+              </div>
+              <div class="pn-field pn-field--full pn-field--editor">
+                <label class="pn-label" for="pnNoteDesc1">설명</label>
+                <div class="pn-textarea pn-ckeditor" style="min-height:200px;" id="pnNoteDesc1"></div>
+                <input type="hidden" name="noteDesc1" id="pnNoteDesc1Hidden" />
+              </div>
+              <div id="noteDesc1Data" th:utext="${p['note_desc1']}" style="display:none"></div>
+            </div>
+            <div class="pn-note-item">
+              <h4 class="pn-note-item-title">참고사항 2</h4>
+              <div class="pn-field pn-field--full">
+                <label class="pn-label" for="pnNoteTitle2">제목</label>
+                <input type="text" class="pn-input" id="pnNoteTitle2" name="noteTitle2" placeholder="공항이용" maxlength="100" th:value="${p['note_title2']}" />
+              </div>
+              <div class="pn-field pn-field--full pn-field--editor">
+                <label class="pn-label" for="pnNoteDesc2">설명</label>
+                <div class="pn-textarea pn-ckeditor" style="min-height:200px;" id="pnNoteDesc2"></div>
+                <input type="hidden" name="noteDesc2" id="pnNoteDesc2Hidden" />
+              </div>
+              <div id="noteDesc2Data" th:utext="${p['note_desc2']}" style="display:none"></div>
+            </div>
+            <div class="pn-note-item">
+              <h4 class="pn-note-item-title">참고사항 3</h4>
+              <div class="pn-field pn-field--full">
+                <label class="pn-label" for="pnNoteTitle3">제목</label>
+                <input type="text" class="pn-input" id="pnNoteTitle3" name="noteTitle3" placeholder="동/축산물 검역안내" maxlength="100" th:value="${p['note_title3']}" />
+              </div>
+              <div class="pn-field pn-field--full pn-field--editor">
+                <label class="pn-label" for="pnNoteDesc3">설명</label>
+                <div class="pn-textarea pn-ckeditor" style="min-height:200px;" id="pnNoteDesc3"></div>
+                <input type="hidden" name="noteDesc3" id="pnNoteDesc3Hidden" />
+              </div>
+              <div id="noteDesc3Data" th:utext="${p['note_desc3']}" style="display:none"></div>
+            </div>
+          </section>
+
+          <div class="pn-actions pn-actions--floating">
+            <a th:href="@{/admin/product-view(id=${p['product_id']})}" class="pn-btn pn-btn--ghost">취소</a>
+            <button type="submit" class="pn-btn pn-btn--primary">수정 완료</button>
+          </div>
+        </form>
+      </main>
+    </div>
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/quill-table-better@1.2.2/dist/quill-table-better.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/quill-table-better@1.2.2/dist/quill-table-better.js"></script>
+    <script th:inline="none">
+      /* ========== 출발일정 입력 로직 ========== */
+      var depList = [];
+
+      function depRender() {
+        depList.sort(function(a, b) {
+          if (a.departureDate !== b.departureDate) return a.departureDate < b.departureDate ? -1 : 1;
+          return (a.departureTime || '') < (b.departureTime || '') ? -1 : 1;
+        });
+        var container = document.getElementById('depChipList');
+        container.innerHTML = '';
+        depList.forEach(function(d, i) {
+          var chip = document.createElement('span');
+          chip.className = 'dep-chip';
+          var reserved = d.reservedSeats || 0;
+          var timeStr = d.departureTime ? ' ' + d.departureTime : ' 추후안내';
+          chip.innerHTML = d.departureDate + timeStr + ' <small>(최소' + d.minSeats + '/최대' + d.maxSeats + ')</small>';
+          if (reserved > 0) {
+            chip.innerHTML += ' <small style="color:#e53e3e;">예약' + reserved + '</small>';
+            chip.title = '예약이 있어 삭제 불가';
+          } else {
+            var x = document.createElement('button');
+            x.type = 'button'; x.className = 'dep-chip-x'; x.textContent = '×';
+            x.onclick = function() { depList.splice(i, 1); depRender(); };
+            chip.appendChild(x);
+          }
+          container.appendChild(chip);
+        });
+        document.getElementById('departuresJson').value = JSON.stringify(depList.map(function(d) {
+          return { departureDate: d.departureDate, departureTime: d.departureTime || '', minSeats: String(d.minSeats), maxSeats: String(d.maxSeats), status: d.status || '예약가능' };
+        }));
+      }
+
+      function depValidateSeats(minSeats, maxSeats) {
+        if (minSeats < 1 || maxSeats < 1) {
+          alert('최소인원과 최대인원은 1명 이상이어야 합니다.');
+          return false;
+        }
+        if (minSeats > maxSeats) {
+          alert('최소인원은 최대인원보다 클 수 없습니다.');
+          return false;
+        }
+        return true;
+      }
+
+      function depReadSeats(minId, maxId) {
+        var minSeats = parseInt(document.getElementById(minId).value, 10);
+        var maxSeats = parseInt(document.getElementById(maxId).value, 10);
+        if (isNaN(minSeats)) minSeats = 10;
+        if (isNaN(maxSeats)) maxSeats = 20;
+        if (!depValidateSeats(minSeats, maxSeats)) return null;
+        return { minSeats: minSeats, maxSeats: maxSeats };
+      }
+
+      function depAdd(dateStr, time, minSeats, maxSeats) {
+        if (!dateStr) return;
+        var year = new Date().getFullYear();
+        if (/^\d{2}\.\d{2}$/.test(dateStr)) dateStr = year + '-' + dateStr.replace('.', '-');
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
+        minSeats = minSeats || 10; maxSeats = maxSeats || 20;
+        if (!depValidateSeats(minSeats, maxSeats)) return;
+        var key = dateStr + (time || '');
+        if (depList.some(function(d) { return d.departureDate + (d.departureTime || '') === key; })) return;
+        depList.push({ departureDate: dateStr, departureTime: time || '', minSeats: minSeats, maxSeats: maxSeats, status: '예약가능', reservedSeats: 0 });
+        depRender();
+      }
+
+      document.querySelectorAll('.dep-tab').forEach(function(tab) {
+        tab.addEventListener('click', function() {
+          document.querySelectorAll('.dep-tab').forEach(function(t) { t.classList.remove('dep-tab--active'); });
+          tab.classList.add('dep-tab--active');
+          document.querySelectorAll('.dep-mode').forEach(function(m) { m.style.display = 'none'; });
+          var mode = tab.getAttribute('data-dep-mode');
+          if (mode === 'pick') document.getElementById('depModePick').style.display = '';
+          if (mode === 'text') document.getElementById('depModeText').style.display = '';
+          if (mode === 'range') document.getElementById('depModeRange').style.display = '';
+        });
+      });
+
+      document.getElementById('depDayAll').addEventListener('change', function() {
+        var checked = this.checked;
+        document.querySelectorAll('.dep-day-cb').forEach(function(cb) { cb.checked = checked; });
+      });
+
+      /* 출발시간 변경 시 전체 칩 일괄 업데이트 */
+      function depSyncTime() {
+        var tbd = document.getElementById('depTimeTbd').checked;
+        var time = tbd ? '' : document.getElementById('depTimeSelect').value;
+        depList.forEach(function(d) { d.departureTime = time; });
+        depRender();
+      }
+      document.getElementById('depTimeSelect').addEventListener('change', depSyncTime);
+      document.getElementById('depTimeTbd').addEventListener('change', function() {
+        var sel = document.getElementById('depTimeSelect');
+        if (this.checked) { sel.value = ''; sel.disabled = true; sel.style.opacity = '0.4'; }
+        else { sel.disabled = false; sel.style.opacity = '1'; }
+        depSyncTime();
+      });
+
+      document.getElementById('depPickAdd').addEventListener('click', function() {
+        var dateVal = document.getElementById('depPickDate').value;
+        var time = document.getElementById('depTimeTbd').checked ? '' : document.getElementById('depTimeSelect').value;
+        var seats = depReadSeats('depPickMinSeats', 'depPickMaxSeats');
+        if (!seats) return;
+        if (dateVal) { depAdd(dateVal, time, seats.minSeats, seats.maxSeats); document.getElementById('depPickDate').value = ''; }
+      });
+
+      document.getElementById('depTextAdd').addEventListener('click', function() {
+        var raw = document.getElementById('depTextInput').value;
+        var time = document.getElementById('depTimeTbd').checked ? '' : document.getElementById('depTimeSelect').value;
+        var seats = depReadSeats('depTextMinSeats', 'depTextMaxSeats');
+        if (!seats) return;
+        raw.split(/[,\/\s]+/).forEach(function(s) { if (s.trim()) depAdd(s.trim(), time, seats.minSeats, seats.maxSeats); });
+        document.getElementById('depTextInput').value = '';
+      });
+
+      document.getElementById('depRangeAdd').addEventListener('click', function() {
+        var start = document.getElementById('depRangeStart').value;
+        var end = document.getElementById('depRangeEnd').value;
+        var time = document.getElementById('depTimeTbd').checked ? '' : document.getElementById('depTimeSelect').value;
+        var seats = depReadSeats('depRangeMinSeats', 'depRangeMaxSeats');
+        if (!seats) return;
+        if (!start || !end) { alert('출발시작일과 마지막출발일을 선택하세요.'); return; }
+        if (start > end) { alert('마지막출발일이 출발시작일보다 앞설 수 없습니다.'); return; }
+        var checkedDays = [];
+        document.querySelectorAll('.dep-day-cb:checked').forEach(function(cb) { checkedDays.push(parseInt(cb.value)); });
+        if (checkedDays.length === 0) { alert('요일을 하나 이상 선택하세요.'); return; }
+        var cur = new Date(start); var endDate = new Date(end);
+        while (cur <= endDate) {
+          if (checkedDays.indexOf(cur.getDay()) >= 0) depAdd(cur.toISOString().slice(0, 10), time, seats.minSeats, seats.maxSeats);
+          cur.setDate(cur.getDate() + 1);
+        }
+      });
+
+      /* ========== Quill 에디터 ========== */
+
+      /* 테이블 모듈 등록 (일정표·선택관광용) */
+      Quill.register({ 'modules/table-better': QuillTableBetter }, true);
+
+      /* 일반 에디터용 툴바 */
+      var toolbarOptions = [['bold', 'italic', 'underline'], [{ 'list': 'ordered' }, { 'list': 'bullet' }], ['link'], [{ 'header': [1, 2, 3, false] }]];
+
+      /* 테이블 에디터용 툴바 */
+      var tableToolbarOptions = [['bold', 'italic', 'underline'], [{ 'list': 'ordered' }, { 'list': 'bullet' }], ['link'], [{ 'header': [1, 2, 3, false] }], ['table-better']];
+
+      var commonFormats = ['bold', 'italic', 'underline', 'list', 'link', 'header'];
+      var tableFormats = commonFormats.concat(['table-better']);
+
+      function createBasicEditor(selector) {
+        return new Quill(selector, {
+          theme: 'snow',
+          modules: { toolbar: toolbarOptions },
+          formats: commonFormats
+        });
+      }
+
+      function createTableEditor(selector) {
+        return new Quill(selector, {
+          theme: 'snow',
+          modules: {
+            table: false,
+            toolbar: tableToolbarOptions,
+            'table-better': {
+              language: 'en_US',
+              menus: ['column', 'row', 'merge', 'table', 'cell', 'wrap', 'delete'],
+              toolbarTable: true
+            },
+            keyboard: { bindings: QuillTableBetter.keyboardBindings }
+          },
+          formats: tableFormats
+        });
+      }
+
+      var descEditor = createBasicEditor('#pnDescription');
+
+      var noteEditors = ['pnNoteDesc1', 'pnNoteDesc2', 'pnNoteDesc3'].map(function(id) {
+        return createBasicEditor('#' + id);
+      });
+
+      var scheduleEditor = createTableEditor('#pnScheduleContent');
+      var optionalTourEditor = createTableEditor('#pnOptionalTourContent');
+
+      function syncToggle(radioOnId, radioOffId, wrapId, editor) {
+        var onRadio = document.getElementById(radioOnId);
+        var offRadio = document.getElementById(radioOffId);
+        var wrap = document.getElementById(wrapId);
+        function sync() {
+          var off = offRadio && offRadio.checked;
+          editor.enable(!off);
+          if (wrap) wrap.style.opacity = off ? '0.55' : '1';
+        }
+        if (onRadio) onRadio.addEventListener('change', sync);
+        if (offRadio) offRadio.addEventListener('change', sync);
+        sync();
+      }
+
+      syncToggle('pnScheduleUseOn', 'pnScheduleUseOff', 'pnScheduleEditorWrap', scheduleEditor);
+      syncToggle('pnOptionalTourUseOn', 'pnOptionalTourUseOff', 'pnOptionalTourEditorWrap', optionalTourEditor);
+
+      scheduleEditor.on('text-change', function() {
+        if (scheduleEditor.getLength() > 1) {
+          document.getElementById('pnScheduleUseOn').checked = true;
+          document.getElementById('pnScheduleUseOn').dispatchEvent(new Event('change'));
+        }
+      });
+      optionalTourEditor.on('text-change', function() {
+        if (optionalTourEditor.getLength() > 1) {
+          document.getElementById('pnOptionalTourUseOn').checked = true;
+          document.getElementById('pnOptionalTourUseOn').dispatchEvent(new Event('change'));
+        }
+      });
+
+    </script>
+    <script th:inline="none">
+      /* 기존 데이터를 Quill 에디터에 로드 */
+      function setEditorHtml(editor, html) {
+        if (!html || !html.trim()) return;
+        var delta = editor.clipboard.convert({ html: html });
+        editor.deleteText(0, editor.getLength(), Quill.sources.SILENT);
+        editor.updateContents(delta, Quill.sources.SILENT);
+      }
+
+      var descriptionDataEl = document.getElementById('descriptionData');
+      if (descriptionDataEl && descriptionDataEl.innerHTML.trim()) {
+        setEditorHtml(descEditor, descriptionDataEl.innerHTML);
+      }
+
+      var scheduleDataEl = document.getElementById('scheduleData');
+      if (scheduleDataEl && scheduleDataEl.innerHTML.trim()) {
+        setEditorHtml(scheduleEditor, scheduleDataEl.innerHTML);
+      }
+
+      var optionalTourDataEl = document.getElementById('optionalTourData');
+      if (optionalTourDataEl && optionalTourDataEl.innerHTML.trim()) {
+        setEditorHtml(optionalTourEditor, optionalTourDataEl.innerHTML);
+      }
+
+      var noteDataIds = ['noteDesc1Data', 'noteDesc2Data', 'noteDesc3Data'];
+      noteDataIds.forEach(function(dataId, idx) {
+        var dataEl = document.getElementById(dataId);
+        if (dataEl && dataEl.innerHTML.trim()) {
+          setEditorHtml(noteEditors[idx], dataEl.innerHTML);
+        }
+      });
+
+      // 다중 이미지 관리 (수정 화면)
+      (function() {
+        var list = document.getElementById('pnImagesList');
+        var input = document.getElementById('pnImageFile');
+        var productId = document.querySelector('input[name="productId"]').value;
+
+        // 새 이미지 추가
+        if (input) {
+          input.addEventListener('change', function() {
+            var existing = list.querySelectorAll('.pn-img-item').length;
+            Array.from(this.files).forEach(function(file) {
+              if (existing >= 5) { alert('이미지는 최대 5장까지 등록 가능합니다.'); return; }
+              if (file.size > 5 * 1024 * 1024) { alert(file.name + ': 5MB 초과'); return; }
+              var fd = new FormData();
+              fd.append('file', file);
+              fetch('/admin/product/' + productId + '/images', { method: 'POST', body: fd })
+                .then(function(r) { return r.json(); })
+                .then(function() { location.reload(); });
+              existing++;
+            });
+            this.value = '';
+          });
+        }
+
+        // 삭제
+        list.addEventListener('click', function(e) {
+          if (e.target.classList.contains('pn-img-del')) {
+            var imageId = e.target.dataset.imageId;
+            if (!imageId) return;
+            fetch('/admin/product/' + productId + '/images/' + imageId, { method: 'DELETE' })
+              .then(function() { location.reload(); });
+          }
+        });
+
+        // 드래그 순서 변경
+        var dragItem = null;
+        list.querySelectorAll('.pn-img-item').forEach(function(item) {
+          item.addEventListener('dragstart', function() { dragItem = this; this.classList.add('pn-img-dragging'); });
+          item.addEventListener('dragend', function() { this.classList.remove('pn-img-dragging'); dragItem = null; });
+          item.addEventListener('dragover', function(e) { e.preventDefault(); });
+          item.addEventListener('drop', function(e) {
+            e.preventDefault();
+            if (!dragItem || dragItem === this) return;
+            var items = Array.from(list.querySelectorAll('.pn-img-item'));
+            var fromIdx = items.indexOf(dragItem);
+            var toIdx = items.indexOf(this);
+            if (fromIdx < toIdx) { list.insertBefore(dragItem, this.nextSibling); }
+            else { list.insertBefore(dragItem, this); }
+            // 순서 저장
+            var ids = Array.from(list.querySelectorAll('.pn-img-item')).map(function(el) {
+              return parseInt(el.dataset.imageId);
+            }).filter(function(id) { return !isNaN(id); });
+            if (ids.length > 0) {
+              fetch('/admin/product/' + productId + '/images/reorder', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(ids)
+              }).then(function() {
+                // 뱃지 업데이트
+                list.querySelectorAll('.pn-img-item').forEach(function(el, idx) {
+                  var badge = el.querySelector('.pn-img-badge');
+                  if (badge) badge.textContent = idx === 0 ? '대표' : (idx + 1);
+                  el.style.borderColor = idx === 0 ? '#2563eb' : '#e5e7eb';
+                });
+              });
+            }
+          });
+        });
+      })();
+
+      async function uploadSelectedFile(file) {
+        var uploadData = new FormData();
+        uploadData.append('file', file);
+
+        var uploadResponse = await fetch('/admin/product-file-upload', {
+          method: 'POST',
+          body: uploadData
+        });
+        var uploadResult = await uploadResponse.json().catch(function() { return {}; });
+
+        if (!uploadResponse.ok || !uploadResult.path) {
+          throw new Error(uploadResult.message || '파일 업로드에 실패했습니다.');
+        }
+        return uploadResult.path;
+      }
+
+      function validateProductPayload(payload) {
+        if (!payload.name || !payload.name.trim()) {
+          throw new Error('상품명을 입력하세요.');
+        }
+        if (payload.saleStartDate && payload.saleEndDate && payload.saleStartDate > payload.saleEndDate) {
+          throw new Error('판매 시작일이 종료일보다 늦을 수 없습니다.');
+        }
+      }
+
+      async function submitProductForm(form) {
+        var formData = new FormData(form);
+        var payload = {};
+
+        formData.forEach(function(value, key) {
+          if (!(value instanceof File)) {
+            payload[key] = value;
+          }
+        });
+
+        validateProductPayload(payload);
+
+        // 썸네일은 PRODUCT_IMAGE에서 자동 동기화되므로 별도 업로드 불필요
+
+        var pdfInput = document.getElementById('pnPdfFile');
+        var pdfFile = pdfInput && pdfInput.files ? pdfInput.files[0] : null;
+        if (pdfFile) {
+          payload.pdfFile = await uploadSelectedFile(pdfFile);
+          var pdfResult = document.getElementById('pnPdfUploadResult');
+          if (pdfResult) {
+            pdfResult.textContent = '✔ 업로드 완료: ' + pdfFile.name;
+            pdfResult.style.display = 'block';
+          }
+        }
+
+        var saveResponse = await fetch(form.action, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+        var saveResult = await saveResponse.json().catch(function() { return {}; });
+
+        if (!saveResponse.ok) {
+          throw new Error(saveResult.message || '상품 수정에 실패했습니다.');
+        }
+
+        if (saveResult.departureWarning) alert('상품은 저장되었으나 ' + saveResult.departureWarning);
+        window.location.href = saveResult.redirectUrl || ('/admin/product-view?id=' + payload.productId);
+      }
+
+      function pnParseDateOnly(value) {
+        if (!value) return null;
+        var normalized = String(value).trim().slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(normalized)) return null;
+        var parts = normalized.split('-').map(Number);
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function pnTodayStart() {
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return today;
+      }
+
+      document.querySelector('.pn-form').addEventListener('submit', async function(event) {
+        event.preventDefault();
+        if (!pnCategorySelect || !pnCategorySelect.value) {
+          alert('카테고리를 선택해 주세요.');
+          if (pnCategorySelect) pnCategorySelect.focus();
+          return;
+        }
+
+        pnNormalizeBookingOptions();
+        document.getElementById('pnDescriptionHidden').value = descEditor.root.innerHTML;
+        var scheduleHtml = scheduleEditor.root.innerHTML;
+        var scheduleDataEl = document.getElementById('scheduleData');
+        document.getElementById('pnScheduleContentHidden').value = (scheduleEditor.getLength() <= 1 && scheduleDataEl) ? scheduleDataEl.innerHTML : scheduleHtml;
+        document.getElementById('pnOptionalTourContentHidden').value = optionalTourEditor.root.innerHTML;
+        document.getElementById('pnNoteDesc1Hidden').value = noteEditors[0].root.innerHTML;
+        document.getElementById('pnNoteDesc2Hidden').value = noteEditors[1].root.innerHTML;
+        document.getElementById('pnNoteDesc3Hidden').value = noteEditors[2].root.innerHTML;
+
+        var submitButton = event.submitter || this.querySelector('button[type="submit"]');
+        var originalText = submitButton ? submitButton.textContent : '';
+
+        try {
+          if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = '저장 중...';
+          }
+          await submitProductForm(this);
+        } catch (error) {
+          alert(error.message || '상품 수정 중 오류가 발생했습니다.');
+          if (submitButton) {
+            submitButton.disabled = false;
+            submitButton.textContent = originalText;
+          }
+        }
+      });
+
+      /* 판매상태 전환 */
+      function pnChangeStatus(status, reason) {
+        document.getElementById('pnStatusHidden').value = status;
+        document.getElementById('pnCloseReasonHidden').value = reason || '';
+        var label = status + (reason ? ' (' + reason + ')' : '');
+        document.getElementById('pnStatusLabel').textContent = label;
+        if (status === '판매마감' && reason === '기타') {
+          document.getElementById('closeMemoField').style.display = '';
+        } else {
+          document.getElementById('closeMemoField').style.display = 'none';
+          document.getElementById('pnCloseMemo').value = '';
+        }
+        document.querySelectorAll('.pn-status-actions').forEach(function(el) { el.style.display = 'none'; });
+        pnShowToast('판매상태가 "' + label + '"로 변경됩니다. 수정 완료를 눌러야 저장됩니다.');
+      }
+
+      function pnActivate() {
+        var endInput = document.querySelector('input[name="saleEndDate"]');
+        var endDate = pnParseDateOnly(endInput ? endInput.value : '');
+        var today = pnTodayStart();
+        if (endDate && endDate.getTime() < today.getTime()) {
+          alert('판매 종료일이 이미 경과했습니다. 판매기간을 먼저 수정해주세요.');
+          return;
+        }
+        var startInput = document.querySelector('input[name="saleStartDate"]');
+        var startDate = pnParseDateOnly(startInput ? startInput.value : '');
+        var newStatus = (startDate && startDate.getTime() > today.getTime()) ? '판매대기' : '판매중';
+        var newVisible = (newStatus === '판매대기') ? 'N' : 'Y';
+        document.getElementById('pnStatusHidden').value = newStatus;
+        document.getElementById('pnCloseReasonHidden').value = '';
+        document.getElementById('pnCloseMemoHidden').value = '';
+        document.getElementById('pnStatusLabel').textContent = newStatus;
+        var visibleRadio = document.querySelector('input[name="visible"][value="' + newVisible + '"]');
+        if (visibleRadio) visibleRadio.checked = true;
+        document.querySelectorAll('.pn-status-actions').forEach(function(el) { el.style.display = 'none'; });
+        document.getElementById('closeMemoField').style.display = 'none';
+        pnShowToast('판매상태가 "' + newStatus + '"로 활성화됩니다. 수정 완료를 눌러야 저장됩니다.');
+      }
+
+      /* 수동 노출/숨김 태그 실시간 갱신 */
+      function pnUpdateManualTag() {
+        var tag = document.getElementById('pnManualTag');
+        if (!tag) return;
+        var visible = (document.querySelector('input[name="visible"]:checked') || {}).value || 'Y';
+        var status = (document.getElementById('pnStatusHidden') || {}).value || '';
+        var reason = (document.getElementById('pnCloseReasonHidden') || {}).value || '';
+        var defaultVisible = (status === '판매대기' || (status === '판매마감' && reason === '기간만료')) ? 'N' : 'Y';
+        if (status === '판매일시중지' || (status === '판매마감' && reason !== '기간만료' && reason !== '')) {
+          tag.style.display = 'none'; return;
+        }
+        if (visible !== defaultVisible) {
+          tag.textContent = visible === 'Y' ? '수동 노출 지정' : '수동 숨김 지정';
+          tag.className = 'pn-manual-tag ' + (visible === 'Y' ? 'pn-auto-hide-reason--show' : 'pn-auto-hide-reason--hide');
+          tag.style.display = '';
+        } else {
+          tag.style.display = 'none';
+        }
+      }
+      document.querySelectorAll('input[name="visible"]').forEach(function(r) {
+        r.addEventListener('change', pnUpdateManualTag);
+      });
+
+      function pnBookingRowVisible(code) {
+        var row = document.querySelector('[data-booking-row="' + code + '"]');
+        return !row || row.style.display !== 'none';
+      }
+
+      function pnToggleBookingRow(code, visible) {
+        var row = document.querySelector('[data-booking-row="' + code + '"]');
+        if (!row) return;
+        row.style.display = visible ? '' : 'none';
+        if (!visible) {
+          row.querySelectorAll('input').forEach(function(input) {
+            input.value = '';
+          });
+        }
+      }
+
+      function pnSyncBookingMemo(bookingNotice) {
+        var memoField = document.getElementById('pnBookingMemo');
+        if (!memoField) return;
+        var currentValue = (memoField.value || '').trim();
+        var previousNotice = memoField.dataset.autoNotice || '';
+        var autoFilled = memoField.dataset.autoFilled === 'Y' || (!!previousNotice && currentValue === previousNotice);
+
+        if (!currentValue || autoFilled) {
+          memoField.value = bookingNotice;
+          currentValue = bookingNotice;
+        }
+
+        memoField.dataset.autoNotice = bookingNotice;
+        memoField.dataset.autoFilled = bookingNotice && currentValue === bookingNotice ? 'Y' : 'N';
+      }
+
+      function pnSyncBookingConfigFromCategory() {
+        var categorySelect = document.getElementById('pnCategory');
+        if (!categorySelect) return;
+        var selectedOption = categorySelect.options[categorySelect.selectedIndex];
+        var qty = selectedOption ? (selectedOption.getAttribute('data-default-adult-qty') || '') : '';
+        var lockYn = selectedOption ? (selectedOption.getAttribute('data-lock-adult-qty-yn') || 'N') : 'N';
+        var useChildYn = selectedOption ? (selectedOption.getAttribute('data-use-child-yn') || 'Y') : 'Y';
+        var useInfantYn = selectedOption ? (selectedOption.getAttribute('data-use-infant-yn') || 'Y') : 'Y';
+        var useDisabledYn = selectedOption ? (selectedOption.getAttribute('data-use-disabled-yn') || 'N') : 'N';
+        var bookingNotice = selectedOption ? (selectedOption.getAttribute('data-booking-notice') || '') : '';
+
+        document.getElementById('pnBookingAdultQty').value = qty;
+        document.getElementById('pnBookingAdultLock').value = qty ? (lockYn === 'Y' ? '예' : '아니오') : '';
+        document.getElementById('pnBookingRuleHint').textContent = qty
+          ? '카테고리 예약 규칙을 따릅니다.'
+          : '카테고리를 선택하면 기본 인원 규칙이 표시됩니다.';
+
+        pnToggleBookingRow('child', useChildYn !== 'N');
+        pnToggleBookingRow('infant', useInfantYn !== 'N');
+        pnToggleBookingRow('disabled', useDisabledYn === 'Y');
+
+        pnSyncBookingMemo(bookingNotice);
+      }
+
+      function pnNormalizeBookingOptions() {
+        [
+          { key: 'option1', code: 'adult', fixedName: '성인' },
+          { key: 'option2', code: 'child', fixedName: '아동' },
+          { key: 'option3', code: 'infant', fixedName: '유아' },
+          { key: 'option4', code: 'disabled', fixedName: '장애인' }
+        ].forEach(function(item) {
+          var nameInput = document.querySelector('input[name="' + item.key + 'Name"]');
+          var descInput = document.querySelector('input[name="' + item.key + 'Desc"]');
+          var regularInput = document.querySelector('input[name="' + item.key + 'RegularPrice"]');
+          var saleInput = document.querySelector('input[name="' + item.key + 'SalePrice"]');
+          var visible = item.code === 'adult' ? true : pnBookingRowVisible(item.code);
+          var hasValue = [descInput, regularInput, saleInput].some(function(input) {
+            return input && String(input.value || '').trim() !== '';
+          });
+
+          if (!visible) {
+            if (descInput) descInput.value = '';
+            if (regularInput) regularInput.value = '';
+            if (saleInput) saleInput.value = '';
+            if (nameInput) nameInput.value = '';
+            return;
+          }
+
+          if (nameInput) {
+            nameInput.value = hasValue ? item.fixedName : '';
+          }
+        });
+      }
+
+      var pnCategorySelect = document.getElementById('pnCategory');
+      if (pnCategorySelect) pnCategorySelect.addEventListener('change', pnSyncBookingConfigFromCategory);
+
+      var pnBookingMemo = document.getElementById('pnBookingMemo');
+      if (pnBookingMemo) {
+        pnBookingMemo.addEventListener('input', function() {
+          var currentValue = (this.value || '').trim();
+          var autoNotice = this.dataset.autoNotice || '';
+          this.dataset.autoFilled = currentValue && currentValue !== autoNotice ? 'N' : (autoNotice && currentValue === autoNotice ? 'Y' : 'N');
+        });
+      }
+
+      /* closeMemo를 hidden에 동기화 */
+      var closeMemoInput = document.getElementById('pnCloseMemo');
+      if (closeMemoInput) closeMemoInput.addEventListener('input', function() {
+        document.getElementById('pnCloseMemoHidden').value = this.value;
+      });
+
+      var pnEditSaleStartInput = document.querySelector('input[name="saleStartDate"]');
+      if (pnEditSaleStartInput) pnEditSaleStartInput.addEventListener('input', pnCheckDateStatus);
+      var pnEditSaleEndInput = document.querySelector('input[name="saleEndDate"]');
+      if (pnEditSaleEndInput) pnEditSaleEndInput.addEventListener('input', pnCheckDateStatus);
+
+      function pnCheckDateStatus() {
+        var today = pnTodayStart();
+        var startInput = document.querySelector('input[name="saleStartDate"]');
+        var endInput = document.querySelector('input[name="saleEndDate"]');
+        var startDate = pnParseDateOnly(startInput ? startInput.value : '');
+        var endDate = pnParseDateOnly(endInput ? endInput.value : '');
+        var statusHidden = document.getElementById('pnStatusHidden');
+        var currentStatus = statusHidden ? statusHidden.value : '';
+
+        /* 판매일시중지 또는 수동마감(완판/기타)은 건드리지 않음 */
+        if (currentStatus === '판매일시중지') return;
+        var reason = document.getElementById('pnCloseReasonHidden');
+        if (currentStatus === '판매마감' && reason && reason.value !== '기간만료' && reason.value !== '') return;
+
+        /* 종료일 과거 → 기간만료 안내 */
+        if (endDate && endDate.getTime() < today.getTime()) {
+          statusHidden.value = '판매마감';
+          document.getElementById('pnCloseReasonHidden').value = '기간만료';
+          document.getElementById('pnStatusLabel').textContent = '판매마감 (기간만료)';
+          var visN = document.querySelector('input[name="visible"][value="N"]');
+          if (visN) visN.checked = true;
+          document.querySelectorAll('.pn-status-actions').forEach(function(el) { el.style.display = 'none'; });
+          pnShowToast('판매 종료일이 경과하여 판매마감(기간만료)으로 전환됩니다.');
+          return;
+        }
+
+        /* 시작일 미래 → 판매대기 안내 */
+        if (startDate && startDate.getTime() > today.getTime()) {
+          statusHidden.value = '판매대기';
+          document.getElementById('pnCloseReasonHidden').value = '';
+          document.getElementById('pnStatusLabel').textContent = '판매대기';
+          var visN2 = document.querySelector('input[name="visible"][value="N"]');
+          if (visN2) visN2.checked = true;
+          document.querySelectorAll('.pn-status-actions').forEach(function(el) { el.style.display = 'none'; });
+          pnShowToast('판매시작일이 아직 도래하지 않아 판매대기로 전환됩니다.');
+          return;
+        }
+
+        /* 시작일 오늘 이전 + 종료일 미래 → 판매중 복원 (기간만료였던 것도) */
+        if (currentStatus === '판매대기' || (currentStatus === '판매마감' && reason && reason.value === '기간만료')) {
+          statusHidden.value = '판매중';
+          document.getElementById('pnCloseReasonHidden').value = '';
+          document.getElementById('pnCloseMemoHidden').value = '';
+          document.getElementById('pnStatusLabel').textContent = '판매중';
+          var visY = document.querySelector('input[name="visible"][value="Y"]');
+          if (visY) visY.checked = true;
+          document.querySelectorAll('.pn-status-actions').forEach(function(el) { el.style.display = 'none'; });
+          pnShowToast('판매기간에 따라 판매중으로 전환됩니다.');
+        }
+      }
+
+      function pnShowToast(msg) {
+        var t = document.getElementById('pnToast');
+        if (!t) { t = document.createElement('div'); t.id = 'pnToast'; t.className = 'pn-toast'; document.body.appendChild(t); }
+        t.textContent = msg; t.classList.add('pn-toast--show');
+        setTimeout(function() { t.classList.remove('pn-toast--show'); }, 4000);
+      }
+
+      /* 기존 출발일 로드 */
+      (function() {
+        var productId = document.querySelector('input[name="productId"]').value;
+        if (!productId) return;
+        fetch('/admin/product-departures?productId=' + productId)
+          .then(function(r) { return r.json(); })
+          .then(function(data) {
+            if (Array.isArray(data) && data.length > 0) {
+              var firstTime = data[0].departure_time || '';
+              if (firstTime) {
+                document.getElementById('depTimeSelect').value = firstTime;
+              } else {
+                document.getElementById('depTimeTbd').checked = true;
+                document.getElementById('depTimeSelect').disabled = true;
+                document.getElementById('depTimeSelect').style.opacity = '0.4';
+              }
+              data.forEach(function(d) {
+                depList.push({
+                  departureDate: d.departure_date,
+                  departureTime: d.departure_time || '',
+                  minSeats: d.min_seats || 10,
+                  maxSeats: d.max_seats || 20,
+                  status: d.status || '예약가능',
+                  reservedSeats: d.reserved_seats || 0
+                });
+              });
+              depRender();
+            }
+          })
+          .catch(function() {});
+      })();
+
+      pnSyncBookingConfigFromCategory();
+    </script>
+  </body>
+</html>

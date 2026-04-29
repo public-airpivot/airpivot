@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>상품관리 — AirPivot 관리자</title>
+    <link rel="stylesheet" href="/admin/css/index.css?v=20260405-5" />
+    <link rel="stylesheet" href="/admin/css/product.css?v=20260407-1" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+
+        <div class="product-shell">
+          <div class="product-tabs">
+            <a class="product-tab"
+               th:classappend="${currentTab == 'general'} ? ' product-tab--active'"
+               th:href="@{/admin/product(tab='general', category=${currentCategory}, status=${currentStatus != null ? currentStatus : 'ALL'}, closeReason=${currentStatus == '판매마감' ? currentCloseReason : null}, keyword=${searchKeyword}, sort=${currentSort}, includeHidden=${includeHidden}, visibleOnly=${visibleOnly})}">
+              일반상품
+            </a>
+            <a class="product-tab"
+               th:classappend="${currentTab == 'expiring'} ? ' product-tab--active'"
+               th:href="@{/admin/product(tab='expiring', category=${currentCategory}, expiringDays=${currentExpiringDays}, keyword=${searchKeyword})}">
+              기간만료 임박상품
+            </a>
+          </div>
+
+          <!-- ===== 일반상품 필터 ===== -->
+          <div class="product-filter-panel" th:if="${currentTab == 'general'}">
+            <div class="product-filter-block">
+              <p class="product-filter-heading">카테고리</p>
+              <div class="product-chip-row">
+                <a class="product-chip"
+                   th:classappend="${currentCategory == null} ? ' product-chip--active'"
+                   th:href="@{/admin/product(tab='general', status=${currentStatus != null ? currentStatus : 'ALL'}, closeReason=${currentStatus == '판매마감' ? currentCloseReason : null}, keyword=${searchKeyword}, sort=${currentSort}, includeHidden=${includeHidden}, visibleOnly=${visibleOnly})}"
+                   style="text-decoration:none;">전체</a>
+                <a th:each="c : ${categories}" class="product-chip"
+                   th:classappend="${c['category_name'] == currentCategory} ? ' product-chip--active'"
+                   th:href="@{/admin/product(tab='general', category=${c['category_name']}, status=${currentStatus != null ? currentStatus : 'ALL'}, closeReason=${currentStatus == '판매마감' ? currentCloseReason : null}, keyword=${searchKeyword}, sort=${currentSort}, includeHidden=${includeHidden}, visibleOnly=${visibleOnly})}"
+                   th:text="${c['category_name']}" style="text-decoration:none;"></a>
+              </div>
+            </div>
+
+            <div class="product-filter-block">
+              <p class="product-filter-heading">지역구분</p>
+              <div class="product-chip-row">
+                <a class="product-chip"
+                   th:classappend="${currentRegion == null} ? ' product-chip--active'"
+                   th:href="@{/admin/product(tab='general', category=${currentCategory}, status=${currentStatus != null ? currentStatus : 'ALL'}, closeReason=${currentStatus == '판매마감' ? currentCloseReason : null}, keyword=${searchKeyword}, sort=${currentSort}, includeHidden=${includeHidden}, visibleOnly=${visibleOnly})}"
+                   style="text-decoration:none;">전체</a>
+                <a th:each="r : ${regions}" class="product-chip"
+                   th:classappend="${r['region_name'] == currentRegion} ? ' product-chip--active'"
+                   th:href="@{/admin/product(tab='general', category=${currentCategory}, region=${r['region_name']}, status=${currentStatus != null ? currentStatus : 'ALL'}, closeReason=${currentStatus == '판매마감' ? currentCloseReason : null}, keyword=${searchKeyword}, sort=${currentSort}, includeHidden=${includeHidden}, visibleOnly=${visibleOnly})}"
+                   th:text="${r['region_name']}" style="text-decoration:none;"></a>
+              </div>
+            </div>
+
+            <div class="product-filter-block product-filter-block--bordered">
+              <p class="product-filter-heading">검색</p>
+              <form class="product-search-row" method="get" th:action="@{/admin/product}">
+                <input type="hidden" name="tab" value="general" />
+                <input type="hidden" name="status" th:value="${currentStatus != null ? currentStatus : 'ALL'}" />
+                <input type="hidden" name="closeReason" th:if="${currentCloseReason != null}" th:value="${currentCloseReason}" />
+                <input type="hidden" name="category" th:if="${currentCategory != null}" th:value="${currentCategory}" />
+                <input type="hidden" name="region" th:if="${currentRegion != null}" th:value="${currentRegion}" />
+                <input type="hidden" name="sort" th:value="${currentSort}" />
+                <input type="hidden" name="includeHidden" th:value="${includeHidden}" />
+                <input type="hidden" name="visibleOnly" th:if="${visibleOnly != null}" th:value="${visibleOnly}" />
+                <input type="search" name="keyword" class="product-search-input"
+                       placeholder="상품명, 검색어로 찾기" autocomplete="off" th:value="${searchKeyword}" />
+                <div class="product-search-actions">
+                  <button type="submit" class="product-search-btn">
+                    <svg class="product-search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                    </svg>검색
+                  </button>
+                  <a class="product-search-reset"
+                     th:href="@{/admin/product(tab='general', status=${currentStatus != null ? currentStatus : 'ALL'}, closeReason=${currentStatus == '판매마감' ? currentCloseReason : null}, category=${currentCategory}, sort=${currentSort}, includeHidden=${includeHidden}, visibleOnly=${visibleOnly})}">
+                    초기화
+                  </a>
+                </div>
+              </form>
+            </div>
+
+            <div class="product-filter-block product-filter-block--bordered product-filter-block--last">
+              <p class="product-filter-heading">판매상태</p>
+              <div class="product-chip-row">
+                <a class="product-chip" th:classappend="${currentStatus == null} ? ' product-chip--active'"
+                   th:href="@{/admin/product(tab='general', status='ALL', category=${currentCategory}, keyword=${searchKeyword}, sort=${currentSort}, includeHidden=${includeHidden}, visibleOnly=${visibleOnly})}"
+                   style="text-decoration:none;">
+                  전체 <span class="product-badge product-badge--muted" th:text="${counts['total'] != null ? counts['total'] : 0}">0</span>
+                </a>
+                <a class="product-chip" th:classappend="${currentStatus == '판매대기'} ? ' product-chip--active'"
+                   th:href="@{/admin/product(tab='general', status='판매대기', category=${currentCategory}, keyword=${searchKeyword}, sort=${currentSort}, includeHidden=${includeHidden}, visibleOnly=${visibleOnly})}"
+                   style="text-decoration:none;">
+                  판매대기 <span class="product-badge product-badge--muted" th:text="${counts['waiting'] != null ? counts['waiting'] : 0}">0</span>
+                </a>
+                <a class="product-chip" th:classappend="${currentStatus == '판매중'} ? ' product-chip--active'"
+                   th:href="@{/admin/product(tab='general', status='판매중', category=${currentCategory}, keyword=${searchKeyword}, sort=${currentSort}, includeHidden=${includeHidden}, visibleOnly=${visibleOnly})}"
+                   style="text-decoration:none;">
+                  판매중 <span class="product-badge product-badge--muted" th:text="${counts['selling'] != null ? counts['selling'] : 0}">0</span>
+                </a>
+                <a class="product-chip" th:classappend="${currentStatus == '판매일시중지'} ? ' product-chip--active'"
+                   th:href="@{/admin/product(tab='general', status='판매일시중지', category=${currentCategory}, keyword=${searchKeyword}, sort=${currentSort}, includeHidden=${includeHidden}, visibleOnly=${visibleOnly})}"
+                   style="text-decoration:none;">
+                  판매일시중지 <span class="product-badge product-badge--muted" th:text="${counts['stopped'] != null ? counts['stopped'] : 0}">0</span>
+                </a>
+                <a class="product-chip" th:classappend="${currentStatus == '판매마감'} ? ' product-chip--active'"
+                   th:href="@{/admin/product(tab='general', status='판매마감', closeReason=${currentCloseReason}, category=${currentCategory}, keyword=${searchKeyword}, sort=${currentSort}, includeHidden=${includeHidden}, visibleOnly=${visibleOnly})}"
+                   style="text-decoration:none;">
+                  판매마감 <span class="product-badge product-badge--muted" th:text="${counts['closed'] != null ? counts['closed'] : 0}">0</span>
+                </a>
+              </div>
+              <div class="product-subfilter-row" th:if="${currentStatus == '판매마감'}">
+                <label class="product-subfilter-label" for="closeReasonFilter">마감사유</label>
+                <select id="closeReasonFilter" class="product-sort-select product-sort-select--narrow">
+                  <option value="ALL" th:selected="${currentCloseReason == null}">전체보기</option>
+                  <option value="기간만료" th:selected="${currentCloseReason == '기간만료'}">기간만료만 보기</option>
+                  <option value="완판" th:selected="${currentCloseReason == '완판'}">완판만 보기</option>
+                  <option value="기타" th:selected="${currentCloseReason == '기타'}">기타만 보기</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===== 기간만료 임박 필터 ===== -->
+          <div class="product-filter-panel product-filter-panel--expiring" th:if="${currentTab == 'expiring'}">
+            <div class="product-filter-block">
+              <p class="product-filter-heading">카테고리</p>
+              <div class="product-chip-row">
+                <a class="product-chip" th:classappend="${currentCategory == null} ? ' product-chip--active'"
+                   th:href="@{/admin/product(tab='expiring', region=${currentRegion}, expiringDays=${currentExpiringDays}, keyword=${searchKeyword})}"
+                   style="text-decoration:none;">전체</a>
+                <a th:each="c : ${categories}" class="product-chip"
+                   th:classappend="${c['category_name'] == currentCategory} ? ' product-chip--active'"
+                   th:href="@{/admin/product(tab='expiring', category=${c['category_name']}, region=${currentRegion}, expiringDays=${currentExpiringDays}, keyword=${searchKeyword})}"
+                   th:text="${c['category_name']}" style="text-decoration:none;"></a>
+              </div>
+            </div>
+            <div class="product-filter-block">
+              <p class="product-filter-heading">지역구분</p>
+              <div class="product-chip-row">
+                <a class="product-chip" th:classappend="${currentRegion == null} ? ' product-chip--active'"
+                   th:href="@{/admin/product(tab='expiring', category=${currentCategory}, expiringDays=${currentExpiringDays}, keyword=${searchKeyword})}"
+                   style="text-decoration:none;">전체</a>
+                <a th:each="r : ${regions}" class="product-chip"
+                   th:classappend="${r['region_name'] == currentRegion} ? ' product-chip--active'"
+                   th:href="@{/admin/product(tab='expiring', category=${currentCategory}, region=${r['region_name']}, expiringDays=${currentExpiringDays}, keyword=${searchKeyword})}"
+                   th:text="${r['region_name']}" style="text-decoration:none;"></a>
+              </div>
+            </div>
+            <div class="product-filter-block product-filter-block--bordered">
+              <p class="product-filter-heading">검색</p>
+              <form class="product-search-row" method="get" th:action="@{/admin/product}">
+                <input type="hidden" name="tab" value="expiring" />
+                <input type="hidden" name="expiringDays" th:value="${currentExpiringDays}" />
+                <input type="hidden" name="category" th:if="${currentCategory != null}" th:value="${currentCategory}" />
+                <input type="hidden" name="region" th:if="${currentRegion != null}" th:value="${currentRegion}" />
+                <input type="hidden" name="sort" th:value="${currentSort}" />
+                <input type="hidden" name="includeHidden" th:value="${includeHidden}" />
+                <input type="hidden" name="visibleOnly" th:if="${visibleOnly != null}" th:value="${visibleOnly}" />
+                <input type="search" name="keyword" class="product-search-input"
+                       placeholder="상품명, 검색어로 찾기" autocomplete="off" th:value="${searchKeyword}" />
+                <div class="product-search-actions">
+                  <button type="submit" class="product-search-btn">
+                    <svg class="product-search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                    </svg>검색
+                  </button>
+                  <a class="product-search-reset"
+                     th:href="@{/admin/product(tab='expiring', expiringDays=${currentExpiringDays}, category=${currentCategory}, region=${currentRegion}, sort=${currentSort}, includeHidden=${includeHidden}, visibleOnly=${visibleOnly})}">
+                    초기화
+                  </a>
+                </div>
+              </form>
+            </div>
+            <div class="product-filter-block product-filter-block--bordered product-filter-block--last">
+              <p class="product-filter-heading">만료 예정</p>
+              <div class="product-chip-row product-chip-row--expiring">
+                <a class="product-chip product-chip--expiring" th:classappend="${currentExpiringDays == 15} ? ' product-chip--active'"
+                   th:href="@{/admin/product(tab='expiring', expiringDays=15, category=${currentCategory}, region=${currentRegion}, keyword=${searchKeyword})}" style="text-decoration:none;">
+                  15일 이내 <span class="product-badge" th:classappend="${currentExpiringDays == 15} ? ' product-badge--expiring-active' : ' product-badge--expiring-muted'" th:text="${counts['expiring15'] != null ? counts['expiring15'] : 0}">0</span>
+                </a>
+                <a class="product-chip product-chip--expiring" th:classappend="${currentExpiringDays == 30} ? ' product-chip--active'"
+                   th:href="@{/admin/product(tab='expiring', expiringDays=30, category=${currentCategory}, region=${currentRegion}, keyword=${searchKeyword})}" style="text-decoration:none;">
+                  30일 이내 <span class="product-badge" th:classappend="${currentExpiringDays == 30} ? ' product-badge--expiring-active' : ' product-badge--expiring-muted'" th:text="${counts['expiring30'] != null ? counts['expiring30'] : 0}">0</span>
+                </a>
+                <a class="product-chip product-chip--expiring" th:classappend="${currentExpiringDays == 60} ? ' product-chip--active'"
+                   th:href="@{/admin/product(tab='expiring', expiringDays=60, category=${currentCategory}, region=${currentRegion}, keyword=${searchKeyword})}" style="text-decoration:none;">
+                  60일 이내 <span class="product-badge" th:classappend="${currentExpiringDays == 60} ? ' product-badge--expiring-active' : ' product-badge--expiring-muted'" th:text="${counts['expiring60'] != null ? counts['expiring60'] : 0}">0</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== 상품 리스트 ===== -->
+        <section class="product-list-section">
+          <div class="product-list-head">
+            <div>
+              <h3 class="product-list-title" th:text="${currentTab == 'expiring'} ? '기간만료 임박 상품 리스트' : '상품 리스트'">상품 리스트</h3>
+              <p class="product-list-summary" th:text="${'총 ' + totalCount + '건'}">총 0건</p>
+            </div>
+            <div class="product-list-actions">
+              <select id="visibleFilter" class="product-sort-select">
+                <option value="visible" th:selected="${!includeHidden and visibleOnly != 'hidden'}">숨김 제외</option>
+                <option value="all" th:selected="${includeHidden and visibleOnly != 'hidden'}">숨김 포함</option>
+                <option value="hidden" th:selected="${visibleOnly == 'hidden'}">숨김만 보기</option>
+              </select>
+              <select id="sortSelect" class="product-sort-select">
+                <option value="latest" th:selected="${currentSort == 'latest'}">최근 등록순</option>
+                <option value="updated" th:selected="${currentSort == 'updated'}">최근 수정순</option>
+                <option value="deadline" th:selected="${currentSort == 'deadline'}">마감일 임박순</option>
+                <option value="name" th:selected="${currentSort == 'name'}">상품명순</option>
+                <option value="price_desc" th:selected="${currentSort == 'price_desc'}">가격 높은순</option>
+                <option value="price_asc" th:selected="${currentSort == 'price_asc'}">가격 낮은순</option>
+              </select>
+              <a href="/admin/product-new" class="product-add-btn">상품추가</a>
+            </div>
+          </div>
+
+          <div class="product-table-wrap">
+            <table class="product-table">
+              <thead>
+                <tr>
+                  <th class="product-col-product">상품</th>
+                  <th style="width:165px;">판매기간</th>
+                  <th style="width:90px;">판매상태</th>
+                  <th style="width:90px;">노출</th>
+                  <th style="width:120px;">등록일시</th>
+                  <th style="width:120px;">수정일시</th>
+                  <th style="width:104px;"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="p : ${products}"
+                    th:classappend="${p['visible'] == 'N'} ? 'product-row--hidden'"
+                    th:data-id="${p['product_id']}" style="cursor:pointer;"
+                    onclick="location.href='/admin/product-view?id='+this.dataset.id">
+                  <td>
+                    <div class="product-cell">
+                      <span class="product-thumb" aria-hidden="true"
+                            th:if="${p['thumbnail'] != null and #strings.length(p['thumbnail']) > 0}">
+                        <img th:src="${p['thumbnail']}">
+                      </span>
+                      <div class="product-cell-main">
+                        <div class="product-cell-headline">
+                          <span class="product-cell-title" th:text="${p['name']}"></span>
+                        </div>
+                        <div class="product-cell-tags">
+                          <span class="product-cell-tag" th:text="${p['category_name']}"></span>
+                          <span class="product-cell-tag" th:if="${p['region_name']}" th:text="${p['region_name']}"></span>
+                          <span class="product-cell-tag product-cell-tag--md" th:if="${p['recommended']}">MD추천중</span>
+                        </div>
+                        <div class="product-cell-subtitle" th:if="${p['subtitle']}" th:text="${p['subtitle']}"></div>
+                        <div class="product-cell-price" th:if="${p['option1_sale_price'] != null or p['option1_regular_price'] != null}">
+                          <span th:if="${p['option1_name'] != null}" th:text="${p['option1_name'] + ' ₩' + #numbers.formatInteger(p['option1_sale_price'] != null ? p['option1_sale_price'] : p['option1_regular_price'], 1, 'COMMA')}"></span>
+                          <span th:if="${p['option2_name'] != null and (p['option2_sale_price'] != null or p['option2_regular_price'] != null)}" th:text="${' / ' + p['option2_name'] + ' ₩' + #numbers.formatInteger(p['option2_sale_price'] != null ? p['option2_sale_price'] : p['option2_regular_price'], 1, 'COMMA')}"></span>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="product-date-cell" style="white-space:nowrap; font-size:12px;">
+                    <span th:if="${p['sale_start_date'] != null or p['sale_end_date'] != null}"
+                          th:text="${(p['sale_start_date'] != null ? p['sale_start_date'] : '?') + ' ~ ' + (p['sale_end_date'] != null ? p['sale_end_date'] : '?')}"></span>
+                    <span th:if="${p['sale_start_date'] == null and p['sale_end_date'] == null}" style="color:#9ca3af;">미설정</span>
+                  </td>
+                  <td onclick="event.stopPropagation();">
+                    <div class="product-status-wrap" th:data-id="${p['product_id']}" th:data-status="${p['status']}" th:data-close-reason="${p['close_reason'] != null ? p['close_reason'] : ''}">
+                      <button type="button" class="product-status-chip" aria-haspopup="menu" aria-expanded="false"
+                              th:classappend="${p['status'] == '판매중' ? ' product-status-chip--selling' : (p['status'] == '판매대기' ? ' product-status-chip--waiting' : (p['status'] == '판매일시중지' ? ' product-status-chip--stopped' : ' product-status-chip--closed'))}">
+                        <span th:text="${p['status']}"></span>
+                        <span class="product-status-reason" th:if="${p['close_reason'] != null}" th:text="${'(' + (p['close_reason'] == '수동마감' ? '기타' : p['close_reason']) + ')'}"></span>
+                      </button>
+                    </div>
+                  </td>
+                  <td onclick="event.stopPropagation();" style="text-align:center;">
+                    <button type="button" class="product-visible-toggle"
+                            th:data-id="${p['product_id']}"
+                            th:data-visible="${p['visible']}"
+                            th:data-recommended="${p['recommended']}"
+                            th:title="${p['visible'] == 'N' ? '숨김 (클릭하여 표시)' : '표시 (클릭하여 숨김)'}">
+                      <!-- 표시 아이콘 -->
+                      <svg th:if="${p['visible'] != 'N'}" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                           fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                      </svg>
+                      <!-- 숨김 아이콘 -->
+                      <svg th:if="${p['visible'] == 'N'}" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                           fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                        <line x1="1" y1="1" x2="23" y2="23"/>
+                      </svg>
+                    </button>
+                    <span class="product-auto-reason product-auto-reason--manual-show"
+                          th:if="${p['visible'] == 'Y' and (p['status'] == '판매대기' or (p['status'] == '판매마감' and p['close_reason'] == '기간만료'))}">수동 노출</span>
+                    <span class="product-auto-reason product-auto-reason--manual-hide"
+                          th:if="${p['visible'] == 'N' and p['status'] == '판매중'}">수동 숨김</span>
+                  </td>
+                  <td class="product-date-cell"
+                      th:with="createdDateTime=${p['created_at'] != null ? #strings.replace(p['created_at'].toString(), 'T', ' ') : null}">
+                    <span class="product-date-block" th:if="${createdDateTime != null}">
+                      <span class="product-date-line"
+                            th:text="${#strings.length(createdDateTime) >= 10 ? #strings.substring(createdDateTime, 0, 10) : createdDateTime}">
+                        2026-03-31
+                      </span>
+                      <span class="product-date-line product-date-line--time"
+                            th:text="${#strings.length(createdDateTime) >= 16 ? #strings.substring(createdDateTime, 11, 16) : '-'}">
+                        12:00
+                      </span>
+                    </span>
+                    <span class="product-date-block product-date-block--empty" th:if="${createdDateTime == null}">-</span>
+                  </td>
+                  <td class="product-date-cell"
+                      th:with="updatedDateTime=${(p['updated_at'] != null ? p['updated_at'] : p['created_at']) != null ? #strings.replace((p['updated_at'] != null ? p['updated_at'] : p['created_at']).toString(), 'T', ' ') : null}">
+                    <span class="product-date-block" th:if="${updatedDateTime != null}">
+                      <span class="product-date-line"
+                            th:text="${#strings.length(updatedDateTime) >= 10 ? #strings.substring(updatedDateTime, 0, 10) : updatedDateTime}">
+                        2026-03-31
+                      </span>
+                      <span class="product-date-line product-date-line--time"
+                            th:text="${#strings.length(updatedDateTime) >= 16 ? #strings.substring(updatedDateTime, 11, 16) : '-'}">
+                        12:00
+                      </span>
+                    </span>
+                    <span class="product-date-block product-date-block--empty" th:if="${updatedDateTime == null}">-</span>
+                  </td>
+                  <td onclick="event.stopPropagation();" class="product-actions-cell">
+                    <div class="product-actions-wrap">
+                      <button type="button" class="product-icon-btn product-icon-btn--copy" title="복사하기" aria-label="복사하기" th:data-id="${p['product_id']}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                          <rect x="8" y="8" width="12" height="12" rx="2" ry="2"></rect>
+                          <path d="M6 16H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                      </button>
+                      <a class="product-icon-btn product-icon-btn--edit" title="수정"
+                         th:href="@{/admin/product-edit(id=${p['product_id']})}" style="text-decoration:none;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                        </svg>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(products)}">
+                  <td colspan="7" style="text-align:center; padding:40px 0; color:#999;">조건에 맞는 상품이 없습니다.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="product-pagination" th:if="${totalPages > 0}"
+               th:with="blockSize=5, blockNum=${(currentPage - 1) / blockSize}, blockStart=${blockNum * blockSize + 1}, blockEnd=${blockStart + blockSize - 1 > totalPages ? totalPages : blockStart + blockSize - 1}">
+            <a th:if="${blockStart > 1}"
+               th:href="@{/admin/product(page=${blockStart - 1}, tab=${currentTab}, status=${currentTab == 'general' ? (currentStatus != null ? currentStatus : 'ALL') : null}, closeReason=${currentTab == 'general' ? currentCloseReason : null}, category=${currentCategory}, keyword=${searchKeyword}, expiringDays=${currentTab == 'expiring' ? currentExpiringDays : null}, sort=${currentSort}, includeHidden=${includeHidden}, visibleOnly=${visibleOnly})}"
+               class="product-btn-primary" style="text-decoration:none;">이전</a>
+            <span th:each="i : ${#numbers.sequence(blockStart, blockEnd)}">
+              <a th:href="@{/admin/product(page=${i}, tab=${currentTab}, status=${currentTab == 'general' ? (currentStatus != null ? currentStatus : 'ALL') : null}, closeReason=${currentTab == 'general' ? currentCloseReason : null}, category=${currentCategory}, keyword=${searchKeyword}, expiringDays=${currentTab == 'expiring' ? currentExpiringDays : null}, sort=${currentSort}, includeHidden=${includeHidden}, visibleOnly=${visibleOnly})}"
+                 class="product-btn-primary" th:classappend="${i == currentPage} ? ' active'" th:text="${i}" style="text-decoration:none;"></a>
+            </span>
+            <a th:if="${blockEnd < totalPages}"
+               th:href="@{/admin/product(page=${blockEnd + 1}, tab=${currentTab}, status=${currentTab == 'general' ? (currentStatus != null ? currentStatus : 'ALL') : null}, closeReason=${currentTab == 'general' ? currentCloseReason : null}, category=${currentCategory}, keyword=${searchKeyword}, expiringDays=${currentTab == 'expiring' ? currentExpiringDays : null}, sort=${currentSort}, includeHidden=${includeHidden}, visibleOnly=${visibleOnly})}"
+               class="product-btn-primary" style="text-decoration:none;">다음</a>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="productStatusMenu" class="product-status-dropdown" role="menu" aria-hidden="true">
+      <button type="button" class="product-status-option" data-value="판매중" role="menuitem">판매중</button>
+      <button type="button" class="product-status-option" data-value="판매대기" role="menuitem">판매대기</button>
+      <button type="button" class="product-status-option" data-value="판매일시중지" role="menuitem">판매일시중지</button>
+      <hr class="product-status-divider" />
+      <button type="button" class="product-status-option" data-value="판매마감" data-reason="완판" role="menuitem">판매마감 (완판)</button>
+      <button type="button" class="product-status-option" data-value="판매마감" data-reason="기타" role="menuitem">판매마감 (기타)</button>
+      <hr class="product-status-divider" />
+      <button type="button" class="product-status-option" data-value="판매활성화" role="menuitem" style="color:#166534;font-weight:600;">판매 활성화</button>
+    </div>
+    <div id="toast" class="product-toast"></div>
+    <script th:inline="none" src="/admin/js/product.js?v=20260407-1"></script>
+  </body>
+</html>

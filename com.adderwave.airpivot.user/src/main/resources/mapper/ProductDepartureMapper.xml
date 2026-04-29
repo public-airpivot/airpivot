@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.adderwave.airpivot.user.mapper.ProductDepartureMapper">
+
+    <select id="findByProductId" resultType="com.adderwave.airpivot.user.dto.ProductDeparture">
+        SELECT DEPARTURE_ID, PRODUCT_ID, DEPARTURE_DATE, DEPARTURE_TIME, STATUS, MIN_SEATS, MAX_SEATS, RESERVED_SEATS, CREATED_AT, UPDATED_AT
+        FROM PRODUCT_DEPARTURE
+        WHERE PRODUCT_ID = #{productId}
+        ORDER BY DEPARTURE_DATE, DEPARTURE_TIME
+    </select>
+
+    <insert id="insert">
+        INSERT INTO PRODUCT_DEPARTURE (DEPARTURE_ID, PRODUCT_ID, DEPARTURE_DATE, DEPARTURE_TIME, STATUS, MIN_SEATS, MAX_SEATS, RESERVED_SEATS, CREATED_AT, UPDATED_AT)
+        VALUES (PRODUCT_DEPARTURE_SEQ.NEXTVAL, #{productId}, #{departureDate,jdbcType=DATE}, #{departureTime,jdbcType=VARCHAR}, #{status,jdbcType=VARCHAR}, #{minSeats,jdbcType=NUMERIC}, #{maxSeats,jdbcType=NUMERIC}, #{reservedSeats,jdbcType=NUMERIC}, SYSTIMESTAMP, SYSTIMESTAMP)
+    </insert>
+
+    <update id="update">
+        UPDATE PRODUCT_DEPARTURE SET
+            DEPARTURE_DATE = #{departureDate,jdbcType=DATE},
+            DEPARTURE_TIME = #{departureTime,jdbcType=VARCHAR},
+            STATUS = #{status,jdbcType=VARCHAR},
+            MIN_SEATS = #{minSeats,jdbcType=NUMERIC},
+            MAX_SEATS = #{maxSeats,jdbcType=NUMERIC},
+            RESERVED_SEATS = #{reservedSeats,jdbcType=NUMERIC},
+            UPDATED_AT = SYSTIMESTAMP
+        WHERE DEPARTURE_ID = #{departureId}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE PRODUCT_DEPARTURE SET STATUS = #{status,jdbcType=VARCHAR}, UPDATED_AT = SYSTIMESTAMP
+        WHERE DEPARTURE_ID = #{departureId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM PRODUCT_DEPARTURE WHERE DEPARTURE_ID = #{departureId}
+    </delete>
+
+    <delete id="deleteByProductId">
+        DELETE FROM PRODUCT_DEPARTURE WHERE PRODUCT_ID = #{productId} AND RESERVED_SEATS = 0
+    </delete>
+
+    <delete id="forceDeleteByProductId">
+        DELETE FROM PRODUCT_DEPARTURE WHERE PRODUCT_ID = #{productId}
+    </delete>
+
+    <select id="countReservedByProductId" resultType="int">
+        SELECT COUNT(*) FROM PRODUCT_DEPARTURE WHERE PRODUCT_ID = #{productId} AND RESERVED_SEATS > 0
+    </select>
+
+    <select id="findById" resultType="com.adderwave.airpivot.user.dto.ProductDeparture">
+        SELECT DEPARTURE_ID, PRODUCT_ID, DEPARTURE_DATE, DEPARTURE_TIME, STATUS, MIN_SEATS, MAX_SEATS, RESERVED_SEATS, CREATED_AT, UPDATED_AT
+        FROM PRODUCT_DEPARTURE WHERE DEPARTURE_ID = #{departureId}
+    </select>
+
+    <update id="reserveSeats">
+        UPDATE PRODUCT_DEPARTURE SET
+            RESERVED_SEATS = RESERVED_SEATS + #{count},
+            STATUS = CASE WHEN RESERVED_SEATS + #{count} >= MAX_SEATS THEN '매진' ELSE STATUS END,
+            UPDATED_AT = SYSTIMESTAMP
+        WHERE DEPARTURE_ID = #{departureId}
+          AND STATUS = '예약가능'
+          AND RESERVED_SEATS + #{count} <![CDATA[<=]]> MAX_SEATS
+    </update>
+
+    <update id="cancelReserveSeats">
+        UPDATE PRODUCT_DEPARTURE SET
+            RESERVED_SEATS = RESERVED_SEATS - #{count},
+            STATUS = CASE WHEN STATUS = '매진' THEN '예약가능' ELSE STATUS END,
+            UPDATED_AT = SYSTIMESTAMP
+        WHERE DEPARTURE_ID = #{departureId}
+          AND RESERVED_SEATS >= #{count}
+    </update>
+
+</mapper>

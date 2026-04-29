@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>배너 등록 — AirPivot 관리자</title>
+    <link rel="stylesheet" href="./css/index.css" />
+    <link rel="stylesheet" href="./css/product_new.css" />
+    <link rel="stylesheet" href="./css/banner.css" />
+    <link rel="stylesheet" href="./css/fl_banner.css" /> 
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+        <p class="pn-page-title">메인 상단 롤링 배너를 새롭게 등록할 수 있습니다.</p>
+
+        <form id="frm" enctype="multipart/form-data">
+        <input type="hidden" name="BTYPE" value="MAIN"/>
+          <section class="bn-panel">
+            <div class="bn-layout">
+              <div class="bn-col bn-col--visual">
+                <div class="bn-visual-head">
+                  <span class="bn-visual-title">배너이미지 <span class="bn-req">*</span></span>
+                  <span class="bn-visual-hint">
+                    <span class="bn-info" title="권장 이미지 규격" aria-hidden="true">
+                      <svg class="bn-info-icon" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.2" />
+                        <path d="M8 11V10M8 4.5v3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+                      </svg>
+                    </span>
+                    <span class="bn-visual-hint-text">추천크기 : 1,920px × 500px 이상</span>
+                  </span>
+                </div>
+                
+                <div class="adbn-add-col--img" style="margin-top: 12px;">
+                  <div class="adbn-file-frame" aria-hidden="true" style="padding: 60px 0; text-align: center; border: 2px dashed #ddd; cursor: pointer; background: #fafafa;" onclick="document.getElementById('bannerImage').click();">
+                    이미지 파일을 선택해 주세요
+                  </div>
+                  <input id="bannerImage" name="file" class="adbn-file" type="file" accept="image/*" style="display: none;" />
+                </div>
+              </div>
+
+              <div class="bn-col bn-col--form">
+                <label class="bn-field bn-field--stack">
+                  <span class="bn-field-cap">작은글자</span>
+                  <textarea class="bn-textarea" name="BSMALL" rows="3" placeholder="예: 인생샷 남기기 원데이투어"></textarea>
+                </label>
+
+                <label class="bn-field bn-field--stack">
+                  <span class="bn-field-cap">큰글자</span>
+                  <textarea class="bn-textarea bn-textarea--hero" name="BLARGE" rows="2" placeholder="예: 가장 좋은 계절에 느끼는 제주"></textarea>
+                </label>
+
+                <div class="bn-split">
+                  <label class="bn-field bn-field--stack bn-field--grow">
+                    <span class="bn-field-cap">URL <span class="bn-req">*</span></span>
+                    <input class="bn-input" type="text" name="BURL" placeholder="http://" required />
+                  </label>
+                  <label class="bn-field bn-field--stack bn-field--target">
+                    <span class="bn-field-cap">링크위치</span>
+                    <span class="bn-select-wrap">
+                      <select class="bn-select" name="BTARGET">
+                        <option value="_self">현재창</option>
+                        <option value="_blank">새창</option>
+                      </select>
+                    </span>
+                  </label>
+                </div>
+
+                <div class="bn-field bn-field--stack" style="margin-top: 20px;">
+                  <span class="bn-field-cap">노출여부</span>
+                  <div style="display: flex; gap: 24px; padding-top: 8px;">
+                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                      <input type="radio" name="BUSE" value="Y" checked /> 
+                      <span>노출</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                      <input type="radio" name="BUSE" value="N" /> 
+                      <span>비노출</span>
+                    </label>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </section>
+
+          <div class="bn-toolbar">
+            <button type="button" id="submitBtn" class="pn-btn pn-btn--primary">롤링 배너 등록</button>
+          </div>
+        </form>
+      </main>
+    </div>
+  </body>
+  <script>
+  const fileInput = document.getElementById('bannerImage');
+  const fileFrame = document.querySelector('.adbn-file-frame');
+
+  fileInput.addEventListener('change', function(e) {
+    if (this.files && this.files[0]) {
+      const file = this.files[0];
+      
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        fileFrame.innerHTML = `<img src="${event.target.result}" alt="배너 미리보기" style="max-width: 100%; max-height: 400px; object-fit: contain; display: block; margin: 0 auto;" />`;
+        fileFrame.style.padding = '0'; 
+        fileFrame.style.border = 'none';
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  document.getElementById('submitBtn').addEventListener('click', function() {
+    const formElement = document.getElementById('frm');
+
+    // 파일 필수 검증 (클라이언트측 선차단 — 서버 NOT NULL 제약으로 튀어나오는 영문 스택 방지)
+    if (!fileInput.files || fileInput.files.length === 0) {
+      alert('배너 이미지를 먼저 선택해주세요.');
+      return;
+    }
+    const burlEl = formElement.querySelector('input[name="BURL"]');
+    if (!burlEl || !burlEl.value.trim()) {
+      alert('URL을 입력해주세요.');
+      burlEl && burlEl.focus();
+      return;
+    }
+
+    const formData = new FormData(formElement);
+
+    // FormData 에 file 이 실제로 담겼는지 진단 로그 (원인 불일치 시 바로 파악용)
+    const fileEntry = formData.get('file');
+    console.log('[banner-new] file entry:',
+      fileEntry && fileEntry.name ? `${fileEntry.name} (${fileEntry.size}B)` : fileEntry);
+
+    const bannerApiUrl = `${window.location.protocol}//${window.location.hostname}:14579/banner`;
+
+
+    fetch(`${bannerApiUrl}/insert`, {
+      method: 'POST',
+      body: formData
+    })
+    .then(async res => {
+      if (!res.ok) {
+    	  const errorData = await res.json();
+          throw new Error(errorData.error);
+      }
+      return res.json();
+    })
+    .then(data => {
+      alert(data.result); 
+      window.location.href = '/admin/homepage';
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      alert(error.message);
+    });
+  });
+</script>
+</html>
+

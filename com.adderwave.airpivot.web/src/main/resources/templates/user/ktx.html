@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>KTX 예약</title>
+    <link rel="stylesheet" href="./css/index.css" />
+    <link rel="stylesheet" href="./css/ktx.css">
+</head>
+<body>
+
+<header th:replace="~{user/top :: top}"></header>
+
+<<div class="booking-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 style="margin: 0;">기차역 예매</h2>
+        <a href="/user/ktx-booking-list" style="color: #2563eb; font-weight: 600; text-decoration: none; font-size: 14px;">예약 조회 &rarr;</a>
+    </div>
+    <div class="tabs">
+        <button class="tab active" onclick="setTab(this, 'oneway')">편도</button>
+        <button class="tab" onclick="setTab(this, 'round')">왕복</button>
+    </div>
+
+    <div class="search-box">
+        <div class="route-box">
+            <div class="station-select" onclick="openStationModal('start')">
+                <span class="label">출발</span>
+                <span class="station-name" id="startStation">서울</span>
+            </div>
+            
+            <button class="swap-btn" onclick="swapStations()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="17 1 21 5 17 9"></polyline>
+                    <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                    <polyline points="7 23 3 19 7 15"></polyline>
+                    <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                </svg>
+            </button>
+            
+            <div class="station-select" onclick="openStationModal('end')">
+                <span class="label">도착</span>
+                <span class="station-name" id="endStation">부산</span>
+            </div>
+        </div>
+
+        <div class="details-box">
+            <div class="input-group">
+                <span class="label">가는 날</span>
+                <input type="date" id="dateInput">
+            </div>
+            
+            <div class="input-group" id="returnDateGroup" style="display: none;">
+                <span class="label">오는 날</span>
+                <input type="date" id="returnDateInput">
+            </div>
+
+            <div class="input-group cursor-pointer" onclick="openPersonModal()">
+                <span class="label">승객</span>
+                <div class="person-value" id="personText">어른 1명</div>
+            </div>
+        </div>
+
+        <button class="search-btn" onclick="searchTickets()">열차 조회하기</button>
+    </div>
+</div>
+
+<div class="modal" id="stationModal" onclick="closeOnOutsideClick(event, 'stationModal')">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="stationModalTitle">역 선택</h3>
+            <button class="close-btn" onclick="closeModal('stationModal')">✕</button>
+        </div>
+        
+        <div class="station-grid" id="stationGrid">
+		    <button type="button" class="station-btn" 
+		            th:each="st : ${stationList}" 
+		            th:text="${st}"
+		            th:data-station="${st}"
+		            onclick="selectStation(this.getAttribute('data-station'))">
+		    </button>
+		</div>
+    </div>
+</div>
+
+<div class="modal" id="personModal" onclick="closeOnOutsideClick(event, 'personModal')">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>승객 인원 설정</h3>
+            <button class="close-btn" onclick="closeModal('personModal')">✕</button>
+        </div>
+        
+        <div class="person-list">
+            <div class="person-row">
+                <div class="person-info">
+                    <span class="type">어른</span>
+                    <span class="age">만 13세 이상</span>
+                </div>
+                <div class="counter">
+                    <button onclick="changeCount('adult', -1)">−</button>
+                    <span id="adultCount">1</span>
+                    <button onclick="changeCount('adult', 1)">+</button>
+                </div>
+            </div>
+
+            <div class="person-row">
+                <div class="person-info">
+                    <span class="type">어린이</span>
+                    <span class="age">만 6세 ~ 12세</span>
+                </div>
+                <div class="counter">
+                    <button onclick="changeCount('child', -1)">−</button>
+                    <span id="childCount">0</span>
+                    <button onclick="changeCount('child', 1)">+</button>
+                </div>
+            </div>
+
+            <div class="person-row">
+                <div class="person-info">
+                    <span class="type">유아</span>
+                    <span class="age">만 6세 미만</span>
+                </div>
+                <div class="counter">
+                    <button onclick="changeCount('infant', -1)">−</button>
+                    <span id="infantCount">0</span>
+                    <button onclick="changeCount('infant', 1)">+</button>
+                </div>
+            </div>
+        </div>
+
+        <button class="apply-btn" onclick="applyPersonCount()">확인</button>
+    </div>
+</div>
+
+<footer th:replace="~{user/footer :: footer}"></footer>
+
+<script src="./js/ktx.js"></script>
+</body>
+</html>

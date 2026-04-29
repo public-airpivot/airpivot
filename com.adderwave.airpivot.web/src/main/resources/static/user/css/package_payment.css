@@ -1,0 +1,613 @@
+.pp-page {
+  padding: 32px 0 80px;
+}
+
+.pp-hero-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 20px;
+  background: linear-gradient(135deg, #0f2747 0%, #183b67 100%);
+  color: #fff;
+  border-radius: 24px;
+  padding: 28px;
+  margin-bottom: 22px;
+  box-shadow: 0 16px 38px rgba(15, 39, 71, 0.25);
+}
+
+.pp-page-title {
+  margin: 0 0 8px;
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.pp-page-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.pp-hero-right {
+  min-width: 260px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 18px 20px;
+  box-sizing: border-box;
+}
+
+.pp-booking-code-label {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.8;
+  margin-bottom: 8px;
+}
+
+.pp-booking-code {
+  font-size: 20px;
+  font-weight: 900;
+  word-break: break-all;
+}
+
+.pp-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 22px;
+}
+
+.pp-main {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.pp-card {
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 10px 32px rgba(15, 23, 42, 0.08);
+  padding: 24px;
+}
+
+.pp-card-head {
+  margin-bottom: 18px;
+}
+
+.pp-card-title {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 900;
+  color: #111827;
+}
+
+.pp-card-desc {
+  margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.pp-package-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  padding: 18px;
+  background: #fafafa;
+}
+
+.pp-package-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.pp-package-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #eafaf0;
+  color: #00b14f;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.pp-package-name {
+  font-size: 18px;
+  font-weight: 900;
+  color: #111827;
+}
+
+.pp-package-route {
+  display: grid;
+  grid-template-columns: 110px 1fr 110px;
+  gap: 16px;
+  align-items: center;
+}
+
+.pp-package-box {
+  text-align: center;
+}
+
+.pp-package-box strong {
+  display: block;
+  font-size: 28px;
+  font-weight: 900;
+  color: #111827;
+  line-height: 1.1;
+}
+
+.pp-package-box span {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #6b7280;
+}
+
+.pp-package-mid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.pp-package-line {
+  width: 100%;
+  height: 1px;
+  background: #d1d5db;
+  position: relative;
+}
+
+.pp-package-line::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-top: 1px solid #d1d5db;
+  border-right: 1px solid #d1d5db;
+  transform: rotate(45deg);
+}
+
+.pp-package-duration {
+  font-size: 14px;
+  font-weight: 800;
+  color: #374151;
+}
+
+.pp-package-meta {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.pp-package-meta strong {
+  font-size: 18px;
+  color: #00b14f;
+  font-weight: 900;
+}
+
+.pp-booker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.pp-booker-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  background: #fafafa;
+}
+
+.pp-booker-item--full {
+  grid-column: 1 / -1;
+}
+
+.pp-booker-label {
+  font-size: 13px;
+  color: #6b7280;
+  font-weight: 700;
+}
+
+.pp-booker-value {
+  font-size: 16px;
+  color: #111827;
+  font-weight: 900;
+}
+
+.pp-pay-methods {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.pp-pay-method {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px;
+  border: 1px solid #d1d5db;
+  border-radius: 18px;
+  background: #fff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pp-pay-method input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pp-pay-method.is-active {
+  border-color: #00b14f;
+  box-shadow: 0 8px 24px rgba(0, 177, 79, 0.12);
+  background: #f7fff9;
+}
+
+.pp-pay-method-name {
+  font-size: 16px;
+  font-weight: 900;
+  color: #111827;
+}
+
+.pp-pay-method-sub {
+  font-size: 13px;
+  color: #6b7280;
+  line-height: 1.5;
+}
+
+.pp-test-note {
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 18px;
+  background: #fff8e8;
+  border: 1px solid #f5d98d;
+}
+
+.pp-test-note strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 900;
+  color: #8a5a00;
+  margin-bottom: 8px;
+}
+
+.pp-test-note p {
+  margin: 0;
+  font-size: 14px;
+  color: #7c5b1f;
+  line-height: 1.7;
+}
+
+.pp-side {
+  position: relative;
+}
+
+.pp-side-card {
+  position: sticky;
+  top: 24px;
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12);
+  padding: 24px;
+}
+
+.pp-side-title {
+  margin: 0 0 18px;
+  font-size: 22px;
+  font-weight: 900;
+  color: #111827;
+}
+
+.pp-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #eef2f7;
+  font-size: 14px;
+  color: #4b5563;
+}
+
+.pp-summary-row strong {
+  color: #111827;
+  font-weight: 900;
+  text-align: right;
+}
+
+.pp-summary-total {
+  margin-top: 20px;
+  padding: 18px;
+  border-radius: 18px;
+  background: #f7fafc;
+}
+
+.pp-summary-total-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #6b7280;
+  margin-bottom: 8px;
+}
+
+.pp-summary-total-value {
+  font-size: 30px;
+  font-weight: 900;
+  color: #00b14f;
+  line-height: 1.2;
+}
+
+.pp-pay-btn {
+  width: 100%;
+  margin-top: 18px;
+  height: 54px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #00b14f 0%, #02c15a 100%);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(0, 177, 79, 0.22);
+}
+
+.pp-pay-btn:hover {
+  filter: brightness(1.03);
+}
+
+.pp-back-btn {
+  width: 100%;
+  margin-top: 10px;
+  height: 48px;
+  border: 1px solid #d1d5db;
+  border-radius: 14px;
+  background: #fff;
+  color: #111827;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pp-back-btn:hover {
+  border-color: #00b14f;
+  color: #00b14f;
+}
+
+@media (max-width: 1100px) {
+  .pp-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .pp-side-card {
+    position: static;
+  }
+
+  .pp-pay-methods {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .pp-hero-card {
+    flex-direction: column;
+  }
+
+  .pp-booker-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pp-booker-item--full {
+    grid-column: auto;
+  }
+
+  .pp-package-route {
+    grid-template-columns: 1fr;
+  }
+
+  .pp-package-box strong {
+    font-size: 24px;
+  }
+
+  .pp-summary-total-value {
+    font-size: 26px;
+  }
+}
+
+.pp-package-thumb-wrap {
+  margin-bottom: 14px;
+}
+
+.pp-package-thumb {
+  width: 100%;
+  max-width: 240px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 14px;
+  display: block;
+}
+
+.pp-package-subtitle {
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: #6b7280;
+  line-height: 1.6;
+}
+
+.pp-package-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.pp-package-texts {
+  width: 100%;
+}
+
+.pp-package-name {
+  font-size: 18px;
+  font-weight: 900;
+  color: #111827;
+  line-height: 1.4;
+}
+
+.pp-package-subtitle {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #6b7280;
+  line-height: 1.6;
+}
+
+.pp-package-thumb-wrap {
+  margin-bottom: 14px;
+}
+
+.pp-package-thumb {
+  width: 100%;
+  max-width: 240px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 14px;
+  display: block;
+}
+
+.pp-package-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.pp-package-texts {
+  width: 100%;
+}
+
+.pp-package-name {
+  font-size: 18px;
+  font-weight: 900;
+  color: #111827;
+  line-height: 1.4;
+}
+
+.pp-package-subtitle {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #6b7280;
+  line-height: 1.6;
+}
+
+.pp-package-thumb-wrap {
+  margin-bottom: 14px;
+}
+
+.pp-package-thumb {
+  width: 100%;
+  max-width: 240px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 14px;
+  display: block;
+}
+
+.pp-pay-methods {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.pp-pay-method {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px;
+  border: 1px solid #d1d5db;
+  border-radius: 18px;
+  background: #fff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pp-pay-method input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pp-pay-method-name {
+  font-size: 16px;
+  font-weight: 900;
+  color: #111827;
+}
+
+.pp-pay-method-sub {
+  font-size: 13px;
+  color: #6b7280;
+  line-height: 1.5;
+}
+
+.pp-pay-method:hover {
+  transform: translateY(-1px);
+}
+
+/* 기본 신용카드 */
+.pp-pay-method--card.is-active {
+  border-color: #00b14f;
+  box-shadow: 0 8px 24px rgba(0, 177, 79, 0.12);
+  background: #f7fff9;
+}
+
+/* 카카오페이 */
+.pp-pay-method--kakao.is-active {
+  border-color: #f2c94c;
+  box-shadow: 0 8px 24px rgba(242, 201, 76, 0.18);
+  background: #fffbea;
+}
+
+/* 네이버페이 */
+.pp-pay-method--naver.is-active {
+  border-color: #03c75a;
+  box-shadow: 0 8px 24px rgba(3, 199, 90, 0.14);
+  background: #f3fff8;
+}
+
+/* 토스페이 */
+.pp-pay-method--toss.is-active {
+  border-color: #3182f6;
+  box-shadow: 0 8px 24px rgba(49, 130, 246, 0.16);
+  background: #f4f8ff;
+}
+
+/* 가상계좌 */
+.pp-pay-method--bank.is-active {
+  border-color: #6b7280;
+  box-shadow: 0 8px 24px rgba(107, 114, 128, 0.14);
+  background: #f8fafc;
+}
+
+@media (max-width: 1100px) {
+  .pp-pay-methods {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .pp-pay-methods {
+    grid-template-columns: 1fr;
+  }
+}

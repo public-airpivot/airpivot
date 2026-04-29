@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>예약 관리 — 에어피벗 관리자</title>
+    <link rel="stylesheet" href="./css/index.css" />
+    <link rel="stylesheet" href="./css/reservation.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <h1>에어피벗 관리자</h1>
+          <p>예약 관리</p>
+        </div>
+        <nav>
+          <ul class="menu">
+            <li><a href="./index.html">대시보드</a></li>
+            <li class="menu-item-expandable">
+              <details class="menu-details">
+                <summary class="menu-summary">회원관리</summary>
+                <ul class="menu-submenu">
+                  <li><a href="./member.html">정규회원</a></li>
+                  <li><a href="./member_dormant.html">휴면회원</a></li>
+                </ul>
+              </details>
+            </li>
+            <li class="menu-item-expandable">
+              <details class="menu-details" open>
+                <summary class="menu-summary">상품관리</summary>
+                <ul class="menu-submenu">
+                  <li><a href="./product.html" class="is-active">상품리스트</a></li>
+                  <li><a href="./product_category.html">카테고리 리스트</a></li>
+                </ul>
+              </details>
+            </li>
+            <li class="active">예약관리</li>
+            <li>1:1문의관리</li>
+            <li>견적관리</li>
+            <li>홈페이지관리</li>
+            <li>알림관리</li>
+            <li>항공관리</li>
+            <li>공휴일관리</li>
+            <li>설정관리</li>
+            <li>공지사항관리</li>
+          </ul>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <h2>예약관리</h2>
+          <div class="admin-session">
+            <div class="admin-meta">
+              <strong>관리자</strong>
+              <span>admin@airpivot.com</span>
+            </div>
+            <button type="button" class="logout-btn">로그아웃</button>
+          </div>
+        </header>
+        <p class="pn-page-title">고객 예약상품에 대한 내역을 확인할 수 있습니다.</p>
+
+        <section class="rsvm-shell" aria-label="고객 예약 리스트">
+          <div class="rsvm-tabs" aria-label="상태 탭">
+            <button type="button" class="rsvm-tab is-active">전체</button>
+            <button type="button" class="rsvm-tab">
+              예약중 <span class="rsvm-tab-badge">3</span>
+            </button>
+            <button type="button" class="rsvm-tab">
+              결제대기 <span class="rsvm-tab-badge rsvm-tab-badge--dark">1</span>
+            </button>
+            <button type="button" class="rsvm-tab">확정</button>
+            <button type="button" class="rsvm-tab">
+              취소완료 <span class="rsvm-tab-badge rsvm-tab-badge--dark">1</span>
+            </button>
+          </div>
+
+          <div class="rsvm-filter">
+            <form class="rsvm-filter-grid" action="#" method="get">
+              <div class="rsvm-field">
+                <label class="rsvm-label" for="rsv_product_no">상품번호</label>
+                <input class="rsvm-input" id="rsv_product_no" type="text" placeholder="상품번호" />
+              </div>
+
+              <div class="rsvm-field rsvm-field--pick">
+                <label class="rsvm-label rsvm-label--sr" for="rsv_pick">상품선택</label>
+                <button class="rsvm-pick" id="rsv_pick" type="button">상품선택</button>
+              </div>
+
+              <div class="rsvm-field rsvm-field--date">
+                <label class="rsvm-label" for="rsv_depart">출발일</label>
+                <input class="rsvm-input" id="rsv_depart" type="date" />
+              </div>
+
+              <div class="rsvm-field rsvm-field--search-type">
+                <label class="rsvm-label" for="rsv_search_type">검색구분</label>
+                <select class="rsvm-select" id="rsv_search_type">
+                  <option value="rsv_no" selected>예약번호</option>
+                  <option value="user_id">예약자ID</option>
+                  <option value="user_name">예약자명</option>
+                  <option value="phone">휴대전화</option>
+                </select>
+              </div>
+
+              <div class="rsvm-field rsvm-field--search-keyword">
+                <label class="rsvm-label" for="rsv_keyword">검색어</label>
+                <input class="rsvm-input" id="rsv_keyword" type="text" placeholder="검색어를 입력해 주세요" />
+              </div>
+
+              <div class="rsvm-field rsvm-field--search">
+                <button class="rsvm-search" type="button">검색</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="rsvm-table-wrap">
+            <table class="rsvm-table">
+              <thead>
+                <tr>
+                  <th scope="col">상태</th>
+                  <th scope="col">예약일</th>
+                  <th scope="col">출발일</th>
+                  <th scope="col">상품</th>
+                  <th scope="col">예약자</th>
+                  <th scope="col" class="is-right">총금액</th>
+                  <th scope="col" class="is-right">잔금</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="rsvm-badge rsvm-badge--new">예약중</span></td>
+                  <td>2026-04-02</td>
+                  <td>2026-04-16</td>
+                  <td class="rsvm-product">
+                    <span class="rsvm-dot">•</span> 라헨느CC
+                  </td>
+                  <td class="rsvm-user">
+                    사용자 <span class="rsvm-user-chip">user</span>
+                  </td>
+                  <td class="is-right rsvm-amount rsvm-amount--total">120,000</td>
+                  <td class="is-right rsvm-amount rsvm-amount--balance">0</td>
+                </tr>
+
+                <tr>
+                  <td><span class="rsvm-badge rsvm-badge--progress">결제대기</span></td>
+                  <td>2026-01-08</td>
+                  <td>2026-04-09</td>
+                  <td class="rsvm-product">
+                    <span class="rsvm-dot">•</span> [홍콩+마카오/마카오숙박포함] 반나절자유 4일
+                  </td>
+                  <td class="rsvm-user">
+                    홍길동 <span class="rsvm-user-chip rsvm-user-chip--gray">비회원</span>
+                  </td>
+                  <td class="is-right rsvm-amount rsvm-amount--total">20,960,000</td>
+                  <td class="is-right rsvm-amount rsvm-amount--balance">20,960,000</td>
+                </tr>
+
+                <tr>
+                  <td><span class="rsvm-badge rsvm-badge--done">확정</span></td>
+                  <td>2026-01-07</td>
+                  <td>2026-02-09</td>
+                  <td class="rsvm-product">
+                    <span class="rsvm-dot">•</span> 중형버스(35인승)
+                  </td>
+                  <td class="rsvm-user">
+                    사용자 <span class="rsvm-user-chip">user</span>
+                  </td>
+                  <td class="is-right rsvm-amount rsvm-amount--total">2,320,000</td>
+                  <td class="is-right rsvm-amount rsvm-amount--balance">1,600,000</td>
+                </tr>
+
+                <tr>
+                  <td><span class="rsvm-badge rsvm-badge--progress">결제대기</span></td>
+                  <td>2026-01-04</td>
+                  <td>2026-03-29</td>
+                  <td class="rsvm-product">
+                    <span class="rsvm-dot">•</span> [울릉도 목&middot;강릉] 짧고 굵게 즐기는 1박2일 (셔틀포함)
+                  </td>
+                  <td class="rsvm-user">
+                    사용자 <span class="rsvm-user-chip">user</span>
+                  </td>
+                  <td class="is-right rsvm-amount rsvm-amount--total">1,840,000</td>
+                  <td class="is-right rsvm-amount rsvm-amount--balance">1,540,000</td>
+                </tr>
+
+                <tr>
+                  <td><span class="rsvm-badge rsvm-badge--canceling">취소완료</span></td>
+                  <td>2026-01-02</td>
+                  <td>2026-02-05</td>
+                  <td class="rsvm-product">
+                    <span class="rsvm-dot">•</span> 롯데시티호텔 제주<br />
+                    <span class="rsvm-dot">•</span> 해비치CC<br />
+                    <span class="rsvm-dot">•</span> 세인트포CC
+                  </td>
+                  <td class="rsvm-user">
+                    사용자 <span class="rsvm-user-chip">user</span>
+                  </td>
+                  <td class="is-right rsvm-amount rsvm-amount--total">1,540,000</td>
+                  <td class="is-right rsvm-amount rsvm-amount--balance">0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <nav class="rsvm-pagination" aria-label="페이지 이동">
+            <button type="button" class="rsvm-page" aria-label="이전 페이지">&lt;</button>
+            <button type="button" class="rsvm-page is-active" aria-current="page">1</button>
+            <button type="button" class="rsvm-page">2</button>
+            <button type="button" class="rsvm-page">3</button>
+            <button type="button" class="rsvm-page">4</button>
+            <button type="button" class="rsvm-page">5</button>
+            <button type="button" class="rsvm-page" aria-label="다음 페이지">&gt;</button>
+          </nav>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

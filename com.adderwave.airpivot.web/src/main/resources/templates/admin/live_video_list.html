@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LIVE 영상 관리 — 에어피벗 관리자</title>
+
+  <meta name="user-api-url" th:content="${userApiUrl}" />
+
+  <link rel="stylesheet" th:href="@{/admin/css/index.css}" />
+  <link rel="stylesheet" th:href="@{/admin/css/live_video_admin.css}" />
+</head>
+<body>
+  <div class="layout">
+    <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+    <main class="main">
+      <header th:replace="~{admin/fragments :: topbar}"></header>
+
+      <section class="lv-section">
+        <div class="lv-head">
+          <div>
+            <h3 class="lv-title">LIVE 영상 관리</h3>
+            <p class="lv-desc">메인 PIVOT LIVE! 영역에 노출할 유튜브 영상과 연결 상품을 관리합니다.</p>
+          </div>
+          <a href="/admin/live-videos/new" class="lv-btn lv-btn--primary">LIVE 영상 등록</a>
+        </div>
+
+        <div id="lvError" class="lv-alert lv-alert--error" style="display:none;"></div>
+
+        <div class="lv-table-wrap">
+          <table class="lv-table">
+            <thead>
+              <tr>
+                <th>번호</th>
+                <th>노출</th>
+                <th>제목</th>
+                <th>라벨</th>
+                <th>유튜브 URL</th>
+                <th>정렬</th>
+                <th>연결상품 수</th>
+                <th>관리</th>
+              </tr>
+            </thead>
+            <tbody id="lvTableBody">
+              <tr><td colspan="8" class="lv-empty">불러오는 중...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const apiUrl = document.querySelector('meta[name="user-api-url"]')?.content || '';
+      const tbody = document.getElementById('lvTableBody');
+      const errorBox = document.getElementById('lvError');
+
+      loadList();
+
+      async function loadList() {
+        try {
+          const res = await fetch(apiUrl + '/admin/live-videos');
+          if (!res.ok) throw new Error('목록 조회 실패');
+
+          const list = await res.json();
+          renderList(Array.isArray(list) ? list : []);
+        } catch (e) {
+          errorBox.style.display = 'block';
+          errorBox.textContent = 'LIVE 영상 목록을 불러오지 못했습니다.';
+          tbody.innerHTML = '<tr><td colspan="8" class="lv-empty">데이터를 불러오지 못했습니다.</td></tr>';
+        }
+      }
+
+      function renderList(list) {
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="8" class="lv-empty">등록된 LIVE 영상이 없습니다.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = list.map(item => `
+          <tr>
+            <td>${item.liveVideoId ?? '-'}</td>
+            <td>
+              <span class="lv-badge ${item.isDisplay === 'Y' ? 'lv-badge--show' : 'lv-badge--hide'}">
+                ${item.isDisplay === 'Y' ? '노출중' : '숨김'}
+              </span>
+            </td>
+            <td class="lv-title-cell">${escapeHtml(item.title || '')}</td>
+            <td>${escapeHtml(item.liveLabel || '')}</td>
+            <td class="lv-url-cell">${escapeHtml(item.youtubeUrl || '')}</td>
+            <td>${item.displayOrder ?? 0}</td>
+            <td>${Array.isArray(item.products) ? item.products.length : 0}</td>
+            <td>
+              <div class="lv-actions">
+                <a href="/admin/live-videos/${item.liveVideoId}/edit" class="lv-btn lv-btn--line">수정</a>
+                <button type="button" class="lv-btn lv-btn--danger" onclick="deleteLiveVideo(${item.liveVideoId})">삭제</button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      window.deleteLiveVideo = async function(id) {
+        if (!confirm('삭제하시겠습니까?')) return;
+
+        try {
+          const res = await fetch(apiUrl + '/admin/live-videos/' + id, { method: 'DELETE' });
+          if (!res.ok) throw new Error('삭제 실패');
+          loadList();
+        } catch (e) {
+          alert('삭제 중 오류가 발생했습니다.');
+        }
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+spring:
+  application:
+    name: com.adderwave.airpivot.web
+
+  codec:
+    max-in-memory-size: 5MB
+
+  devtools:
+    restart:
+      enabled: true
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 5MB
+      max-request-size: 30MB
+
+  security:
+    user:
+      name: unused
+      password: unused
+
+  thymeleaf:
+    check-template-location: true
+    enabled: true
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: html
+    cache: false
+
+server:
+  port: ${SERVER_PORT:8080}
+
+  tomcat:
+    max-http-form-post-size: 50MB
+
+  servlet:
+    encoding:
+      charset: utf-8
+      force: true
+      force-response: true
+      enabled: true
+
+# USER JAR / API JAR 서버 주소
+# 로컬 실행 예시:
+# API_USER_URL=http://localhost:14579
+# API_API_URL=http://localhost:14580
+api:
+  user-url: ${API_USER_URL:http://localhost:14579}
+  api-url: ${API_API_URL:http://localhost:14580}
+
+# 호텔 이미지 프록시 내부 인증키
+hotel:
+  proxy:
+    key: ${HOTEL_PROXY_KEY}
+
+# 파일 업로드 경로
+file:
+  upload-dir: ${FILE_UPLOAD_DIR}
+
+# 업로드 파일 접근 기본 URL
+cdn:
+  base-url: ${CDN_BASE_URL:http://localhost:14579}
+
+# KG INICIS 결제 설정
+inicis:
+  mid: ${INICIS_MID:INIpayTest}
+  sign-key: ${INICIS_SIGN_KEY}

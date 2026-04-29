@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>패키지 카드결제 — 에어피벗</title>
+
+  <link rel="stylesheet" th:href="@{/user/css/index.css}" href="/user/css/index.css" />
+  <link rel="stylesheet" th:href="@{/user/css/package_payment.css}" href="/user/css/package_payment.css" />
+
+  <script src="https://stdpay.inicis.com/stdjs/INIStdPay.js" charset="UTF-8"></script>
+</head>
+<body class="front">
+  <header th:replace="~{user/top :: top}"></header>
+
+  <main>
+    <div class="yb-container pp-page">
+      <section class="pp-hero-card">
+        <div class="pp-hero-left">
+          <h2 class="pp-page-title">KG이니시스 카드결제</h2>
+          <p class="pp-page-desc">결제 정보를 확인한 뒤 이니시스 결제창을 열어 주세요.</p>
+        </div>
+        <div class="pp-hero-right">
+          <div class="pp-booking-code-label">예약번호</div>
+          <div class="pp-booking-code" th:text="${pay.reservationCode}">PKG-12345678</div>
+        </div>
+      </section>
+
+      <div class="pp-layout">
+        <section class="pp-main">
+          <section class="pp-card">
+            <div class="pp-card-head">
+              <h3 class="pp-card-title">결제 정보</h3>
+            </div>
+
+            <div class="pp-booker-grid">
+              <div class="pp-booker-item">
+                <span class="pp-booker-label">상품명</span>
+                <strong class="pp-booker-value" th:text="${pay.goodName}">패키지 상품</strong>
+              </div>
+              <div class="pp-booker-item">
+                <span class="pp-booker-label">예약자명</span>
+                <strong class="pp-booker-value" th:text="${pay.buyerName}">홍길동</strong>
+              </div>
+              <div class="pp-booker-item">
+                <span class="pp-booker-label">휴대폰</span>
+                <strong class="pp-booker-value" th:text="${pay.buyerTel}">01012345678</strong>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <aside class="pp-side">
+          <section class="pp-side-card">
+            <h3 class="pp-side-title">결제 요약</h3>
+
+            <div class="pp-summary-row">
+              <span>주문번호</span>
+              <strong th:text="${pay.oid}">orderid</strong>
+            </div>
+
+            <div class="pp-summary-row">
+              <span>결제 수단</span>
+              <strong>신용카드</strong>
+            </div>
+
+            <div class="pp-summary-total">
+              <div class="pp-summary-total-label">최종 결제 금액</div>
+              <div class="pp-summary-total-value" th:text="${#numbers.formatInteger(T(java.lang.Long).parseLong(pay.price), 0, 'COMMA')} + '원'">0원</div>
+            </div>
+
+            <button type="button" class="pp-pay-btn" onclick="requestInicisPay()">결제창 열기</button>
+            <button type="button" class="pp-back-btn" th:onclick="|location.href='/user/package-payment/${pay.reservationId}'|">이전으로</button>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer th:replace="~{user/footer :: footer}"></footer>
+
+  <form id="inicisForm" method="post">
+    <input type="hidden" name="version" value="1.0" />
+    <input type="hidden" name="gopaymethod" th:value="${pay.gopayMethod}" />
+    <input type="hidden" name="mid" th:value="${pay.mid}" />
+    <input type="hidden" name="oid" th:value="${pay.oid}" />
+    <input type="hidden" name="price" th:value="${pay.price}" />
+    <input type="hidden" name="timestamp" th:value="${pay.timestamp}" />
+    <input type="hidden" name="use_chkfake" value="Y" />
+    <input type="hidden" name="signature" th:value="${pay.signature}" />
+    <input type="hidden" name="verification" th:value="${pay.verification}" />
+    <input type="hidden" name="mKey" th:value="${pay.mKey}" />
+    <input type="hidden" name="currency" value="WON" />
+
+    <input type="hidden" name="buyername" th:value="${pay.buyerName}" />
+    <input type="hidden" name="buyertel" th:value="${pay.buyerTel}" />
+    <input type="hidden" name="buyeremail" th:value="${pay.buyerEmail}" />
+    <input type="hidden" name="goodname" th:value="${pay.goodName}" />
+
+    <input type="hidden" name="returnUrl" th:value="${pay.returnUrl}" />
+	<input type="hidden" name="closeUrl" th:if="${pay.closeUrl != null and !#strings.isEmpty(pay.closeUrl)}" th:value="${pay.closeUrl}" />
+    <input type="hidden" name="acceptmethod" value="HPP(2):no_receipt:below1000" />
+    <input type="hidden" name="charset" value="UTF-8" />
+  </form>
+
+  <script>
+    function requestInicisPay() {
+      INIStdPay.pay('inicisForm');
+    }
+  </script>
+</body>
+</html>

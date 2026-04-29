@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:text="${notice.title} + ' — 에어피벗 데모'">공지사항 상세</title>
+    <link rel="stylesheet" th:href="@{/user/css/index.css}" />
+    <link rel="stylesheet" th:href="@{/user/css/notice_view.css}" />
+  </head>
+  <body class="front">
+    <header th:replace="~{user/top :: top}"></header>
+    <main>
+      <div class="yb-container notice-view-page">
+        <article class="notice-view-card">
+          <header class="notice-view-head">
+            <h1 class="notice-view-title" th:text="${notice.title}"></h1>
+            <dl class="notice-view-meta">
+              <div class="notice-view-meta-item">
+                <dt>글쓴이</dt>
+                <dd th:text="${notice.author}"></dd>
+              </div>
+              <div class="notice-view-meta-item">
+                <dt>조회</dt>
+                <dd th:text="${notice.viewCount}"></dd>
+              </div>
+              <div class="notice-view-meta-item">
+                <dt>작성일</dt>
+                <dd th:text="${notice.regDate != null and #strings.length(notice.regDate) >= 19 ? #strings.substring(notice.regDate, 0, 19) : notice.regDate}"></dd>
+              </div>
+            </dl>
+          </header>
+
+          <div class="notice-view-body">
+            <div th:utext="${notice.content}"></div>
+            
+            <div th:if="${notice.filePath != null}" style="margin-top: 30px; text-align: center;">
+              <img th:src="${cdnUrl} + ${notice.filePath}" alt="첨부 이미지" style="max-width: 100%; border-radius: 8px;" />
+              <p style="font-size: 12px; color: #999; margin-top: 10px;" th:text="${notice.fileName}"></p>
+            </div>
+          </div>
+
+          <footer class="notice-view-foot">
+            <a href="/user/notice" class="notice-view-btn">목록</a>
+          </footer>
+        </article>
+      </div>
+    </main>
+    <footer th:replace="~{user/footer :: footer}"></footer>
+  </body>
+</html>

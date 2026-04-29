@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>1:1 문의 상세 — 에어피벗 데모</title>
+    <link rel="stylesheet" href="./css/index.css" />
+    <link rel="stylesheet" href="./css/qa_view.css" />
+  </head>
+  <body class="front">
+    <header th:replace="~{user/top :: top}"></header>
+    <main>
+      <div class="yb-container qav-page">
+        <article class="qav-card">
+          <h1 class="qav-page-title">1:1 문의 상세</h1>
+
+          <table class="qav-meta-table">
+            <tbody>
+              <tr>
+                <th scope="row">상태</th>
+                <td colspan="3">
+                  <span class="qav-status qav-status--done">답변완료</span>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">제목</th>
+                <td colspan="3" id="qtitle"></td>
+              </tr>
+              <tr>
+                <th scope="row">작성자</th>
+                <td id="qwriter"></td>
+                <th scope="row">작성일</th>
+                <td id="qdate"></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <section class="qav-section" aria-labelledby="qav-q-title">
+            <h2 id="qav-q-title" class="qav-section-title">문의내용</h2>
+            <div class="qav-content" id="qcontent">
+            </div>
+          </section>
+
+          <section class="qav-section qav-section--answer" aria-labelledby="qav-a-title">
+            <h2 id="qav-a-title" class="qav-section-title">답변내용</h2>
+            <div class="qav-content qav-content--answer" id="qanswer">
+            </div>
+          </section>
+
+          <footer class="qav-foot">
+            <a href="./qa" class="qav-btn">목록</a>
+          </footer>
+        </article>
+      </div>
+    </main>
+    <footer th:replace="~{user/footer :: footer}"></footer>
+  </body>
+  <script>
+  const qaApiUrl = `${window.location.protocol}//${window.location.hostname}:14579/qa`;
+
+  document.addEventListener("DOMContentLoaded", () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const qidx = urlParams.get('qidx');
+
+      if (qidx) {
+          loadQaDetail(qidx);
+      } else {
+          alert("잘못된 접근입니다.");
+          location.href = "/user/qa";
+      }
+  });
+
+  function loadQaDetail(qidx) {
+      fetch(`${qaApiUrl}/${qidx}`)
+      .then(res => {
+          if (!res.ok) throw new Error("게시글을 찾을 수 없습니다.");
+          return res.json();
+      })
+      .then(data => {
+          renderDetail(data);
+      })
+      .catch(err => {
+          console.error(err);
+          alert("상세 내용을 불러오는데 실패했습니다.");
+          location.href = "/user/qa";
+      });
+  }
+
+  function renderDetail(data) {
+      const qtitle = data.qtitle ?? data.QTITLE;
+      const qstatus = data.qstatus ?? data.QSTATUS;
+      const qwriter = data.qwriter ?? data.QWRITER ?? "익명";
+      const qdateRaw = data.qdate ?? data.QDATE ?? "";
+      const qcontent = data.qcontent ?? data.QCONTENT ?? "";
+      const qanswer = data.qanswer ?? data.QANSWER ?? "";
+
+      const isDone = (qstatus === 'C');
+      const statusText = isDone ? "답변완료" : "답변대기";
+      const statusClass = isDone ? "qav-status--done" : "qav-status--wait";
+
+      const statusSpan = document.querySelector(".qav-status");
+      statusSpan.textContent = statusText;
+      statusSpan.className = `qav-status ${statusClass}`;
+
+      document.getElementById("qtitle").textContent = qtitle;
+      document.getElementById("qwriter").textContent = maskName(qwriter);
+      document.getElementById("qdate").textContent = qdateRaw.toString().substring(0, 10);
+      
+      document.getElementById("qcontent").innerHTML = `<p>${qcontent.replace(/\n/g, '<br>')}</p>`;
+
+      const answerSection = document.querySelector(".qav-section--answer");
+      const answerDiv = document.getElementById("qanswer");
+
+      if (isDone && qanswer) {
+          answerSection.style.display = "block";
+          answerDiv.innerHTML = `<p>${qanswer.replace(/\n/g, '<br>')}</p>`;
+      } else {
+          answerSection.style.display = "none";
+      }
+  }
+
+  function maskName(name) {
+      if (!name || typeof name !== 'string') return "익명";
+      if (name.length <= 1) return name + "*";
+      return name.charAt(0) + "*".repeat(name.length - 1);
+  }
+</script>
+</html>
+

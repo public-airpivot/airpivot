@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: com.adderwave.airpivot.web
+
+server:
+  port: 8080
+
+api:
+  user-url: http://localhost:14579
+  api-url: http://localhost:14580
+
+hotel:
+  proxy:
+    key: change-me
+
+file:
+  upload-dir: C:/airpivot/uploads/
+
+cdn:
+  base-url: http://localhost:14579
+
+inicis:
+  mid: INIpayTest
+  sign-key: change-me

@@ -1,0 +1,168 @@
+:root {
+    --ktx-blue: #0A327B;
+    --border-color: #E2E8F0;
+    --text-dark: #1E293B;
+    --text-muted: #64748B;
+    --special-color: #8B5CF6;
+    --standard-color: #0ea5e9;
+}
+
+body { background-color: #F1F5F9; font-family: 'Pretendard', 'Malgun Gothic', sans-serif; color: var(--text-dark); }
+.result-container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+
+/* 기존 레이아웃 유지 */
+.trip-header { background: var(--ktx-blue); color: white; padding: 25px; border-radius: 16px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 10px 20px rgba(10, 50, 123, 0.2); }
+.route-info { display: flex; align-items: center; gap: 15px; }
+.route-info .station { font-size: 28px; font-weight: 800; }
+.route-info .arrow { font-size: 20px; opacity: 0.7; }
+.date-info { font-size: 16px; font-weight: 500; background: rgba(255,255,255,0.1); padding: 8px 15px; border-radius: 20px; }
+
+.train-list { display: flex; flex-direction: column; gap: 15px; }
+.train-card { background: white; border-radius: 16px; padding: 20px 25px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px rgba(0,0,0,0.02); border: 1px solid var(--border-color); transition: transform 0.2s, box-shadow 0.2s; }
+.train-card:hover { transform: translateY(-3px); box-shadow: 0 8px 15px rgba(0,0,0,0.05); }
+
+.time-section { flex: 1; }
+.train-name { font-size: 14px; font-weight: bold; color: var(--text-muted); margin-bottom: 10px; }
+.schedule { display: flex; align-items: center; gap: 15px; }
+.time-block { display: flex; flex-direction: column; align-items: center; }
+.time-block .time { font-size: 24px; font-weight: 800; color: var(--text-dark); }
+.time-block .station-sm { font-size: 13px; color: var(--text-muted); margin-top: 5px; }
+
+.duration-line { display: flex; align-items: center; width: 60px; }
+.duration-line .dot { width: 6px; height: 6px; background: #CBD5E1; border-radius: 50%; }
+.duration-line .line { flex: 1; height: 2px; background: #CBD5E1; }
+
+.seat-section { display: flex; gap: 15px; }
+.seat-box { display: flex; flex-direction: column; align-items: center; width: 110px; }
+.seat-type { font-size: 13px; font-weight: bold; margin-bottom: 8px; }
+.seat-type.special { color: var(--special-color); }
+.seat-type.standard { color: var(--standard-color); }
+
+.book-btn { width: 100%; padding: 12px 0; border-radius: 10px; border: 1px solid var(--border-color); background: white; cursor: pointer; display: flex; flex-direction: column; align-items: center; transition: all 0.2s; }
+.book-btn .price { font-size: 15px; font-weight: 800; color: var(--text-dark); margin-bottom: 4px; }
+.book-btn .status { font-size: 12px; color: var(--text-muted); }
+
+.special-btn:hover { border-color: var(--special-color); background: #F5F3FF; }
+.standard-btn:hover { border-color: var(--standard-color); background: #F0F9FF; }
+
+.empty-result { text-align: center; padding: 50px; color: var(--text-muted); font-size: 16px; background: white; border-radius: 16px; }
+
+/* 🚨 가로형 모달 전용 CSS 🚨 */
+#seatModal { 
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+    background: rgba(0, 0, 0, 0.6); z-index: 10000 !important; 
+    align-items: center; justify-content: center;
+}
+
+.seat-selection-content { 
+    background: white; 
+    width: 95%; max-width: 750px; /* 가로폭 넓게 */
+    border-radius: 16px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #F1F5F9; padding-bottom: 15px;}
+.modal-header h3 { margin: 0; font-size: 20px; color: var(--text-dark); }
+.close-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: #94a3b8; }
+
+/* 가로 분할 컨테이너 */
+.modal-flex-container {
+    display: flex;
+    gap: 30px;
+    align-items: stretch;
+}
+
+/* 왼쪽: 호차 탭 및 결제 정보 */
+.modal-left {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.coach-title { font-size: 15px; font-weight: bold; margin-bottom: 10px; }
+
+.coach-tabs {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px;
+}
+.coach-tab {
+    padding: 8px 16px; background: #f1f5f9; border-radius: 8px; font-size: 14px;
+    font-weight: bold; cursor: pointer; border: 1px solid #e2e8f0; transition: 0.2s;
+}
+.coach-tab.active { background: var(--ktx-blue); color: white; border-color: var(--ktx-blue); }
+
+.extra-options { background: #FFF7ED; padding: 15px; border-radius: 10px; margin-top: 10px; }
+.notice-text { margin: 0 0 10px 0; font-size: 13px; color: var(--text-muted); }
+.opt-btn { padding: 8px 15px; border: 1px solid #FB923C; background: white; color: #C2410C; border-radius: 5px; cursor: pointer; margin-right: 5px; font-size: 13px; font-weight: bold;}
+
+.modal-footer { margin-top: auto; padding-top: 20px; border-top: 1px solid #eee; }
+.price-summary { margin-bottom: 15px; font-size: 15px; line-height: 1.6; }
+#modalTotalPrice { font-size: 22px; color: var(--ktx-blue); }
+.confirm-btn { width: 100%; padding: 16px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; border: none; background: var(--ktx-blue); color: white; }
+
+/* 오른쪽: 좌석 배치도 (스크롤 가능하게 처리) */
+.modal-right {
+    flex: 1.2;
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.seat-map { width: 100%; text-align: center; }
+
+.seat-btn {
+    width: 45px; height: 45px; margin: 4px;
+    border: 1px solid #cbd5e1; background: white;
+    border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s;
+}
+.seat-btn:hover { border-color: var(--ktx-blue); background: #F0F4FF; }
+.seat-btn.active { background: var(--ktx-blue); color: white; border-color: var(--ktx-blue); }
+
+/* 🚨 자유석(Free Seat) 일관성 스타일 */
+
+.seat-type.free {
+    color: var(--text-muted);
+}
+
+/* 박스 너비를 일반실(110px)과 동일하게 설정 */
+.free-seat-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 110px; 
+}
+
+/* 일반 버튼과 동일한 기본 스타일 적용 */
+.free-btn {
+    width: 100%;
+    min-height: 78.19px; /* 일반실 버튼(가격+상태) 높이와 비슷하게 최소 높이 지정 */
+    border-radius: 10px;
+    border: 1px solid var(--border-color); /* 다른 버튼과 동일하게 실선으로 통일 */
+    background: white;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center; /* 텍스트가 정중앙에 오도록 */
+    transition: all 0.2s;
+}
+
+/* 가격이 없는 대신 '자유석' 텍스트를 강조하거나 상태를 큼직하게 표시 */
+.free-btn .status {
+    font-size: 14px; /* 일반실보다 약간 더 크게 설정해서 허전함을 방지 */
+    font-weight: 800;
+    color: var(--text-dark);
+}
+
+/* 호버 효과도 일반실/특실과 일관성 있게 (파란색 계열) */
+.free-btn:hover {
+    border-color: var(--ktx-blue);
+    background: #F0F4FF;
+}
+
+.free-btn:hover .status {
+    color: var(--ktx-blue);
+}

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.adderwave.airpivot.user.mapper.PopupMapper">
+
+<select id="getPopupList" resultType="com.adderwave.airpivot.user.dto.Popup">
+SELECT POPUP_NO, IMAGE_PATH, LINK_URL, WIDTH, HEIGHT, START_DATE, END_DATE, IS_DISPLAY FROM POPUP_INFO ORDER BY POPUP_NO DESC
+</select>
+
+<select id="countPopup" resultType="int">
+SELECT COUNT(*) FROM POPUP_INFO
+</select>
+
+<select id="getPopup" resultType="com.adderwave.airpivot.user.dto.Popup">
+SELECT * FROM POPUP_INFO WHERE POPUP_NO = #{popupNo}
+</select>
+
+<insert id="insertPopup" parameterType="com.adderwave.airpivot.user.dto.Popup">
+INSERT INTO POPUP_INFO (IMAGE_PATH, LINK_URL, WIDTH, HEIGHT, START_DATE, END_DATE, IS_DISPLAY) VALUES (#{imagePath}, #{linkUrl}, #{width}, #{height}, #{startDate}, #{endDate}, #{isDisplay})
+</insert>
+
+<update id="updatePopup" parameterType="com.adderwave.airpivot.user.dto.Popup">
+        UPDATE POPUP_INFO SET
+            IMAGE_PATH = #{imagePath},
+            LINK_URL = #{linkUrl},
+            WIDTH = #{width},
+            HEIGHT = #{height},
+            START_DATE = #{startDate},
+            END_DATE = #{endDate},
+            IS_DISPLAY = #{isDisplay}
+        WHERE POPUP_NO = #{popupNo}
+</update>
+
+<delete id="deletePopup">
+DELETE FROM POPUP_INFO WHERE POPUP_NO = #{popupNo}
+</delete>
+
+<!-- user페이지에 팝업 띄우는 쿼리 -->
+<select id="getActivePopupList" resultType="com.adderwave.airpivot.user.dto.Popup">
+SELECT * FROM POPUP_INFO WHERE IS_DISPLAY = 'Y' AND TO_CHAR(SYSDATE, 'YYYY-MM-DD') BETWEEN START_DATE AND END_DATE
+</select>
+
+</mapper>

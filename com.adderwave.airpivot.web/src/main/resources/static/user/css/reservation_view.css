@@ -1,0 +1,318 @@
+/* 예약 상세내역 (reservation_view.html) */
+
+.rsvv-page {
+  padding: 32px 0 56px;
+}
+
+.rsvv-box {
+  width: 100%;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 22px 24px 24px;
+  box-sizing: border-box;
+}
+
+.rsvv-head {
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.rsvv-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
+  color: #111;
+  letter-spacing: -0.02em;
+}
+
+.rsvv-meta {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #ddd;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+
+.rsvv-meta th,
+.rsvv-meta td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.rsvv-meta tr:last-child th,
+.rsvv-meta tr:last-child td {
+  border-bottom: none;
+}
+
+.rsvv-meta th {
+  width: 120px;
+  background: #f9f9f9;
+  color: #666;
+  font-weight: 800;
+  border-right: 1px solid #ddd;
+}
+
+.rsvv-meta td {
+  background: #fff;
+  color: #222;
+  font-weight: 600;
+}
+
+.rsv-badge--new, .rsv-badge--confirmed, .rsv-badge--waiting, .rsv-badge--cancel {
+  display: inline-flex;
+  width: 100px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.rsv-badge--new {
+  background: #e53935;
+}
+
+.rsv-badge--confirmed {
+  background: #546e7a;
+}
+
+.rsv-badge--waiting {
+  background: #ff9800;
+}
+
+.rsv-badge--cancel {
+  background: #7d44ef;
+}
+.rsvv-product {
+  display: flex;
+  gap: 16px;
+  align-items: stretch;
+  padding: 16px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  margin-bottom: 18px;
+  background: #fff;
+}
+
+.rsvv-product-thumb {
+  flex-shrink: 0;
+  width: 100px;
+  height: 100px;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid #eee;
+  background: #f0f0f0;
+}
+
+.rsvv-product-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.rsvv-product-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  padding-bottom: 28px;
+}
+
+.rsvv-product-name {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 900;
+  color: #111;
+}
+
+.rsvv-product-meta {
+  margin: 0;
+  font-size: 13px;
+  color: #888;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.rsvv-product-price {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+  color: #111;
+}
+
+.rsvv-pay {
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.rsvv-pay-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #eee;
+  font-size: 14px;
+}
+
+.rsvv-pay-row:last-child {
+  border-bottom: none;
+}
+
+.rsvv-pay-label {
+  font-weight: 800;
+  color: #444;
+  flex-shrink: 0;
+}
+
+.rsvv-pay-value {
+  font-weight: 700;
+  color: #111;
+  text-align: right;
+}
+
+.rsvv-pay-value--total {
+  font-weight: 900;
+  color: #007bff;
+  font-size: 15px;
+}
+
+.rsvv-pay-value--balance {
+  font-weight: 900;
+  color: #e53935;
+  font-size: 15px;
+}
+
+.rsvv-pay-extra {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #999;
+  text-align: right;
+}
+
+.rsvv-pay-mid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.rsvv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.rsvv-actions-right {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rsvv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 800;
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  box-sizing: border-box;
+}
+
+.rsvv-btn--cancel {
+  background: #e53935;
+  border-color: #e53935;
+  color: #fff;
+}
+
+.rsvv-btn--cancel:hover {
+  filter: brightness(0.95);
+}
+
+.rsvv-btn--pay {
+  background: #007bff;
+  border-color: #007bff;
+  color: #fff;
+}
+
+.rsvv-btn--pay:hover {
+  filter: brightness(0.95);
+}
+
+.rsvv-btn--close {
+  background: #424242;
+  border-color: #424242;
+  color: #fff;
+}
+
+.rsvv-btn--close:hover {
+  filter: brightness(1.08);
+}
+
+@media (max-width: 560px) {
+  .rsvv-box {
+    padding: 18px 16px 20px;
+  }
+
+  .rsvv-product {
+    flex-direction: column;
+  }
+
+  .rsvv-product-thumb {
+    width: 100%;
+    height: 180px;
+  }
+
+  .rsvv-product-body {
+    padding-bottom: 0;
+  }
+
+  .rsvv-product-price {
+    position: static;
+    margin-top: 12px;
+    text-align: right;
+  }
+
+  .rsvv-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .rsvv-actions-right {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .rsvv-btn {
+    width: 100%;
+  }
+}

@@ -1,0 +1,178 @@
+.abl-wrap {
+  padding: 24px;
+}
+
+.abl-head {
+  margin-bottom: 18px;
+}
+
+.abl-title {
+  margin: 0 0 8px;
+  font-size: 26px;
+  font-weight: 900;
+  color: #111827;
+}
+
+.abl-desc {
+  margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.abl-filter-card,
+.abl-table-card {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.abl-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.abl-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.abl-field label {
+  font-size: 13px;
+  font-weight: 800;
+  color: #374151;
+}
+
+.abl-field input,
+.abl-field select {
+  height: 44px;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  padding: 0 12px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.abl-actions {
+  margin-top: 16px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.abl-btn {
+  min-width: 120px;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  border: none;
+}
+
+.abl-btn--dark {
+  background: #111827;
+  color: #fff;
+}
+
+.abl-table-wrap {
+  overflow-x: auto;
+}
+
+.abl-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 1200px;
+}
+
+.abl-table th,
+.abl-table td {
+  border-bottom: 1px solid #eef2f7;
+  padding: 14px 12px;
+  font-size: 13px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.abl-table th {
+  background: #f8fafc;
+  font-weight: 900;
+  color: #374151;
+}
+
+.abl-empty {
+  color: #6b7280;
+  padding: 40px 0;
+}
+
+.abl-code {
+  font-weight: 900;
+  color: #111827;
+}
+
+.abl-money {
+  font-weight: 900;
+  color: #00b14f;
+}
+
+.abl-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.abl-badge--held {
+  background: #fff8e8;
+  color: #8a5a00;
+}
+
+.abl-badge--confirmed {
+  background: #eafaf0;
+  color: #00b14f;
+}
+
+.abl-badge--cancelled {
+  background: #fff2f2;
+  color: #dc2626;
+}
+
+.abl-badge--expired {
+  background: #eef2f7;
+  color: #475569;
+}
+
+.abl-detail-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 70px;
+  height: 34px;
+  border-radius: 10px;
+  background: #0f2747;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+@media (max-width: 1200px) {
+  .abl-filter-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .abl-wrap {
+    padding: 16px;
+  }
+
+  .abl-filter-grid {
+    grid-template-columns: 1fr;
+  }
+}

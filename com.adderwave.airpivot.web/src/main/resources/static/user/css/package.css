@@ -1,0 +1,367 @@
+/* 패키지 검색·목록 (package.html) */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.pkg-page {
+  padding: 28px 0 56px;
+}
+
+.pkg-page-title {
+  margin: 0 0 22px;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--plum-700);
+  letter-spacing: -0.02em;
+}
+
+.pkg-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 18px;
+}
+
+.pkg-sort-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.pkg-sort {
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 120px;
+  height: 36px;
+  padding: 0 32px 0 12px;
+  border: 1px solid var(--plum-200);
+  border-radius: 6px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234A2E7A' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  color: var(--plum-950);
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.pkg-sort:hover {
+  border-color: var(--plum-500);
+}
+
+.pkg-sort:focus {
+  outline: none;
+  border-color: var(--plum-700);
+  box-shadow: 0 0 0 3px rgba(74, 46, 122, 0.12);
+}
+
+.pkg-sort-chevron {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #555;
+  pointer-events: none;
+  display: flex;
+}
+
+.pkg-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.pkg-card {
+  margin: 0;
+  height: 100%;
+  position: relative;
+}
+
+.pkg-card--rec {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px var(--plum-500);
+}
+
+.pkg-rec-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  background: var(--plum-700);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 6px rgba(74, 46, 122, 0.22);
+}
+
+.pkg-card-link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid #ececec;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  text-decoration: none;
+  color: inherit;
+  transition: box-shadow 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.pkg-card-link:hover {
+  border-color: var(--plum-200);
+  box-shadow: 0 10px 28px rgba(74, 46, 122, 0.12);
+  transform: translateY(-3px);
+}
+
+.pkg-card-thumb {
+  position: relative;
+  aspect-ratio: 480 / 300;
+  overflow: hidden;
+  background: #f0f0f0;
+}
+
+.pkg-card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pkg-card-body {
+  padding: 14px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 8px;
+}
+
+.pkg-card-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: var(--plum-950);
+}
+
+.pkg-card-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #666;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pkg-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.pkg-tag {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #fff;
+}
+
+.pkg-tag--navy {
+  background: var(--plum-900);
+}
+
+.pkg-tag--teal {
+  background: var(--plum-500);
+}
+
+.pkg-tag--darkblue {
+  background: var(--plum-700);
+}
+
+.pkg-price {
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.pkg-price-current {
+  display: block;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--plum-950);
+  letter-spacing: -0.02em;
+}
+
+.pkg-card-link:hover .pkg-price-current {
+  color: var(--plum-700);
+}
+
+.pkg-price-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.pkg-price-origin {
+  font-size: 13px;
+  color: #999;
+  text-decoration: line-through;
+}
+
+.pkg-price-discount {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--rose-500);
+}
+
+.pkg-empty {
+  margin: 40px 0;
+  padding: 48px 20px;
+  border: 1px dashed var(--plum-200);
+  border-radius: 12px;
+  background: var(--plum-50);
+  color: var(--plum-700);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.pkg-empty p {
+  margin: 0;
+}
+
+@media (max-width: 1100px) {
+  .pkg-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .pkg-page {
+    padding: 20px 0 40px;
+  }
+
+  .pkg-page-title {
+    font-size: 19px;
+  }
+
+  .pkg-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pkg-tab {
+    margin-left: 0;
+    border-radius: 0;
+  }
+
+  .pkg-tab.is-active {
+    box-shadow: inset 0 0 0 1px var(--plum-700);
+  }
+
+  .pkg-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pkg-toolbar {
+    justify-content: stretch;
+  }
+
+  .pkg-sort-wrap {
+    width: 100%;
+  }
+
+  .pkg-sort {
+    width: 100%;
+  }
+}
+
+/* ===== 페이지네이션 ===== */
+.pkg-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: 40px 0 0;
+  padding: 0;
+}
+
+.pkg-page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--plum-200);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--plum-700);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all .15s;
+}
+
+.pkg-page-btn:hover {
+  background: var(--plum-50);
+  border-color: var(--plum-500);
+}
+
+.pkg-page-btn.is-active {
+  background: var(--plum-700);
+  border-color: var(--plum-700);
+  color: #fff;
+  font-weight: 800;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgba(74, 46, 122, 0.2);
+}
+
+/* ===== 허니문 테마 카드 — 카테고리명에 허니/신혼/결혼/사랑 포함 ===== */
+.pkg-card--honeymoon .pkg-rec-badge {
+  background: linear-gradient(135deg, var(--rose-500) 0%, var(--plum-700) 100%);
+  box-shadow: 0 2px 6px rgba(227, 125, 151, 0.3);
+}
+
+.pkg-card--honeymoon.pkg-card--rec {
+  box-shadow: 0 0 0 2px var(--rose-300);
+}
+
+.pkg-card--honeymoon .pkg-card-link:hover {
+  border-color: var(--rose-300);
+  box-shadow: 0 10px 28px rgba(227, 125, 151, 0.18);
+}
+
+.pkg-card--honeymoon .pkg-card-link:hover .pkg-price-current {
+  color: var(--rose-500);
+}
+
+.pkg-card--honeymoon .pkg-tag--teal {
+  background: var(--rose-500);
+}
+
+.pkg-card--honeymoon .pkg-price-discount {
+  color: var(--rose-500);
+}

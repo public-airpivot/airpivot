@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>상품 등록 — AirPivot 관리자</title>
+    <link rel="stylesheet" href="/admin/css/index.css" />
+    <link rel="stylesheet" href="/admin/css/product_new.css" />
+    <link rel="stylesheet" href="/admin/css/qa_answer.css" />
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+        <p class="pn-page-title">1:1문의 답변을 작성합니다.</p>
+
+        <section class="pn-section">
+          <h3 class="pn-section-title">문의 정보</h3>
+          <dl class="qa-answer-dl">
+            <div class="qa-answer-row">
+              <dt class="qa-answer-label">고객명</dt>
+              <dd id="qwriter" class="qa-answer-value"></dd>
+            </div>
+            <div class="qa-answer-row">
+              <dt class="qa-answer-label">제목</dt>
+              <dd id="qtitle" class="qa-answer-value"></dd>
+            </div>
+            <div class="qa-answer-row qa-answer-row--full">
+              <dt class="qa-answer-label">문의내용</dt>
+              <dd id="qcontent" class="qa-answer-value">
+              </dd>
+            </div>
+            <div class="qa-answer-row">
+              <dt class="qa-answer-label">상태</dt>
+              <dd class="qa-answer-value"><span id="qstatus" class="qa-answer-status qa-answer-status--wait"></span></dd>
+            </div>
+            <div class="qa-answer-row">
+              <dt class="qa-answer-label">작성일</dt>
+              <dd id="qdate" class="qa-answer-value"></dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="pn-section">
+          <h3 class="pn-section-title">답변내용</h3>
+          <div class="qa-answer-editor" id="qanswer" style="height: 260px; background: #fff;"></div>
+          <div class="qa-answer-actions">
+            <button type="button" class="qa-answer-btn qa-answer-btn--primary">답변완료</button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    
+    <script th:inline="none">
+      let quill;
+
+      const qaApiUrl = `${window.location.protocol}//${window.location.hostname}:14579/qa`;
+      const urlParams = new URLSearchParams(window.location.search);
+      const qidx = urlParams.get('id');
+
+      document.addEventListener("DOMContentLoaded", () => {
+          quill = new Quill('#qanswer', {
+            theme: 'snow',
+            placeholder: '답변 내용을 입력하세요',
+            modules: { 
+              toolbar: [
+                ['bold', 'italic', 'underline'], 
+                [{ 'list': 'ordered' }, { 'list': 'bullet' }], 
+                ['link'], 
+                [{ 'header': [1, 2, 3, false] }]
+              ] 
+            }
+          });
+
+          if (qidx) {
+              fetchDetail();
+          } else {
+              alert("잘못된 접근입니다.");
+              location.href = "/admin/qa";
+          }
+      });
+
+      function fetchDetail() {
+          fetch(`${qaApiUrl}/${qidx}`)
+          .then(res => {
+              if (res.status === 404) throw new Error("존재하지 않는 게시글입니다.");
+              if (!res.ok) throw new Error("데이터 호출 실패");
+              return res.json();
+          })
+          .then(data => {
+        	  
+        	  const currentStatus = data.qstatus ?? data.QSTATUS;
+        	  const isDone = currentStatus === 'C';
+              const statusText = isDone ? "답변완료" : "답변대기";
+              const statusClass = isDone ? "qa-answer-status--done" : "qa-answer-status--wait";
+        	  
+              document.getElementById("qtitle").innerText = data.qtitle ?? data.QTITLE;
+              document.getElementById("qwriter").innerText = data.qwriter ?? data.QWRITER;
+              document.getElementById("qcontent").innerHTML = data.qcontent ?? data.QCONTENT;
+              
+              const statusEl = document.getElementById("qstatus");
+              statusEl.innerText = statusText;
+              statusEl.className = `qa-answer-status ${statusClass}`;
+              
+              document.getElementById("qdate").innerText = data.qdate.substring(0,10) ?? data.QDATE.substring(0,10);
+              
+              const answerData = data.qanswer ?? data.QANSWER ?? "";
+              if (quill) {
+                  quill.root.innerHTML = answerData;
+              }
+          })
+          .catch(err => {
+              alert(err.message);
+              location.href = "/admin/qa";
+          });
+      }
+      
+      document.querySelector(".qa-answer-btn--primary").onclick = () => {
+          const content = quill.root.innerHTML;
+          
+          if (content === '<p><br></p>' || quill.getText().trim().length === 0) {
+              alert("내용을 입력하세요.");
+              return;
+          }
+
+          fetch(`${qaApiUrl}/${qidx}`, {
+              method: "POST",
+              headers: { 
+                  "Content-Type": "application/json" 
+              },
+              body: JSON.stringify({
+                  qanswer: content
+              })
+          })
+          .then(res => {
+              if (!res.ok) throw new Error("서버 응답 오류");
+              return res.json();
+          })
+          .then(data => {
+              alert(data.result);
+              location.href = "/admin/qa";
+          })
+          .catch(err => {
+              console.error(err);
+              alert("등록 중 오류가 발생했습니다. 서버 상태를 확인하세요.");
+          });
+      };
+    </script>
+  </body>
+</html>
+

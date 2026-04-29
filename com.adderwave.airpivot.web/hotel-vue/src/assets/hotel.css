@@ -1,0 +1,423 @@
+/* 호텔 Vue SPA — AirPivot aligned UI */
+:root { --hv-accent: #5E3D96; --hv-accent-strong: #4C307D; --hv-accent-soft: #ffffff; --hv-accent-line: #E8E0F4; --hv-text: #1A0F36; --hv-sub: #6f677f; --hv-border: #e7e1ef; --hv-bg: #ffffff; --hv-surface: #ffffff; --hv-surface-soft: #ffffff; --hv-green: #00b894; --hv-red: #e74c3c; --hv-gold: #f59e0b; --hv-shadow-sm: 0 10px 24px rgba(26,15,54,.06); --hv-shadow-md: 0 18px 36px rgba(26,15,54,.08); }
+#hotel-app { max-width: 1200px; margin: 0 auto; padding: 40px 16px 64px; min-height: 60vh; position: relative; z-index: 1; background: #fff; box-sizing: border-box; }
+/* 호텔 페이지 전체 배경 흰색 통일 (회색 바탕 제거) */
+html, body { background: #fff; }
+.leaflet-pane, .leaflet-control { z-index: 1 !important; }
+
+.hv-main,
+.hv-search-page {
+  position: relative;
+}
+
+.hv-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ===== 히어로 & 검색 ===== */
+.hv-hero { background: linear-gradient(135deg, #d4a017 0%, #f5c518 60%, #ffe066 100%); border-radius: 0 0 24px 24px; padding: 48px 24px 36px; margin: 0 -16px 32px; color: #1a1a2e; position: relative; }
+.hv-hero-inner { max-width: 900px; margin: 0 auto; position: relative; }
+.hv-hero-title { font-size: 28px; font-weight: 900; margin: 0 0 20px; }
+.hv-search-card { display: flex; background: #fff; border-radius: 12px; overflow: visible; box-shadow: 0 4px 20px rgba(0,0,0,.15); }
+.hv-field { flex: 1; padding: 14px 18px; cursor: pointer; border-right: 1px solid #eee; position: relative; }
+.hv-field:hover { background: #fff; }
+.hv-field-label { display: block; font-size: 11px; font-weight: 800; color: var(--hv-sub); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+.hv-field-value { font-size: 15px; font-weight: 700; color: var(--hv-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 38px; line-height: 38px; }
+.hv-field-input { border: none; outline: none; font-size: 15px; font-weight: 700; color: var(--hv-text); width: 100%; background: transparent; font-family: inherit; height: 38px; }
+.hv-search-btn { flex-shrink: 0; width: 120px; background: #1a1a2e; color: #fff; border: none; font-size: 16px; font-weight: 800; cursor: pointer; font-family: inherit; }
+.hv-search-btn:hover { background: #000; }
+.hv-hero-sub { text-align: right; margin-top: 12px; }
+.hv-link-muted { color: rgba(0,0,0,.5); font-size: 13px; text-decoration: underline; }
+
+/* 목적지 패널 */
+.hv-dest-panel { position: absolute; left: 0; right: 0; top: calc(100% - 8px); background: #fff; border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,.15); z-index: 100; padding: 20px; color: var(--hv-text); max-height: min(400px, calc(100vh - 180px)); overflow-y: auto; }
+.hv-dest-tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 2px solid var(--hv-border); padding-bottom: 12px; }
+.hv-dest-tab { padding: 8px 16px; border-radius: 8px; border: none; background: var(--hv-bg); font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; color: var(--hv-sub); }
+.hv-dest-tab.active { background: var(--hv-accent); color: #fff; }
+.hv-dest-countries { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.hv-dest-country-group { min-width: 0; }
+.hv-dest-country { font-size: 13px; font-weight: 800; color: var(--hv-text); margin: 0 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--hv-border); }
+.hv-dest-city-list { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; max-height: 160px; overflow-y: auto; overflow-x: hidden; padding-right: 4px; }
+.hv-dest-city { padding: 6px 14px; border-radius: 8px; border: 1px solid var(--hv-border); background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; color: var(--hv-text); }
+.hv-dest-city:hover { border-color: var(--hv-accent); color: var(--hv-accent); background: #fff; }
+.hv-dest-city small { color: var(--hv-sub); }
+
+/* 인원 패널 */
+.hv-pax-panel { position: absolute; right: 120px; top: 100%; margin-top: -8px; background: #fff; border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,.15); z-index: 100; padding: 20px; width: 240px; color: var(--hv-text); }
+.hv-pax-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; font-size: 15px; font-weight: 600; }
+.hv-stepper { display: flex; align-items: center; gap: 12px; }
+.hv-stepper button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--hv-border); background: #fff; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: inherit; }
+.hv-stepper button:hover { border-color: var(--hv-accent); color: var(--hv-accent); }
+.hv-stepper span { font-size: 16px; font-weight: 800; min-width: 20px; text-align: center; }
+
+/* ===== 섹션 공통 ===== */
+.hv-section { margin-bottom: 42px; }
+.hv-section-title { font-size: 24px; font-weight: 700; color: var(--hv-text); margin: 0 0 8px; letter-spacing: -0.02em; }
+.hv-section-desc { font-size: 14px; color: var(--hv-sub); margin: 0 0 18px; line-height: 1.6; }
+.hv-scroll-row { display: flex; gap: 18px; overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x mandatory; }
+.hv-scroll-row::-webkit-scrollbar { height: 4px; }
+.hv-scroll-row::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+
+/* 미니 카드 (최근 확인) */
+.hv-mini-card { flex: 0 0 212px; scroll-snap-align: start; cursor: pointer; border-radius: 14px; overflow: hidden; border: 1px solid var(--hv-border); background: var(--hv-surface); box-shadow: var(--hv-shadow-sm); transition: box-shadow .2s, transform .2s, border-color .2s; }
+.hv-mini-card:hover { box-shadow: var(--hv-shadow-md); border-color: var(--hv-accent-line); transform: translateY(-2px); }
+.hv-mini-img { width: 100%; height: 128px; object-fit: cover; display: block; }
+.hv-mini-info { padding: 12px 13px 14px; }
+.hv-mini-name { font-size: 13px; font-weight: 800; color: var(--hv-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hv-mini-sub { font-size: 11px; color: var(--hv-sub); margin-top: 3px; }
+.hv-mini-price { font-size: 15px; font-weight: 900; color: var(--hv-accent); margin-top: 6px; }
+
+/* 세로 카드 (추천 섹션) */
+.hv-card-v { flex: 0 0 252px; scroll-snap-align: start; cursor: pointer; border-radius: 16px; overflow: hidden; border: 1px solid var(--hv-border); background: var(--hv-surface); box-shadow: var(--hv-shadow-sm); transition: box-shadow .2s, transform .2s, border-color .2s; }
+.hv-card-v:hover { box-shadow: var(--hv-shadow-md); transform: translateY(-3px); border-color: var(--hv-accent-line); }
+.hv-card-v-img { position: relative; height: 170px; overflow: hidden; }
+.hv-card-v-img img { width: 100%; height: 100%; object-fit: cover; }
+.hv-card-tag { position: absolute; top: 8px; left: 8px; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; background: rgba(0,0,0,.6); color: #fff; }
+.hv-card-tag--sm { position: static; display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 700; background: #fff; color: var(--hv-accent); border: 1px solid var(--hv-accent-line); }
+.hv-card-v-body { padding: 14px; }
+.hv-card-v-name { font-size: 15px; font-weight: 800; color: var(--hv-text); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hv-card-v-loc { font-size: 12px; color: var(--hv-sub); margin-bottom: 10px; }
+.hv-card-v-bottom { display: flex; justify-content: space-between; align-items: center; }
+.hv-card-stars { color: var(--hv-gold); font-size: 13px; }
+.hv-card-price { font-size: 17px; font-weight: 900; color: var(--hv-accent); }
+
+/* ===== 검색 결과 ===== */
+.hv-search-page { display: flex; gap: 28px; align-items: flex-start; background: #fff; padding-top: 2px; }
+.hv-sidebar { flex: 0 0 clamp(284px, 26vw, 304px); width: clamp(284px, 26vw, 304px); box-sizing: border-box; position: sticky; top: 20px; align-self: flex-start; height: calc(100vh - 40px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: transparent transparent; margin-left: -16px; padding: 0 10px 0 16px; }
+/* sidebar 내부 스크롤이 끝에 도달하면 body로 자연 전파 (overscroll-behavior 의도적으로 두지 않음) */
+.hv-sidebar:hover { scrollbar-color: #cbd5e1 transparent; }
+.hv-sidebar::-webkit-scrollbar { width: 4px; }
+.hv-sidebar::-webkit-scrollbar-thumb { background: transparent; border-radius: 4px; }
+.hv-sidebar:hover::-webkit-scrollbar-thumb { background: #cbd5e1; }
+.hv-sidebar-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; padding: 12px 14px; font-size: 15px; font-weight: 800; border: 1px solid var(--hv-border); border-radius: 14px; background: var(--hv-surface-soft); box-shadow: var(--hv-shadow-sm); }
+.hv-filter-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 18px; padding: 0; }
+.hv-chip { padding: 8px 13px; border-radius: 999px; border: 1px solid var(--hv-border); background: #fff; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; color: var(--hv-text); box-shadow: 0 6px 14px rgba(26,15,54,.04); }
+.hv-chip.active, .hv-chip:hover { border-color: rgba(94,61,150,.32); color: var(--hv-accent); background: #fff; }
+.hv-chip--quick { flex: 1 1 calc(25% - 6px); min-width: 0; display: inline-flex; align-items: center; justify-content: center; padding: 8px 6px; font-size: 12px; white-space: nowrap; letter-spacing: -0.1px; }
+.hv-filter-group { margin-bottom: 14px; border: 1px solid var(--hv-border); border-radius: 14px; padding: 13px 15px; background: var(--hv-surface); box-shadow: var(--hv-shadow-sm); }
+.hv-filter-group summary { font-size: 14px; font-weight: 800; cursor: pointer; color: var(--hv-text); }
+.hv-filter-group[open] summary { margin-bottom: 8px; }
+.hv-filter-check { display: flex; align-items: center; gap: 2px; padding: 0; margin: 0; font-size: 13px; cursor: pointer; color: var(--hv-text); line-height: 1.35; }
+.hv-filter-check input { margin: 0 6px 0 0; flex-shrink: 0; }
+/* 라디오/체크박스 색상을 디자인 시스템 plum 계열로 통일 (숙소 유형 · 추천 테마 · 성급 · 조식) */
+.hv-filter-check input[type="radio"],
+.hv-filter-check input[type="checkbox"] { accent-color: var(--hv-accent); }
+.hv-filter-stars { color: var(--hv-gold); font-size: 13px; letter-spacing: 0.5px; }
+
+/* 가격 필터 (히스토그램 + 양방향 슬라이더) */
+.hv-price-filter { padding: 6px 0 2px; --hv-price-rail-offset: 9px; --hv-price-track-height: 6px; --hv-price-track-nudge-y: 5px; }
+.hv-price-empty { color: var(--hv-sub); font-size: 12px; padding: 10px 0 4px; }
+.hv-price-boxes { display: flex; gap: 8px; margin: 10px 0 12px; }
+.hv-price-box { flex: 1; min-width: 0; border: 1px solid var(--hv-border); border-radius: 10px; padding: 9px 12px; background: #fff; }
+.hv-price-box-label { font-size: 11px; color: var(--hv-sub); font-weight: 700; letter-spacing: .3px; }
+.hv-price-box-value { font-size: 13px; font-weight: 800; color: var(--hv-text); margin-top: 3px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hv-price-hist { display: flex; align-items: flex-end; gap: 2px; height: 56px; padding: 0 var(--hv-price-rail-offset); box-sizing: border-box; }
+.hv-price-hist-bar { flex: 1; min-width: 0; background: #D8CEE8; border-radius: 2px 2px 0 0; min-height: 2px; transition: background .15s; }
+.hv-price-hist-bar--in { background: var(--hv-accent); }
+.hv-price-slider { position: relative; height: 28px; margin-top: 4px; overflow: visible; }
+.hv-price-slider-track { position: absolute; left: var(--hv-price-rail-offset); right: var(--hv-price-rail-offset); top: calc(50% + var(--hv-price-track-nudge-y)); transform: translateY(-50%); height: var(--hv-price-track-height); border-radius: 2px; background: var(--hv-border); }
+.hv-price-slider-range { position: absolute; top: 0; bottom: 0; height: 100%; border-radius: 2px; background: var(--hv-accent); pointer-events: none; }
+.hv-price-slider-input { position: absolute; left: 0; top: 0; width: 100%; height: 28px; padding: 0; background: none; pointer-events: none; -webkit-appearance: none; appearance: none; margin: 0; }
+.hv-price-slider-input:focus { outline: none; }
+.hv-price-slider-input::-webkit-slider-runnable-track { background: transparent; border: none; height: var(--hv-price-track-height); }
+.hv-price-slider-input::-moz-range-track { background: transparent; border: none; height: var(--hv-price-track-height); }
+.hv-price-slider-input::-webkit-slider-thumb { pointer-events: auto; -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--hv-accent); border: 2px solid #fff; box-shadow: 0 2px 6px rgba(26,15,54,.22); cursor: pointer; margin-top: -7px; }
+.hv-price-slider-input::-moz-range-thumb { pointer-events: auto; width: 18px; height: 18px; border-radius: 50%; background: var(--hv-accent); border: 2px solid #fff; box-shadow: 0 2px 6px rgba(26,15,54,.22); cursor: pointer; }
+.hv-price-slider-input--min { z-index: 2; }
+.hv-price-slider-input--max { z-index: 1; }
+.hv-list-area { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.hv-list-area:hover { scrollbar-color: #cbd5e1 transparent; }
+.hv-list-area::-webkit-scrollbar { width: 4px; }
+.hv-list-area::-webkit-scrollbar-thumb { background: transparent; border-radius: 4px; }
+.hv-list-area:hover::-webkit-scrollbar-thumb { background: #cbd5e1; }
+.hv-list-area { flex: 1; min-width: 0; }
+.hv-sort-tabs { display: flex; align-items: center; gap: 6px; margin-bottom: 18px; padding: 12px 14px; border: 1px solid var(--hv-border); border-radius: 14px; background: var(--hv-surface-soft); box-shadow: var(--hv-shadow-sm); }
+.hv-sort-tab { padding: 8px 14px; border: 1px solid transparent; border-radius: 999px; background: transparent; font-size: 14px; font-weight: 700; cursor: pointer; color: var(--hv-sub); font-family: inherit; transition: color .18s, border-color .18s, background .18s; }
+.hv-sort-tab.active { color: var(--hv-accent); border-color: rgba(94,61,150,.24); background: #fff; }
+.hv-result-count { margin-left: auto; font-size: 13px; color: var(--hv-sub); font-weight: 700; white-space: nowrap; }
+
+/* 가로형 호텔 카드 */
+.hv-hcard { display: flex; border: 1px solid var(--hv-border); border-radius: 16px; overflow: hidden; margin-bottom: 16px; cursor: pointer; transition: box-shadow .2s, transform .2s, border-color .2s; background: #fff; box-shadow: var(--hv-shadow-sm); }
+.hv-hcard:hover { box-shadow: var(--hv-shadow-md); transform: translateY(-2px); border-color: var(--hv-accent-line); }
+.hv-hcard-img { flex: 0 0 228px; height: 188px; overflow: hidden; background: #fff; }
+.hv-hcard-img img { width: 100%; height: 100%; object-fit: cover; }
+.hv-hcard-body { flex: 1; padding: 18px 18px 18px 20px; display: flex; flex-direction: column; }
+.hv-hcard-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.hv-hcard-name { font-size: 18px; font-weight: 800; color: var(--hv-text); margin: 0; letter-spacing: -0.02em; }
+.hv-hcard-loc { font-size: 13px; color: var(--hv-sub); margin-bottom: 10px; }
+.hv-hcard-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+.hv-tag { padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #fff; color: var(--hv-sub); border: 1px solid var(--hv-accent-line); }
+.hv-tag--green { background: #fff; color: #065f46; border-color: rgba(6,95,70,.18); }
+.hv-hcard-price { flex: 0 0 148px; padding: 18px 18px 18px 12px; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; border-left: 1px solid var(--hv-border); background: #fff; }
+.hv-hcard-price-label { font-size: 12px; color: var(--hv-sub); }
+.hv-hcard-price-value { font-size: 24px; font-weight: 900; color: var(--hv-accent); margin: 6px 0 4px; }
+.hv-hcard-price-tax { font-size: 11px; color: var(--hv-sub); }
+
+/* ===== 상세 페이지 ===== */
+.hv-breadcrumb { margin-bottom: 12px; }
+.hv-breadcrumb-link { font-size: 14px; color: var(--hv-accent); cursor: pointer; text-decoration: none; font-weight: 600; }
+.hv-breadcrumb-link:hover { text-decoration: underline; }
+.hv-detail-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+.hv-detail-title { font-size: 28px; font-weight: 900; color: var(--hv-text); margin: 0 0 6px; }
+.hv-detail-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hv-detail-loc { font-size: 14px; color: var(--hv-sub); }
+.hv-detail-head-right { display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+.hv-detail-head-price { text-align: right; }
+.hv-price-big { font-size: 26px; font-weight: 900; color: var(--hv-accent); }
+.hv-price-sub { font-size: 13px; color: var(--hv-sub); }
+
+/* 5장 갤러리 그리드 */
+.hv-gallery-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 4px; border-radius: 12px; overflow: hidden; margin-bottom: 20px; cursor: pointer; height: 400px; position: relative; }
+.hv-gallery-main { overflow: hidden; }
+.hv-gallery-main img { width: 100%; height: 100%; object-fit: cover; }
+.hv-gallery-sub { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 4px; }
+.hv-gallery-sub-item { overflow: hidden; position: relative; }
+.hv-gallery-sub-item img { width: 100%; height: 100%; object-fit: cover; }
+.hv-gallery-more { position: absolute; inset: 0; background: rgba(0,0,0,.5); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; }
+
+/* 라이트박스 */
+.hv-lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.9); z-index: 1000; display: flex; align-items: center; justify-content: center; }
+.hv-lb-img { max-width: 90%; max-height: 80vh; object-fit: contain; }
+.hv-lb-close { position: absolute; top: 24px; right: 24px; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; padding: 0; border-radius: 999px; border: 1px solid rgba(15,23,42,.18); background: rgba(255,255,255,.96); color: #0f172a; cursor: pointer; z-index: 1002; box-shadow: 0 10px 30px rgba(0,0,0,.32); font-size: 30px; font-weight: 800; line-height: 1; appearance: none; -webkit-appearance: none; }
+.hv-lb-close:hover { background: #fff; border-color: rgba(15,23,42,.3); transform: scale(1.03); }
+.hv-lb-prev, .hv-lb-next { position: absolute; top: 50%; font-size: 48px; color: #fff; background: none; border: none; cursor: pointer; transform: translateY(-50%); }
+.hv-lb-prev { left: 20px; } .hv-lb-next { right: 20px; }
+.hv-lb-counter { position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%); color: #fff; font-size: 14px; }
+.hv-lb-filters { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+.hv-lb-filters button { padding: 6px 12px; border-radius: 20px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #fff; font-size: 12px; cursor: pointer; font-family: inherit; }
+.hv-lb-filters button.active { background: var(--hv-accent); border-color: var(--hv-accent); }
+
+/* 스티키 서브네비 */
+.hv-subnav { display: flex; gap: 0; border-bottom: 2px solid var(--hv-border); margin-bottom: 24px; background: #fff; padding-top: 8px; }
+.hv-subnav-link { padding: 12px 20px; font-size: 14px; font-weight: 700; color: var(--hv-sub); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; text-decoration: none; }
+.hv-subnav-link.active { color: var(--hv-accent); border-bottom-color: var(--hv-accent); }
+.hv-subnav-link:hover { color: var(--hv-text); }
+
+/* 섹션 */
+.hv-sec { margin-bottom: 40px; scroll-margin-top: 60px; }
+.hv-sec-title { font-size: 20px; font-weight: 900; color: var(--hv-text); margin: 0 0 16px; }
+.hv-sec-text { font-size: 14px; line-height: 1.8; color: var(--hv-text); margin-bottom: 16px; }
+.hv-facility-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.hv-facility-chip { padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; background: var(--hv-bg); border: 1px solid var(--hv-border); color: var(--hv-text); }
+.hv-checkin-info { font-size: 14px; color: var(--hv-sub); margin-top: 8px; padding: 10px 14px; background: #fffbeb; border-radius: 8px; border: 1px solid #fde68a; }
+
+/* 객실 카드 */
+.hv-room { display: flex; border: 1px solid var(--hv-border); border-radius: 12px; overflow: hidden; margin-bottom: 12px; background: #fff; }
+.hv-room-img { flex: 0 0 180px; overflow: hidden; }
+.hv-room-img img { width: 100%; height: 100%; object-fit: cover; min-height: 140px; }
+.hv-room-img-placeholder { width: 100%; min-height: 140px; background: var(--hv-bg); }
+.hv-room-info { flex: 1; padding: 16px; }
+.hv-room-name { font-size: 16px; font-weight: 800; margin: 0 0 8px; color: var(--hv-text); }
+.hv-room-specs { display: flex; gap: 12px; font-size: 13px; color: var(--hv-sub); margin-bottom: 6px; }
+.hv-room-facilities { display: flex; flex-wrap: wrap; gap: 4px; }
+.hv-room-fac-chip { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #fff; color: var(--hv-accent); border: 1px solid var(--hv-accent-line); }
+.hv-room-price-area { flex: 0 0 150px; padding: 16px; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; border-left: 1px solid var(--hv-border); }
+.hv-room-price { font-size: 20px; font-weight: 900; color: var(--hv-accent); }
+.hv-room-per { font-size: 12px; color: var(--hv-sub); }
+.hv-room-remain { font-size: 12px; color: var(--hv-red); font-weight: 700; margin: 4px 0; }
+
+/* 시설 그리드 */
+.hv-facility-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.hv-facility-cat h4 { font-size: 14px; font-weight: 800; margin: 0 0 8px; color: var(--hv-text); }
+.hv-facility-cat ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.8; color: var(--hv-sub); }
+
+/* 지도 */
+.hv-map { height: 360px; border-radius: 12px; margin-bottom: 16px; z-index: 1; position: relative; }
+.hv-poi-sec { margin-bottom: 16px; }
+.hv-poi-sec h4 { font-size: 15px; font-weight: 800; margin: 0 0 6px; }
+.hv-poi-sec ul { margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.8; }
+
+/* 갤러리 CTA 제거됨 — 제목 라인 우측으로 이동 */
+
+/* ===== 예약 페이지 ===== */
+.hv-booking { max-width: 960px; margin: 0 auto; }
+.hv-booking-title { font-size: 24px; font-weight: 900; margin: 16px 0 24px; }
+.hv-booking-layout { display: grid; grid-template-columns: 1fr 320px; gap: 24px; }
+.hv-form-section { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--hv-border); }
+.hv-form-section-title { font-size: 18px; font-weight: 800; margin: 0 0 16px; color: var(--hv-text); }
+.hv-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.hv-form-full { grid-column: 1 / -1; }
+.hv-form-label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: var(--hv-sub); }
+.hv-form-help { font-size: 11px; color: var(--hv-sub); font-weight: 400; }
+.hv-form-help--warn { color: var(--hv-gold); }
+.hv-form-input, .hv-form-textarea { height: 42px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--hv-border); font-size: 14px; font-family: inherit; color: var(--hv-text); background: #fff; box-sizing: border-box; }
+.hv-form-input:focus, .hv-form-textarea:focus { outline: none; border-color: var(--hv-accent); box-shadow: 0 0 0 3px rgba(94,61,150,.12); }
+.hv-form-textarea { height: auto; padding: 10px 12px; resize: vertical; }
+.hv-pay-methods { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.hv-pay-method { padding: 12px 18px; border: 2px solid var(--hv-border); border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 700; }
+.hv-pay-method.active { border-color: var(--hv-accent); background: #fff; }
+.hv-pay-method input { display: none; }
+.hv-card-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hv-pay-notice { padding: 14px; background: var(--hv-bg); border-radius: 8px; font-size: 13px; color: var(--hv-sub); }
+.hv-agree { display: flex; align-items: center; gap: 6px; font-size: 14px; margin: 16px 0; cursor: pointer; }
+.hv-agree-text { line-height: 1.5; }
+.hv-agree-link { background: none; border: none; padding: 0; font: inherit; color: var(--hv-accent); text-decoration: underline; cursor: pointer; }
+.hv-agree-link:hover { color: var(--hv-accent-strong); }
+
+/* 약관 모달 */
+.hv-terms-modal { position: fixed; inset: 0; background: rgba(26, 15, 54, 0.45); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.hv-terms-modal-card { background: #fff; border-radius: 14px; width: min(720px, 100%); max-height: 82vh; display: flex; flex-direction: column; box-shadow: 0 16px 48px rgba(26, 15, 54, 0.3); overflow: hidden; }
+.hv-terms-modal-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #eee; }
+.hv-terms-modal-title { margin: 0; font-size: 17px; font-weight: 800; color: #1a0f36; }
+.hv-terms-modal-close { background: none; border: none; font-size: 26px; line-height: 1; cursor: pointer; color: #888; padding: 0 4px; }
+.hv-terms-modal-close:hover { color: #000; }
+.hv-terms-modal-body { padding: 20px; overflow-y: auto; flex: 1; }
+.hv-terms-modal-empty { color: #888; text-align: center; padding: 40px 0; margin: 0; }
+.hv-terms-modal-content { font-size: 14px; line-height: 1.7; color: #333; word-break: break-word; }
+.hv-terms-modal-content table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+.hv-terms-modal-content th, .hv-terms-modal-content td { border: 1px solid #ddd; padding: 6px 10px; text-align: left; }
+.hv-terms-modal-content th { background: #f7f5fb; font-weight: 700; }
+.hv-terms-modal-foot { padding: 14px 20px; border-top: 1px solid #eee; text-align: right; }
+.hv-terms-modal-btn { background: var(--hv-accent); color: #fff; border: none; border-radius: 8px; padding: 10px 22px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.hv-terms-modal-btn:hover { background: var(--hv-accent-strong); }
+
+.hv-submit-btn { width: 100%; height: 52px; border-radius: 10px; background: var(--hv-accent); color: #fff; border: none; font-size: 18px; font-weight: 800; cursor: pointer; font-family: inherit; }
+.hv-submit-btn:disabled { opacity: .5; cursor: not-allowed; }
+.hv-submit-btn:hover:not(:disabled) { background: var(--hv-accent-strong); }
+
+/* 사이드바 */
+.hv-booking-sidebar { position: sticky; top: 20px; align-self: flex-start; }
+.hv-sidebar-card { border: 1px solid var(--hv-border); border-radius: 12px; padding: 20px; background: #fff; }
+.hv-sidebar-thumb { width: 100%; height: 140px; object-fit: cover; border-radius: 8px; margin-bottom: 12px; }
+.hv-sidebar-hotel { font-size: 16px; font-weight: 800; margin: 0 0 4px; }
+.hv-sidebar-stars { color: var(--hv-gold); font-size: 13px; margin-bottom: 12px; display: block; }
+.hv-sidebar-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; }
+.hv-sidebar-total { display: flex; justify-content: space-between; align-items: center; padding: 12px 0 0; font-size: 15px; font-weight: 800; }
+.hv-sidebar-total-price { font-size: 22px; font-weight: 900; color: var(--hv-accent); }
+
+/* ===== 완료/조회 ===== */
+.hv-complete { text-align: center; max-width: 600px; margin: 40px auto; }
+.hv-complete-icon { width: 64px; height: 64px; border-radius: 50%; background: #ecfdf5; color: var(--hv-green); font-size: 32px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
+.hv-complete h1 { font-size: 24px; margin-bottom: 24px; }
+.hv-complete-card { text-align: left; border: 1px solid var(--hv-border); border-radius: 12px; padding: 24px; margin-bottom: 24px; background: #fff; }
+.hv-booking-id { font-size: 16px; margin-bottom: 16px; color: var(--hv-sub); }
+.hv-booking-id strong { color: var(--hv-text); font-size: 20px; }
+.hv-complete-thumb { margin-bottom: 12px; }
+.hv-complete-thumb img { width: 100%; max-height: 200px; object-fit: cover; border-radius: 8px; }
+.hv-complete-table { width: 100%; border-collapse: collapse; }
+.hv-complete-table td { padding: 10px 0; font-size: 14px; border-bottom: 1px solid #f3f4f6; }
+.hv-complete-table td:first-child { width: 100px; color: var(--hv-sub); font-weight: 700; }
+.hv-warn { color: var(--hv-red); font-weight: 700; }
+.hv-cancelled { color: var(--hv-red); }
+
+.hv-lookup { max-width: 480px; margin: 40px auto; }
+.hv-lookup h1 { font-size: 24px; margin-bottom: 24px; }
+.hv-lookup-form { display: flex; flex-direction: column; gap: 14px; }
+
+/* ===== 공통 ===== */
+.hv-btn { height: 42px; padding: 0 20px; border-radius: 8px; border: 1px solid var(--hv-border); background: #fff; color: var(--hv-text); font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.hv-btn:hover { border-color: var(--hv-accent); color: var(--hv-accent); }
+.hv-btn--primary { background: var(--hv-accent); border-color: var(--hv-accent); color: #fff; }
+.hv-btn--primary:hover { background: var(--hv-accent-strong); }
+.hv-btn--primary:disabled { opacity: .5; cursor: not-allowed; }
+.hv-btn--sm { height: 34px; padding: 0 12px; font-size: 13px; }
+.hv-loading { text-align: center; padding: 40px; color: var(--hv-sub); }
+.hv-empty { text-align: center; padding: 40px; color: var(--hv-sub); }
+.hv-error { color: var(--hv-red); font-size: 14px; margin-top: 8px; }
+.hv-sentinel { height: 1px; }
+.hv-mobile-filter-btn { display: none; }
+
+/* ===== Pretendard weight tuning ===== */
+#hotel-app {
+  font-weight: 400;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.hv-hero-title,
+.hv-mini-price,
+.hv-card-price,
+.hv-hcard-price-value,
+.hv-detail-title,
+.hv-price-big,
+.hv-sec-title,
+.hv-room-price,
+.hv-booking-title,
+.hv-sidebar-total-price,
+.hv-complete h1,
+.hv-lookup h1 {
+  font-weight: 800;
+}
+
+.hv-field-label,
+.hv-stepper span,
+.hv-sidebar-head,
+.hv-filter-group summary,
+.hv-section-title,
+.hv-hcard-name,
+.hv-room-name,
+.hv-submit-btn,
+.hv-sidebar-hotel,
+.hv-sidebar-total,
+.hv-facility-cat h4,
+.hv-poi-sec h4,
+.hv-form-section-title {
+  font-weight: 700;
+}
+
+.hv-field-value,
+.hv-field-input,
+.hv-search-btn,
+.hv-dest-tab,
+.hv-dest-country,
+.hv-mini-name,
+.hv-card-v-name,
+.hv-chip,
+.hv-sort-tab,
+.hv-tag,
+.hv-gallery-more,
+.hv-form-label,
+.hv-pay-method,
+.hv-btn,
+.hv-mobile-filter-btn,
+.hv-room-remain,
+.hv-complete-table td:first-child,
+.hv-warn {
+  font-weight: 600;
+}
+
+/* ===== 반응형 ===== */
+@media (max-width: 768px) {
+  .hv-search-card { flex-direction: column; }
+  .hv-field { border-right: none; border-bottom: 1px solid #eee; }
+  .hv-search-btn { width: 100%; height: 48px; }
+  .hv-dest-panel { left: 0; right: 0; border-radius: 0 0 12px 12px; }
+  .hv-pax-panel { right: 0; left: 0; width: auto; }
+  .hv-search-page { flex-direction: column; }
+  .hv-sidebar { display: none; }
+  .hv-mobile-filter-btn { display: block; position: fixed; bottom: 20px; right: 20px; z-index: 80; padding: 12px 24px; border-radius: 24px; background: var(--hv-accent); color: #fff; border: none; font-size: 14px; font-weight: 800; box-shadow: 0 4px 12px rgba(0,0,0,.2); cursor: pointer; }
+  .hv-hcard { flex-direction: column; }
+  .hv-hcard-img { flex: none; height: 200px; }
+  .hv-hcard-price { flex: none; border-left: none; border-top: 1px solid var(--hv-border); flex-direction: row; justify-content: flex-end; gap: 8px; padding: 12px 16px; }
+  .hv-gallery-grid { height: 250px; }
+  .hv-room { flex-direction: column; }
+  .hv-room-img { flex: none; height: 160px; }
+  .hv-room-price-area { flex: none; border-left: none; border-top: 1px solid var(--hv-border); flex-direction: row; align-items: center; gap: 12px; }
+  .hv-booking-layout { grid-template-columns: 1fr; }
+  .hv-booking-sidebar { position: static; }
+  .hv-form-grid { grid-template-columns: 1fr; }
+  .hv-bottom-bar { padding: 10px 16px; }
+}
+
+/* 체크인/체크아웃 유효성 에러 */
+.hv-form-input.is-date-error {
+  border-color: #D9536E !important;
+  box-shadow: 0 0 0 3px rgba(217, 83, 110, 0.18);
+}
+.hv-form-label { position: relative; }
+.hv-form-date-error {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 4px;
+  color: #D9536E;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  pointer-events: none;
+  z-index: 2;
+}

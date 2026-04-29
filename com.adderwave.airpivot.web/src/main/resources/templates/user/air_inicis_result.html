@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>결제 처리 중 — 에어피벗</title>
+</head>
+<body>
+  <script th:inline="javascript">
+    const success = /*[[${success}]]*/ false;
+    const bookingCode = /*[[${bookingCode}]]*/ '';
+    const message = /*[[${message}]]*/ '';
+
+    if (success) {
+      alert(message || '결제가 완료되었습니다.');
+      location.replace('/user/air/complete?bookingCode=' + encodeURIComponent(bookingCode));
+    } else {
+      alert(message || '결제 처리에 실패했습니다.');
+      location.replace('/user/air/payment?bookingCode=' + encodeURIComponent(bookingCode));
+    }
+  </script>
+</body>
+</html>

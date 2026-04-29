@@ -1,0 +1,11 @@
+body.front {
+  background: #f8fafc;
+}
+
+.pkg-lookup-main {
+  min-height: 70vh;
+}
+
+#package-lookup-app {
+  min-height: 60vh;
+}

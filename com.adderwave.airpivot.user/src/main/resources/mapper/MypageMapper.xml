@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.adderwave.airpivot.user.mapper.MypageMapper">
+
+<select id="userSelect" resultType="com.adderwave.airpivot.user.dto.Member">
+SELECT * FROM MEMBER WHERE ID=#{id}
+</select>
+
+<update id="userUpdate">
+UPDATE MEMBER SET 
+	NAME = #{name},
+	PHONE = #{phone},
+	EMAIL = #{email},
+	COUNTRY = #{country},
+    POSTAL_CODE = #{postalCode},
+    ADDRESS = #{address},
+    ADDRESS_DETAIL = #{addressDetail}
+    <if test="password != null and password != ''">
+        , PASSWORD = #{password}
+    </if>
+    WHERE ID = #{id}
+</update>
+
+<delete id="userDelete">
+DELETE FROM MEMBER WHERE ID = #{id}
+</delete>
+
+</mapper>

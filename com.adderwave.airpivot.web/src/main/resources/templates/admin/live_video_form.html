@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LIVE 영상 등록/수정 — 에어피벗 관리자</title>
+
+  <meta name="user-api-url" th:content="${userApiUrl}" />
+
+  <link rel="stylesheet" th:href="@{/admin/css/index.css}" />
+  <link rel="stylesheet" th:href="@{/admin/css/live_video_admin.css}" />
+</head>
+<body th:attr="data-mode=${mode},data-live-video-id=${liveVideoId}">
+  <div class="layout">
+    <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+    <main class="main">
+      <header th:replace="~{admin/fragments :: topbar}"></header>
+
+      <section class="lv-section">
+        <div class="lv-head">
+          <div>
+            <h3 class="lv-title" id="lvPageTitle">LIVE 영상 등록</h3>
+            <p class="lv-desc">유튜브 영상과 연결할 패키지 상품 PRODUCT_ID를 입력해 주세요.</p>
+          </div>
+        </div>
+
+        <div id="lvError" class="lv-alert lv-alert--error" style="display:none;"></div>
+
+        <form class="lv-form" id="lvForm">
+          <section class="lv-card">
+            <h4 class="lv-card-title">기본 정보</h4>
+
+            <div class="lv-form-grid">
+              <label class="lv-label">
+                제목
+                <input type="text" id="title" required />
+              </label>
+
+              <label class="lv-label">
+                LIVE 라벨
+                <input type="text" id="liveLabel" placeholder="예: LIVE 프로모션 / MD 강력추천" />
+              </label>
+
+              <label class="lv-label lv-label--full">
+                설명
+                <textarea id="description" rows="3" required></textarea>
+              </label>
+
+              <label class="lv-label lv-label--full">
+                유튜브 URL
+                <input type="text" id="youtubeUrl" required />
+              </label>
+
+              <label class="lv-label">
+                정렬순서
+                <input type="number" id="displayOrder" value="0" />
+              </label>
+
+              <label class="lv-label">
+                노출여부
+                <select id="isDisplay">
+                  <option value="Y">노출</option>
+                  <option value="N">숨김</option>
+                </select>
+              </label>
+
+              <label class="lv-label lv-label--full">
+                혜택 문구
+                <textarea id="benefitsText" rows="6" placeholder="한 줄에 하나씩 입력"></textarea>
+              </label>
+            </div>
+          </section>
+
+          <section class="lv-card">
+            <h4 class="lv-card-title">연결 상품 (PRODUCT_ID 기준)</h4>
+
+            <div class="lv-product-box" data-idx="1">
+              <h5 class="lv-product-title">연결 상품 1</h5>
+              <div class="lv-form-grid">
+                <label class="lv-label">
+                  PRODUCT_ID
+                  <input type="number" class="productIdInput" data-idx="1" />
+                </label>
+              </div>
+            </div>
+
+            <div class="lv-product-box" data-idx="2">
+              <h5 class="lv-product-title">연결 상품 2</h5>
+              <div class="lv-form-grid">
+                <label class="lv-label">
+                  PRODUCT_ID
+                  <input type="number" class="productIdInput" data-idx="2" />
+                </label>
+              </div>
+            </div>
+
+            <div class="lv-product-box" data-idx="3">
+              <h5 class="lv-product-title">연결 상품 3</h5>
+              <div class="lv-form-grid">
+                <label class="lv-label">
+                  PRODUCT_ID
+                  <input type="number" class="productIdInput" data-idx="3" />
+                </label>
+              </div>
+            </div>
+
+            <div class="lv-product-box" data-idx="4">
+              <h5 class="lv-product-title">연결 상품 4</h5>
+              <div class="lv-form-grid">
+                <label class="lv-label">
+                  PRODUCT_ID
+                  <input type="number" class="productIdInput" data-idx="4" />
+                </label>
+              </div>
+            </div>
+
+            <div class="lv-product-box" data-idx="5">
+              <h5 class="lv-product-title">연결 상품 5</h5>
+              <div class="lv-form-grid">
+                <label class="lv-label">
+                  PRODUCT_ID
+                  <input type="number" class="productIdInput" data-idx="5" />
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <div class="lv-submit-row">
+            <a href="/admin/live-videos" class="lv-btn lv-btn--line">목록</a>
+            <button type="submit" class="lv-btn lv-btn--primary">저장</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const apiUrl = document.querySelector('meta[name="user-api-url"]')?.content || '';
+      const body = document.body;
+      const mode = body.dataset.mode || 'create';
+      const liveVideoId = body.dataset.liveVideoId || '';
+      const form = document.getElementById('lvForm');
+      const errorBox = document.getElementById('lvError');
+
+      if (mode === 'edit') {
+        document.getElementById('lvPageTitle').textContent = 'LIVE 영상 수정';
+        loadDetail();
+      }
+
+      form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const payload = {
+          title: document.getElementById('title').value.trim(),
+          description: document.getElementById('description').value.trim(),
+          youtubeUrl: document.getElementById('youtubeUrl').value.trim(),
+          liveLabel: document.getElementById('liveLabel').value.trim(),
+          benefitsText: document.getElementById('benefitsText').value,
+          displayOrder: Number(document.getElementById('displayOrder').value || 0),
+          isDisplay: document.getElementById('isDisplay').value,
+          products: collectProducts()
+        };
+
+        if (!payload.title || !payload.description || !payload.youtubeUrl) {
+          showError('제목, 설명, 유튜브 URL은 필수입니다.');
+          return;
+        }
+
+        try {
+          const res = await fetch(
+            mode === 'edit'
+              ? apiUrl + '/admin/live-videos/' + liveVideoId
+              : apiUrl + '/admin/live-videos',
+            {
+              method: mode === 'edit' ? 'PUT' : 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            }
+          );
+
+          if (!res.ok) {
+            throw new Error('저장 실패');
+          }
+
+          location.href = '/admin/live-videos';
+        } catch (e) {
+          showError('LIVE 영상 저장 중 오류가 발생했습니다.');
+        }
+      });
+
+      async function loadDetail() {
+        try {
+          const res = await fetch(apiUrl + '/admin/live-videos/' + liveVideoId);
+          if (!res.ok) throw new Error('상세 조회 실패');
+
+          const data = await res.json();
+
+          document.getElementById('title').value = data.title || '';
+          document.getElementById('description').value = data.description || '';
+          document.getElementById('youtubeUrl').value = data.youtubeUrl || '';
+          document.getElementById('liveLabel').value = data.liveLabel || '';
+          document.getElementById('benefitsText').value = data.benefitsText || '';
+          document.getElementById('displayOrder').value = data.displayOrder || 0;
+          document.getElementById('isDisplay').value = data.isDisplay || 'Y';
+
+          if (Array.isArray(data.products)) {
+            data.products.slice(0, 5).forEach((p, idx) => {
+              const input = document.querySelector('.productIdInput[data-idx="' + (idx + 1) + '"]');
+              if (input) input.value = p.productId || '';
+            });
+          }
+        } catch (e) {
+          showError('LIVE 영상 상세를 불러오지 못했습니다.');
+        }
+      }
+
+      function collectProducts() {
+        return [...document.querySelectorAll('.productIdInput')]
+          .map((input, idx) => ({
+            productId: input.value ? Number(input.value) : null,
+            displayOrder: idx + 1,
+            isDisplay: 'Y'
+          }))
+          .filter(item => item.productId);
+      }
+
+      function showError(message) {
+        errorBox.style.display = 'block';
+        errorBox.textContent = message;
+      }
+    })();
+  </script>
+</body>
+</html>

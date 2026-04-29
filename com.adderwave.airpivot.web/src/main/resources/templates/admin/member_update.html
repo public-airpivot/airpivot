@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>회원 상세정보 — AirPivot 관리자</title>
+    <link rel="stylesheet" href="/admin/css/index.css" />
+    <link rel="stylesheet" href="/admin/css/member_update.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+        <section class="member-view-panel">
+          <h3 class="member-view-panel-title">기본 정보</h3>
+          <dl class="member-view-fields">
+            <div class="member-view-row">
+              <dt class="member-view-label">아이디</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${member['id']}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row">
+              <dt class="member-view-label">가입일</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${member['joinDate']}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row">
+              <dt class="member-view-label">상태</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${member['status']} + ' 회원'"></span>
+              </dd>
+            </div>
+            <div class="member-view-row">
+              <dt class="member-view-label">이름</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${member['name']}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row">
+              <dt class="member-view-label">국가</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${member['country']}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row">
+              <dt class="member-view-label">휴대전화</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${member['phone']}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row">
+              <dt class="member-view-label">이메일</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${member['email']}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row">
+              <dt class="member-view-label">우편번호</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${member['postalCode']}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row">
+              <dt class="member-view-label">도로명 주소</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${member['address']}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row">
+              <dt class="member-view-label">상세주소</dt>
+              <dd class="member-view-value">
+                <span class="member-view-text" th:text="${member['addressDetail']}"></span>
+              </dd>
+            </div>
+            <div class="member-view-row member-view-row--editor">
+              <dt class="member-view-label">참고사항</dt>
+              <dd class="member-view-value">
+                <form method="post" action="/admin/member-update" id="remarksForm">
+                  <input type="hidden" name="id" th:value="${member['id']}" />
+                  <input type="hidden" name="remarks" id="remarksHidden" />
+                  <div class="member-view-textarea" id="editor" th:utext="${member['remarks'] != null ? member['remarks'] : ''}"></div>
+                  <div class="member-view-actions" style="justify-content: right; margin-top: 12px;">
+                    <button type="submit" class="member-view-btn member-view-btn--primary">참고사항 등록완료</button>
+                    <a class="member-view-btn member-view-btn--ghost" href="/admin/member">전체목록</a>
+                  </div>
+                </form>
+              </dd>
+            </div>
+          </dl>
+        </section>
+      </main>
+    </div>
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    <script th:inline="none">
+      var quill = new Quill('#editor', {
+        theme: 'snow',
+        modules: { toolbar: [['bold', 'italic', 'underline'], [{ 'list': 'ordered' }, { 'list': 'bullet' }], ['link'], [{ 'header': [1, 2, 3, false] }]] }
+      });
+      document.getElementById('remarksForm').addEventListener('submit', function() {
+        document.getElementById('remarksHidden').value = quill.root.innerHTML;
+      });
+    </script>
+  </body>
+</html>

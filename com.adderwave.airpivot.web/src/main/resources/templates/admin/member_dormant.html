@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>휴면회원 — AirPivot 관리자</title>
+    <link rel="stylesheet" href="/admin/css/index.css" />
+    <link rel="stylesheet" href="/admin/css/member.css?v=20260405-1" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+
+        <div class="member-toolbar">
+          <form class="member-search-form" method="get" action="/admin/member-dormant">
+            <div class="member-search-grid member-search-grid--compact">
+              <div class="member-field">
+                <label for="searchField">검색 구분</label>
+                <select name="field">
+                  <option th:selected="${searchField == null or searchField == '전체'}">전체</option>
+                  <option th:selected="${searchField == '아이디'}">아이디</option>
+                  <option th:selected="${searchField == '이름'}">이름</option>
+                </select>
+              </div>
+              <div class="member-field member-field--grow">
+                <label for="searchKeyword">검색어</label>
+                <input type="text" name="keyword" th:value="${searchKeyword}" placeholder="검색어를 입력하세요">
+              </div>
+              <div class="member-field member-field--actions">
+                <span class="member-field-label-spacer" aria-hidden="true">&nbsp;</span>
+                <div class="member-field-buttons">
+                  <button type="submit" class="member-btn-primary">검색</button>
+                  <button type="button" class="member-btn-ghost" onclick="location.href='/admin/member-dormant'">초기화</button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <section class="member-table-panel">
+          <div class="panel-head">
+            <h3>휴면 회원 목록</h3>
+            <span>총 <span th:text="${memberCount}">0</span>명 (아이디/이름/비밀번호만 보관, 개인정보 파기됨)</span>
+          </div>
+          <table class="member-table">
+            <thead>
+              <tr>
+                <th style="text-align:center;">아이디</th>
+                <th style="text-align:center;">이름</th>
+                <th style="text-align:center;">휴면전환일</th>
+                <th style="text-align:center;">관리</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="m : ${members}">
+                <td style="text-align: center;" th:text="${m['id']}"></td>
+                <td style="text-align: center;" th:text="${m['name']}"></td>
+                <td style="text-align: center;" th:text="${m['dormantDate'] != null ? #strings.replace(#strings.substring(m['dormantDate'], 0, 16), 'T', ' ') : '-'}"></td>
+                <td style="text-align: center;">
+                  <form method="post" action="/admin/member-restore" style="display:inline;"
+                        onsubmit="return confirm('이 회원을 복귀시키겠습니까?\n복귀 후 추가 정보 입력이 필요합니다.');">
+                    <input type="hidden" name="id" th:value="${m['id']}" />
+                    <button type="submit" class="btn-detail" style="background:#2563eb; color:#fff; border:none; padding:4px 12px; border-radius:6px; cursor:pointer;">복귀</button>
+                  </form>
+                  <form method="post" action="/admin/member-withdraw" style="display:inline;"
+                        onsubmit="return confirm('이 회원을 탈퇴 처리하시겠습니까?');">
+                    <input type="hidden" name="id" th:value="${m['id']}" />
+                    <button type="submit" class="btn-detail" style="background:#ef4444; color:#fff; border:none; padding:4px 12px; border-radius:6px; cursor:pointer;">탈퇴</button>
+                  </form>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(members)}">
+                <td colspan="4" style="text-align: center">휴면 상태 회원이 없습니다.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

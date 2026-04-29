@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>열차 조회 결과</title>
+    <link rel="stylesheet" href="./css/index.css?v=20260420m" />
+    <link rel="stylesheet" href="./css/ktx_list.css">
+</head>
+<body>
+
+<header th:replace="~{user/top_with_search :: top_with_search('ktx')}"></header>
+
+<div class="result-container">
+    
+    <div class="trip-header">
+        <div class="route-info">
+            <span th:text="${search.start}" class="station"></span>
+            <span class="arrow">→</span>
+            <span th:text="${search.end}" class="station"></span>
+        </div>
+        <div class="date-info">
+            <span class="icon">📅가는 날</span> 
+            <span th:text="${search.goDate}"></span>
+        </div>
+        
+        <div class="date-info" th:if="${search.tripType == 'round'}">
+	        <span class="icon">📅오는 날</span> 
+	        <span th:text="${search.returnDate}"></span>
+    	</div>
+    </div>
+
+    <div class="train-list">
+        
+        <div class="train-card" th:each="train, stat : ${trainList}">
+        
+	        <div class="time-section">
+	            <div class="train-name" th:text="${train.strainno}"></div>
+	            <div class="schedule">
+	                <div class="time-block">
+	                    <span class="time" th:text="${train.sdepartureTime.substring(0,5)}">05:15</span>
+	                    <span class="station-sm" th:text="${search.start}">서울</span>
+	                </div>
+	                <div class="duration-line">
+	                    <span class="dot"></span><div class="line"></div><span class="dot"></span>
+	                </div>
+	                <div class="time-block">
+	                    <span class="time" th:text="${train.sarrivalTime.substring(0,5)}">07:51</span>
+	                    <span class="station-sm" th:text="${search.end}">부산</span>
+	                </div>
+	            </div>
+	        </div>
+
+            <div class="seat-section">
+    <div class="seat-box" th:if="${train.fidx.fspecial != null && train.fidx.fspecial > 0}">
+        <span class="seat-type special">특실</span>
+        <button class="book-btn special-btn" 
+                th:onclick="openBookModal([[${train.strainno}]], '특실', [[${train.fidx.fidx}]], [[${train.sdepartureTime.substring(0,5)}]])">
+            <span class="price" th:text="|${#numbers.formatInteger(train.fidx.fspecial, 0, 'COMMA')}원|"></span>
+            <span class="status">예약하기</span>
+        </button>
+    </div>
+    
+    <div class="seat-box" th:if="${(train.fidx.fspecial == null || train.fidx.fspecial == 0) && train.fidx.fsuperior != null && train.fidx.fsuperior > 0}">
+        <span class="seat-type premium">우등실</span>
+        <button class="book-btn premium-btn" 
+                th:onclick="openBookModal([[${train.strainno}]], '우등실', [[${train.fidx.fidx}]], [[${train.sdepartureTime.substring(0,5)}]])">
+            <span class="price" th:text="|${#numbers.formatInteger(train.fidx.fsuperior, 0, 'COMMA')}원|"></span>
+            <span class="status">예약하기</span>
+        </button>
+    </div>
+    
+    <div class="seat-box" th:if="${train.fidx.fstandard != null}">
+        <span class="seat-type standard">일반실</span>
+        <button class="book-btn standard-btn" 
+                th:onclick="openBookModal([[${train.strainno}]], '일반실', [[${train.fidx.fidx}]], [[${train.sdepartureTime.substring(0,5)}]])">
+            <span class="price" th:text="|${#numbers.formatInteger(train.fidx.fstandard, 0, 'COMMA')}원|"></span>
+            <span class="status">예약하기</span>
+        </button>
+    </div>
+    <div class="seat-box free-seat-box">
+        <span class="seat-type free">자유석</span>
+        <button class="book-btn free-btn" 
+                th:onclick="directBook([[${train.strainno}]], '자유석', [[${train.fidx.fidx}]], [[${train.sdepartureTime.substring(0,5)}]])">
+            <span class="status">예약하기</span>
+        </button>
+    </div>
+</div>
+
+			</div>
+            
+        </div>
+        <div class="empty-result" th:if="${#lists.isEmpty(trainList)}">
+            해당 구간에 운행하는 열차가 없습니다.
+        </div>
+        
+    </div>
+</div>
+
+<div id="seatModal" style="display:none;">
+    <div class="seat-selection-content">
+        <div class="modal-header">
+            <h3 id="seatModalTitle">좌석 선택</h3>
+            <button class="close-btn" onclick="closeModal('seatModal')">✕</button>
+        </div>
+        
+        <div class="modal-flex-container">
+            <div class="modal-left">
+                <div class="coach-title">호차 선택 (<span id="seatClassText">일반실</span>)</div>
+                <div id="coachTabs" class="coach-tabs"></div>
+
+                <div id="standardExtraOptions" style="display:none;" class="extra-options">
+                    <p class="notice-text">좌석이 없는 경우 다음 옵션을 선택하세요:</p>
+                    <div class="option-btns">
+                        <button type="button" class="opt-btn" onclick="selectExtra('STANDING')">입석 예약</button>
+                        <button type="button" class="opt-btn" onclick="selectExtra('FREE')">자유석 예약</button>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <div class="price-summary">
+                        선택 좌석: <b id="selectedSeatNum">없음</b><br>
+                        총 금액: <span id="modalTotalPrice">0원</span>
+                    </div>
+                    <button class="confirm-btn" onclick="goToPayment()">선택 완료</button>
+                </div>
+            </div>
+
+            <div class="modal-right">
+                <div id="seatMapContainer" class="seat-map">
+                    </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    const searchMap = [[${search}]];
+    
+    const searchData = {
+        adult: Number(searchMap?.adult || 0),
+        child: Number(searchMap?.child || 0),
+        infant: Number(searchMap?.infant || 0),
+        tripType: searchMap?.tripType || 'oneway',
+        start: searchMap?.start || '',
+        end: searchMap?.end || '',
+        goDate: searchMap?.goDate || '',
+        returnDate: searchMap?.returnDate || ''
+    };
+    
+    const isLoggedIn = [[${session.loginMember != null}]]; 
+</script>
+<footer th:replace="~{user/footer :: footer}"></footer>
+<script src="./js/ktx_list.js"></script>
+</body>
+</html>

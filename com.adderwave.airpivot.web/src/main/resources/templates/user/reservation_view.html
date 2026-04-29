@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>예약 상세내역 — 에어피벗 데모</title>
+    <link rel="stylesheet" href="./css/index.css" />
+    <link rel="stylesheet" href="./css/reservation_view.css" />
+  </head>
+  <body class="front">
+    <header th:replace="~{user/top :: top}"></header>
+    <main>
+      <div class="yb-container rsvv-page">
+        <article class="rsvv-box">
+          <header class="rsvv-head">
+            <h1 class="rsvv-title">예약 상세내역</h1>
+          </header>
+
+          <table class="rsvv-meta">
+            <tbody>
+              <tr>
+                <th scope="row">상태</th>
+                <td><span class="rsv-badge--new">예약중</span></td>
+              </tr>
+              <tr>
+                <th scope="row">예약일</th>
+                <td>2026-04-02</td>
+              </tr>
+              <tr>
+                <th scope="row">예약번호</th>
+                <td>260402-XNMV-2988</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="rsvv-product">
+            <div class="rsvv-product-thumb">
+              <img
+                src="https://picsum.photos/seed/lahenne/200/200"
+                width="200"
+                height="200"
+                alt=""
+              />
+            </div>
+            <div class="rsvv-product-body">
+              <p class="rsvv-product-name">라헨느CC</p>
+              <p class="rsvv-product-meta">2026-04-16(목)<br />18홀 : 1인</p>
+              <p class="rsvv-product-price">120,000원</p>
+            </div>
+          </div>
+
+          <div class="rsvv-pay">
+            <div class="rsvv-pay-row">
+              <span class="rsvv-pay-label">총금액</span>
+              <span class="rsvv-pay-value rsvv-pay-value--total">120,000원</span>
+            </div>
+            <div class="rsvv-pay-row">
+              <span class="rsvv-pay-label">결제</span>
+              <div class="rsvv-pay-mid">
+                <span class="rsvv-pay-value">120,000원</span>
+                <div class="rsvv-pay-extra">
+                  <span>카드결제</span>
+                  <span>2026-04-02</span>
+                </div>
+              </div>
+            </div>
+            <div class="rsvv-pay-row">
+              <span class="rsvv-pay-label">잔금</span>
+              <span class="rsvv-pay-value rsvv-pay-value--balance">0원</span>
+            </div>
+          </div>
+
+          <footer class="rsvv-actions">
+            <button type="button" class="rsvv-btn rsvv-btn--cancel">취소요청</button>
+            <div class="rsvv-actions-right">
+              <button type="button" class="rsvv-btn rsvv-btn--pay">결제하기</button>
+              <a href="./reservation.html" class="rsvv-btn rsvv-btn--close" style="color: #fff !important;">목록보기</a>
+            </div>
+          </footer>
+        </article>
+      </div>
+    </main>
+    <footer th:replace="~{user/footer :: footer}"></footer>
+  </body>
+</html>

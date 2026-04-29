@@ -1,0 +1,146 @@
+/* 관리자 호텔 예약 관리 — 목록/상세 공용 (라이트 베이스, 다른 admin 화면과 톤 통일) */
+
+.hbk-page-title { margin: 0 0 18px; font-size: 14px; color: #64748b; }
+
+.hbk-flash {
+  margin-bottom: 14px; padding: 12px 16px; border-radius: 10px;
+  font-size: 13px; font-weight: 700;
+}
+.hbk-flash--ok { background: #ecfdf5; color: #065f46; border: 1px solid #6ee7b7; }
+.hbk-flash--err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+.hbk-error {
+  margin-bottom: 14px; padding: 12px 16px;
+  border: 1px solid #fecaca; border-radius: 10px;
+  background: #fef2f2; color: #b91c1c; font-size: 13px; font-weight: 700;
+}
+
+/* 카드 */
+.hbk-card {
+  margin-bottom: 18px; padding: 20px;
+  background: #ffffff; border: 1px solid #e5e7eb; border-radius: 16px;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, .04);
+}
+.hbk-card-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 14px;
+}
+.hbk-card-title { margin: 0; font-size: 17px; font-weight: 800; color: #111827; }
+.hbk-count-text { font-size: 13px; color: #64748b; }
+.hbk-count-text b { color: #111827; }
+
+/* 통계 헤더 */
+.hbk-stats { display: flex; gap: 14px; flex-wrap: wrap; }
+.hbk-stat {
+  flex: 1; min-width: 110px;
+  background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 12px;
+  padding: 12px 16px; display: flex; flex-direction: column; gap: 4px;
+}
+.hbk-stat-label { font-size: 12px; color: #64748b; font-weight: 600; }
+.hbk-stat-value { font-size: 24px; font-weight: 800; color: #0f172a; }
+.hbk-stat-value--ok { color: #059669; }
+.hbk-stat-value--cancel { color: #dc2626; }
+.hbk-stat-value--realtime { color: #d97706; }
+.hbk-stat--realtime { background: #fffbeb; border-color: #fcd34d; }
+
+/* 검색 폼 */
+.hbk-search-form {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+}
+.hbk-select, .hbk-input {
+  height: 38px; padding: 0 12px;
+  background: #fff; border: 1px solid #d1d5db; border-radius: 8px;
+  font-size: 13px; color: #111827; box-sizing: border-box;
+}
+.hbk-input { min-width: 180px; }
+.hbk-tilde { color: #94a3b8; padding: 0 4px; }
+.hbk-btn {
+  height: 38px; padding: 0 16px; border-radius: 8px;
+  font-size: 13px; font-weight: 700; cursor: pointer; border: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  text-decoration: none;
+}
+.hbk-btn--submit { background: #2563eb; color: #fff; }
+.hbk-btn--submit:hover { background: #1d4ed8; }
+.hbk-btn--reset { background: #fff; color: #475569; border: 1px solid #d1d5db; }
+.hbk-btn--reset:hover { background: #f8fafc; }
+.hbk-btn--danger { background: #dc2626; color: #fff; }
+.hbk-btn--danger:hover { background: #b91c1c; }
+
+/* 테이블 */
+.hbk-table-wrap { overflow-x: auto; }
+.hbk-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.hbk-table th, .hbk-table td {
+  padding: 12px 10px; text-align: left;
+  border-bottom: 1px solid #e5e7eb; color: #1f2937; vertical-align: middle;
+}
+.hbk-table th {
+  background: #f8fafc; color: #475569; font-size: 12px; font-weight: 700;
+}
+.hbk-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+.hbk-sub { display: block; font-size: 11px; color: #94a3b8; margin-top: 2px; }
+.hbk-right { text-align: right; }
+.hbk-empty { text-align: center; padding: 40px 0; color: #94a3b8; }
+
+/* 뱃지 */
+.hbk-badge {
+  display: inline-block; padding: 3px 10px; border-radius: 12px;
+  font-size: 11px; font-weight: 700; vertical-align: middle;
+}
+.hbk-badge--ok { background: #dcfce7; color: #166534; }
+.hbk-badge--cancel { background: #fee2e2; color: #b91c1c; }
+.hbk-badge--member { background: #dbeafe; color: #1e40af; }
+.hbk-badge--guest { background: #f1f5f9; color: #475569; }
+.hbk-badge--realtime {
+  background: linear-gradient(90deg, #f59e0b, #d97706);
+  color: #fff; box-shadow: 0 1px 4px rgba(245, 158, 11, .25);
+}
+.hbk-badge--dummy { background: #e2e8f0; color: #475569; }
+
+.hbk-detail-link {
+  color: #2563eb; text-decoration: none; font-size: 12px; font-weight: 600;
+  padding: 4px 12px; border: 1px solid #bfdbfe; border-radius: 6px; background: #fff;
+}
+.hbk-detail-link:hover { background: #eff6ff; }
+
+/* 페이지네이션 */
+.hbk-pagination { display: flex; gap: 6px; justify-content: center; margin-top: 18px; }
+.hbk-page-btn, .hbk-page-link, .hbk-page-current {
+  padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 600;
+  text-decoration: none; color: #475569;
+  border: 1px solid #e5e7eb; background: #fff;
+}
+.hbk-page-link:hover, .hbk-page-btn:hover { background: #f8fafc; }
+.hbk-page-current { background: #2563eb; color: #fff; border-color: #2563eb; }
+.hbk-page-btn--disabled { opacity: 0.4; pointer-events: none; }
+
+/* 상세 헤더 */
+.hbk-detail-head {
+  display: flex; align-items: center; gap: 14px; margin: 0 0 14px;
+}
+.hbk-back-link { color: #2563eb; text-decoration: none; font-size: 13px; font-weight: 600; }
+.hbk-detail-title { color: #0f172a; font-size: 18px; margin: 0; font-weight: 800; }
+
+.hbk-detail-headcard { display: flex; align-items: center; }
+.hbk-detail-no { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.hbk-detail-no .hbk-mono { font-size: 17px; color: #0f172a; font-weight: 700; }
+.hbk-detail-sub { margin: 8px 0 0; color: #475569; font-size: 14px; font-weight: 600; }
+
+/* 그리드 */
+.hbk-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+.hbk-item { display: flex; flex-direction: column; gap: 3px; }
+.hbk-item--full { grid-column: 1 / -1; }
+.hbk-label { font-size: 12px; color: #64748b; font-weight: 600; }
+.hbk-item strong { font-size: 14px; color: #0f172a; font-weight: 600; }
+
+/* 관리 작업 행 */
+.hbk-action-row {
+  display: flex; gap: 10px; align-items: center; padding: 12px 0;
+  border-bottom: 1px dashed #e5e7eb;
+}
+.hbk-action-row:last-child { border-bottom: none; }
+.hbk-action-label { font-size: 13px; color: #475569; min-width: 90px; font-weight: 600; }
+.hbk-action-row .hbk-input { flex: 1; }

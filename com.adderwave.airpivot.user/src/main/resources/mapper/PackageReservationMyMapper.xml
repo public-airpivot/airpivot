@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.adderwave.airpivot.user.mapper.PackageReservationMyMapper">
+
+    <select id="findMyReservations"
+            resultType="com.adderwave.airpivot.user.dto.PackageReservationMyListResponse">
+        SELECT
+            RESERVATION_ID      AS reservationId,
+            RESERVATION_CODE    AS reservationCode,
+            RESERVER_NAME       AS reserverName,
+            HEADCOUNT           AS headcount,
+            TOTAL_PRICE         AS totalPrice,
+            RESERVATION_STATUS  AS reservationStatus,
+            HOLD_EXPIRES_AT     AS holdExpiresAt,
+            CREATED_AT          AS createdAt
+        FROM PACKAGE_RESERVATION
+        WHERE MEMBER_ID = #{memberId}
+        ORDER BY CREATED_AT DESC
+    </select>
+
+    <select id="findMyReservationDetail"
+            resultType="com.adderwave.airpivot.user.dto.PackageReservationLookupDetailResponse">
+        SELECT
+            RESERVATION_ID        AS reservationId,
+            RESERVATION_CODE      AS reservationCode,
+            PRODUCT_ID            AS productId,
+            DEPARTURE_ID          AS departureId,
+            MEMBER_ID             AS memberId,
+            RESERVER_NAME         AS reserverName,
+            RESERVER_PHONE        AS reserverPhone,
+            RESERVER_EMAIL        AS reserverEmail,
+            OPTION1_QTY           AS option1Qty,
+            OPTION2_QTY           AS option2Qty,
+            OPTION3_QTY           AS option3Qty,
+            OPTION4_QTY           AS option4Qty,
+            HEADCOUNT             AS headcount,
+            TOTAL_PRICE           AS totalPrice,
+            RESERVATION_STATUS    AS reservationStatus,
+            HOLD_EXPIRES_AT       AS holdExpiresAt,
+            PAYMENT_CONFIRMED_AT  AS paymentConfirmedAt,
+            CANCEL_REASON         AS cancelReason,
+            CREATED_AT            AS createdAt,
+            UPDATED_AT            AS updatedAt
+        FROM PACKAGE_RESERVATION
+        WHERE RESERVATION_ID = #{reservationId}
+          AND MEMBER_ID = #{memberId}
+    </select>
+
+    <select id="findMyTravelers"
+            resultType="com.adderwave.airpivot.user.dto.PackageReservationTravelerResponse">
+        SELECT
+            T.TRAVELER_ID    AS travelerId,
+            T.RESERVATION_ID AS reservationId,
+            T.TRAVELER_TYPE  AS travelerType,
+            T.LAST_NAME_KO   AS lastNameKo,
+            T.FIRST_NAME_KO  AS firstNameKo,
+            T.LAST_NAME_EN   AS lastNameEn,
+            T.FIRST_NAME_EN  AS firstNameEn,
+            T.BIRTH_DATE     AS birthDate,
+            T.SORT_ORDER     AS sortOrder
+        FROM PACKAGE_RESERVATION_TRAVELER T
+        JOIN PACKAGE_RESERVATION R
+          ON R.RESERVATION_ID = T.RESERVATION_ID
+        WHERE T.RESERVATION_ID = #{reservationId}
+          AND R.MEMBER_ID = #{memberId}
+        ORDER BY T.SORT_ORDER ASC, T.TRAVELER_ID ASC
+    </select>
+
+</mapper>

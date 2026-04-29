@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.adderwave.airpivot.user.mapper.MemberMapper">
+
+    <select id="findByStatus" resultType="com.adderwave.airpivot.user.dto.Member">
+        SELECT * FROM MEMBER WHERE STATUS = #{status} ORDER BY JOIN_DATE DESC
+    </select>
+
+    <select id="searchAll" resultType="com.adderwave.airpivot.user.dto.Member">
+        SELECT *
+        FROM MEMBER
+        WHERE STATUS = #{status}
+          AND (
+            ID LIKE '%' || #{keyword} || '%'
+            OR NAME LIKE '%' || #{keyword} || '%'
+            OR PHONE LIKE '%' || #{keyword} || '%'
+            OR EMAIL LIKE '%' || #{keyword} || '%'
+          )
+        ORDER BY JOIN_DATE DESC
+    </select>
+
+    <select id="searchById" resultType="com.adderwave.airpivot.user.dto.Member">
+        SELECT * FROM MEMBER WHERE STATUS = #{status} AND ID LIKE '%' || #{keyword} || '%' ORDER BY JOIN_DATE DESC
+    </select>
+
+    <select id="searchByName" resultType="com.adderwave.airpivot.user.dto.Member">
+        SELECT * FROM MEMBER WHERE STATUS = #{status} AND NAME LIKE '%' || #{keyword} || '%' ORDER BY JOIN_DATE DESC
+    </select>
+
+    <select id="searchByPhone" resultType="com.adderwave.airpivot.user.dto.Member">
+        SELECT * FROM MEMBER WHERE STATUS = #{status} AND PHONE LIKE '%' || #{keyword} || '%' ORDER BY JOIN_DATE DESC
+    </select>
+
+    <select id="searchByEmail" resultType="com.adderwave.airpivot.user.dto.Member">
+        SELECT * FROM MEMBER WHERE STATUS = #{status} AND EMAIL LIKE '%' || #{keyword} || '%' ORDER BY JOIN_DATE DESC
+    </select>
+
+    <select id="findById" resultType="com.adderwave.airpivot.user.dto.Member">
+        SELECT * FROM MEMBER WHERE ID = #{id}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO MEMBER (
+            ID, PASSWORD, NAME, COUNTRY, PHONE, EMAIL, POSTAL_CODE, ADDRESS, ADDRESS_DETAIL, REMARKS, STATUS, JOIN_DATE, LAST_LOGIN,
+            MEMBER_TYPE, AGREE_TERMS, AGREE_PRIVACY, AGREE_TRAVEL
+        )
+        VALUES (
+            #{id}, 
+            #{password}, 
+            #{name}, 
+            #{country, jdbcType=VARCHAR}, 
+            #{phone, jdbcType=VARCHAR}, 
+            #{email, jdbcType=VARCHAR}, 
+            #{postalCode, jdbcType=VARCHAR}, 
+            #{address, jdbcType=VARCHAR}, 
+            #{addressDetail, jdbcType=VARCHAR}, 
+            #{remarks, jdbcType=VARCHAR}, 
+            #{status, jdbcType=VARCHAR}, 
+            #{joinDate, jdbcType=VARCHAR}, 
+            #{lastLogin, jdbcType=TIMESTAMP},
+            #{memberType, jdbcType=VARCHAR}, 
+            #{agreeTerms, jdbcType=VARCHAR}, 
+            #{agreePrivacy, jdbcType=VARCHAR}, 
+            #{agreeTravel, jdbcType=VARCHAR}
+        )
+    </insert>
+
+    <update id="updateRemarks">
+        UPDATE MEMBER SET REMARKS = #{remarks} WHERE ID = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM MEMBER WHERE ID = #{id}
+    </delete>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM MEMBER
+    </select>
+
+    <select id="countByStatus" resultType="long">
+        SELECT COUNT(*) FROM MEMBER WHERE STATUS = #{status}
+    </select>
+
+    <select id="existsById" resultType="boolean">
+        SELECT CASE WHEN COUNT(*) > 0 THEN 1 ELSE 0 END FROM MEMBER WHERE ID = #{id}
+    </select>
+
+</mapper>

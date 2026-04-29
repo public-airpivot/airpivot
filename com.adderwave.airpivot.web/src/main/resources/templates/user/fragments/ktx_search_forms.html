@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- ================================================================== -->
+<!-- KTX 검색 form (메인 hero)                                           -->
+<!-- /user/ktx(kyb의 ktx.html) 첫페이지 구조 그대로:                      -->
+<!--  - route-box: 출발(기본 서울) + swap + 도착(기본 부산)               -->
+<!--  - details-box: 가는날 / (오는날) / 승객(어른 X명) trigger           -->
+<!--  - 승객 모달: 어른/어린이/유아 카운터(-, +)                          -->
+<!-- ktx.js와 동일한 name/param, /user/ktx-list 로 이동                   -->
+<!-- ================================================================== -->
+<div th:fragment="hero">
+  <div class="ap-search-form ap-form-ktx ap-form-ktx--fragment" data-tab="ktx" hidden>
+    <section class="oa-card" aria-label="KTX 검색">
+      <div class="ap-form-topbar">
+        <div class="oa-trip-tabs">
+          <button type="button" class="oa-trip-tab is-active" id="apKtxOneWayBtn">편도</button>
+          <button type="button" class="oa-trip-tab" id="apKtxRoundTripBtn">왕복</button>
+        </div>
+        <a href="/user/ktx-booking-list" class="ap-lookup-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 3.5h7l4 4V20a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"/>
+            <path d="M15 3.5V8h4"/>
+            <path d="M10 12h6M10 16h6"/>
+          </svg>
+          <span>KTX 예약확인</span>
+        </a>
+      </div>
+
+      <div class="ap-form-row ap-ktx-main-row">
+        <!-- 출발 + swap + 도착 한 필드 -->
+        <div class="ap-form-field ap-ktx-route-field">
+          <label class="ap-form-label">출발 · 도착</label>
+          <div class="ap-ktx-route-box">
+            <button type="button" class="ap-ktx-station-select" id="apKtxStartTrigger">
+              <span class="ap-ktx-station-name" id="apKtxStartLabel">서울</span>
+            </button>
+            <button type="button" class="ap-ktx-swap-btn" id="apKtxSwapBtn" aria-label="출발/도착 바꾸기">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="17 1 21 5 17 9"></polyline>
+                <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                <polyline points="7 23 3 19 7 15"></polyline>
+                <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+              </svg>
+            </button>
+            <button type="button" class="ap-ktx-station-select" id="apKtxEndTrigger">
+              <span class="ap-ktx-station-name" id="apKtxEndLabel">부산</span>
+            </button>
+          </div>
+          <input type="hidden" id="apKtxStart" value="서울" />
+          <input type="hidden" id="apKtxEnd" value="부산" />
+        </div>
+
+        <!-- 가는 날 -->
+        <div class="ap-form-field" data-date-field>
+          <label class="ap-form-label" for="apKtxGoDate">가는 날</label>
+          <input type="date" id="apKtxGoDate" class="ap-form-input" />
+        </div>
+
+        <!-- 오는 날 (왕복 시) -->
+        <div class="ap-form-field" id="apKtxReturnGroup" data-date-field hidden>
+          <label class="ap-form-label" for="apKtxReturnDate">오는 날</label>
+          <input type="date" id="apKtxReturnDate" class="ap-form-input" />
+        </div>
+
+        <!-- 승객 trigger -->
+        <div class="ap-form-field">
+          <label class="ap-form-label">승객</label>
+          <button type="button" class="ap-form-input ap-ktx-person-trigger" id="apKtxPersonTrigger">
+            <span id="apKtxPersonText">어른 1명</span>
+          </button>
+        </div>
+        <input type="hidden" id="apKtxAdult" value="1" />
+        <input type="hidden" id="apKtxChild" value="0" />
+        <input type="hidden" id="apKtxInfant" value="0" />
+      </div>
+
+      <div class="ap-form-actions">
+        <button type="button" class="ap-form-submit ap-form-submit--lg" id="apKtxSearchBtn">열차 조회하기</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 출발역 모달 -->
+  <div class="oa-modal ap-ktx-station-modal" id="apKtxStartPanel" hidden>
+    <div class="oa-modal-panel">
+      <div class="oa-modal-head">
+        <h3>출발역 선택</h3>
+        <button type="button" class="oa-close-btn" data-oa-close aria-label="닫기">×</button>
+      </div>
+      <div class="oa-modal-body">
+        <div class="oa-chip-wrap" id="apKtxStartGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 도착역 모달 -->
+  <div class="oa-modal ap-ktx-station-modal" id="apKtxEndPanel" hidden>
+    <div class="oa-modal-panel">
+      <div class="oa-modal-head">
+        <h3>도착역 선택</h3>
+        <button type="button" class="oa-close-btn" data-oa-close aria-label="닫기">×</button>
+      </div>
+      <div class="oa-modal-body">
+        <div class="oa-chip-wrap" id="apKtxEndGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 승객 모달 (어른/어린이/유아 카운터) -->
+  <div class="oa-modal ap-ktx-person-modal" id="apKtxPersonPanel" hidden>
+    <div class="oa-modal-panel">
+      <div class="oa-modal-head">
+        <h3>승객 인원 설정</h3>
+        <button type="button" class="oa-close-btn" data-oa-close aria-label="닫기">×</button>
+      </div>
+      <div class="oa-modal-body">
+        <div class="ap-ktx-person-list">
+          <div class="ap-ktx-person-row" data-person="adult">
+            <div class="ap-ktx-person-info">
+              <span class="ap-ktx-person-type">어른</span>
+              <span class="ap-ktx-person-age">만 13세 이상</span>
+            </div>
+            <div class="ap-ktx-counter">
+              <button type="button" class="ap-ktx-counter-btn" data-delta="-1">−</button>
+              <span class="ap-ktx-counter-value" id="apKtxAdultCount">1</span>
+              <button type="button" class="ap-ktx-counter-btn" data-delta="1">+</button>
+            </div>
+          </div>
+          <div class="ap-ktx-person-row" data-person="child">
+            <div class="ap-ktx-person-info">
+              <span class="ap-ktx-person-type">어린이</span>
+              <span class="ap-ktx-person-age">만 6세 ~ 12세</span>
+            </div>
+            <div class="ap-ktx-counter">
+              <button type="button" class="ap-ktx-counter-btn" data-delta="-1">−</button>
+              <span class="ap-ktx-counter-value" id="apKtxChildCount">0</span>
+              <button type="button" class="ap-ktx-counter-btn" data-delta="1">+</button>
+            </div>
+          </div>
+          <div class="ap-ktx-person-row" data-person="infant">
+            <div class="ap-ktx-person-info">
+              <span class="ap-ktx-person-type">유아</span>
+              <span class="ap-ktx-person-age">만 6세 미만</span>
+            </div>
+            <div class="ap-ktx-counter">
+              <button type="button" class="ap-ktx-counter-btn" data-delta="-1">−</button>
+              <span class="ap-ktx-counter-value" id="apKtxInfantCount">0</span>
+              <button type="button" class="ap-ktx-counter-btn" data-delta="1">+</button>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="ap-ktx-person-apply" id="apKtxPersonApply">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      var root = document.querySelector('.ap-form-ktx--fragment');
+      if (!root || root.dataset.apKtxHeroBound === '1') return;
+      root.dataset.apKtxHeroBound = '1';
+
+      var state = { tripType: 'oneway', counts: { adult: 1, child: 0, infant: 0 } };
+
+      var goDateInput = document.getElementById('apKtxGoDate');
+      var returnDateInput = document.getElementById('apKtxReturnDate');
+      var returnGroup = document.getElementById('apKtxReturnGroup');
+      var roundTripBtn = document.getElementById('apKtxRoundTripBtn');
+      var oneWayBtn = document.getElementById('apKtxOneWayBtn');
+      var searchBtn = document.getElementById('apKtxSearchBtn');
+      var startInput = document.getElementById('apKtxStart');
+      var endInput = document.getElementById('apKtxEnd');
+      var startLabel = document.getElementById('apKtxStartLabel');
+      var endLabel = document.getElementById('apKtxEndLabel');
+      var swapBtn = document.getElementById('apKtxSwapBtn');
+      var adultInput = document.getElementById('apKtxAdult');
+      var childInput = document.getElementById('apKtxChild');
+      var infantInput = document.getElementById('apKtxInfant');
+
+      function formatDate(d) {
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var dd = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + dd;
+      }
+
+      function setupDateLimits() {
+        var today = new Date();
+        var nextMonth = new Date();
+        nextMonth.setMonth(today.getMonth() + 1);
+        var todayStr = formatDate(today);
+        var nextMonthStr = formatDate(nextMonth);
+        if (!goDateInput.value) goDateInput.value = todayStr;
+        goDateInput.min = todayStr;
+        goDateInput.max = nextMonthStr;
+        if (returnDateInput) {
+          returnDateInput.min = todayStr;
+          returnDateInput.max = nextMonthStr;
+          if (!returnDateInput.value) returnDateInput.value = todayStr;
+        }
+      }
+
+      function updateTripTypeUI() {
+        var isRound = state.tripType === 'round';
+        roundTripBtn.classList.toggle('is-active', isRound);
+        oneWayBtn.classList.toggle('is-active', !isRound);
+        if (returnGroup) returnGroup.hidden = !isRound;
+      }
+
+      roundTripBtn.addEventListener('click', function() { state.tripType = 'round'; updateTripTypeUI(); });
+      oneWayBtn.addEventListener('click', function() { state.tripType = 'oneway'; updateTripTypeUI(); });
+      goDateInput.addEventListener('change', function() {
+        if (!returnDateInput) return;
+        returnDateInput.min = this.value;
+        if (returnDateInput.value < this.value) returnDateInput.value = this.value;
+      });
+
+      // 스왑
+      swapBtn.addEventListener('click', function() {
+        var sv = startInput.value;
+        var ev = endInput.value;
+        startInput.value = ev;
+        endInput.value = sv;
+        startLabel.textContent = ev;
+        endLabel.textContent = sv;
+      });
+
+      setupDateLimits();
+      updateTripTypeUI();
+
+      // station picker
+      function initPicker() {
+        if (!window.APStationPicker) { setTimeout(initPicker, 50); return; }
+        window.APStationPicker.init({
+          startTrigger: document.getElementById('apKtxStartTrigger'),
+          startPanel: document.getElementById('apKtxStartPanel'),
+          startLabel: startLabel,
+          startInput: startInput,
+          startGridEl: document.getElementById('apKtxStartGrid'),
+          endTrigger: document.getElementById('apKtxEndTrigger'),
+          endPanel: document.getElementById('apKtxEndPanel'),
+          endLabel: endLabel,
+          endInput: endInput,
+          endGridEl: document.getElementById('apKtxEndGrid')
+        });
+      }
+      initPicker();
+
+      // 승객 모달
+      var personTrigger = document.getElementById('apKtxPersonTrigger');
+      var personPanel = document.getElementById('apKtxPersonPanel');
+      var personText = document.getElementById('apKtxPersonText');
+      var personApply = document.getElementById('apKtxPersonApply');
+
+      // stacking context 탈출
+      if (personPanel && personPanel.parentNode !== document.body) {
+        document.body.appendChild(personPanel);
+      }
+      personPanel.querySelectorAll('[data-oa-close]').forEach(function(btn) {
+        btn.addEventListener('click', function() { personPanel.hidden = true; document.body.classList.remove('oa-modal-open'); });
+      });
+      personPanel.addEventListener('click', function(e) {
+        if (e.target === personPanel) { personPanel.hidden = true; document.body.classList.remove('oa-modal-open'); }
+      });
+
+      personTrigger.addEventListener('click', function() {
+        personPanel.hidden = false;
+        document.body.classList.add('oa-modal-open');
+      });
+
+      personPanel.querySelectorAll('.ap-ktx-counter-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var row = btn.closest('.ap-ktx-person-row');
+          var type = row.getAttribute('data-person');
+          var delta = parseInt(btn.getAttribute('data-delta'), 10);
+          var newCount = state.counts[type] + delta;
+          if (newCount < 0) return;
+          // 어른 0일 때 남은 어린이/유아가 있으면 어른 더 못 줄임
+          if (type === 'adult' && newCount === 0 && state.counts.child === 0 && state.counts.infant === 0) return;
+          state.counts[type] = newCount;
+          document.getElementById('apKtx' + type.charAt(0).toUpperCase() + type.slice(1) + 'Count').textContent = newCount;
+        });
+      });
+
+      personApply.addEventListener('click', function() {
+        var total = state.counts.adult + state.counts.child + state.counts.infant;
+        if (total === 0) { alert('최소 1명 이상의 승객을 선택해주세요.'); return; }
+        if (state.counts.adult === 0 && state.counts.child === 0 && state.counts.infant > 0) {
+          alert('유아는 단독으로 탑승할 수 없습니다. 어른이나 어린이와 함께 선택해주세요.');
+          return;
+        }
+        var parts = [];
+        if (state.counts.adult > 0) parts.push('어른 ' + state.counts.adult + '명');
+        if (state.counts.child > 0) parts.push('어린이 ' + state.counts.child + '명');
+        if (state.counts.infant > 0) parts.push('유아 ' + state.counts.infant + '명');
+        personText.textContent = parts.join(', ');
+        adultInput.value = state.counts.adult;
+        childInput.value = state.counts.child;
+        infantInput.value = state.counts.infant;
+        personPanel.hidden = true;
+        document.body.classList.remove('oa-modal-open');
+      });
+
+      searchBtn.addEventListener('click', function() {
+        var start = startInput.value;
+        var end = endInput.value;
+        if (!start) { alert('출발역을 선택해주세요.'); return; }
+        if (!end) { alert('도착역을 선택해주세요.'); return; }
+        if (start === end) { alert('출발역과 도착역이 같을 수 없습니다.'); return; }
+        if (!goDateInput.value) { alert('가는 날을 선택해주세요.'); return; }
+        if (state.tripType === 'round') {
+          if (!returnDateInput || !returnDateInput.value) { alert('오는 날을 선택해주세요.'); return; }
+          if (returnDateInput.value < goDateInput.value) { alert('오는 날은 가는 날보다 빠를 수 없습니다.'); return; }
+        }
+        var url = '/user/ktx-list?tripType=' + encodeURIComponent(state.tripType)
+                + '&start=' + encodeURIComponent(start)
+                + '&end=' + encodeURIComponent(end)
+                + '&goDate=' + encodeURIComponent(goDateInput.value)
+                + '&adult=' + encodeURIComponent(state.counts.adult)
+                + '&child=' + encodeURIComponent(state.counts.child)
+                + '&infant=' + encodeURIComponent(state.counts.infant);
+        if (state.tripType === 'round' && returnDateInput.value) {
+          url += '&returnDate=' + encodeURIComponent(returnDateInput.value);
+        }
+        window.location.href = url;
+      });
+    })();
+  </script>
+</div>
+
+
+<!-- ================================================================== -->
+<!-- KTX 2차 검색창 (결과 페이지 top_with_search 용) — 동일 구조 1줄 compact -->
+<!-- ================================================================== -->
+<div th:fragment="subsearch" class="ap-subsearch-fragwrap">
+  <div class="ap-subsearch-form ap-subsearch-form--ktx" data-tab="ktx">
+    <div class="ap-subsearch-field ap-subsearch-field--trip">
+      <div class="oa-trip-tabs oa-trip-tabs--sub">
+        <button type="button" class="oa-trip-tab is-active" id="apSubKtxOneWayBtn">편도</button>
+        <button type="button" class="oa-trip-tab" id="apSubKtxRoundTripBtn">왕복</button>
+      </div>
+    </div>
+
+    <!-- 출발 + swap + 도착 한 박스 -->
+    <div class="ap-subsearch-field ap-subsearch-field--ktx-route">
+      <span class="ap-subsearch-label">출발/도착</span>
+      <div class="ap-subktx-route">
+        <button type="button" class="ap-subktx-station" id="apSubKtxStartTrigger">
+          <span id="apSubKtxStartLabel">서울</span>
+        </button>
+        <button type="button" class="ap-subktx-swap" id="apSubKtxSwapBtn" aria-label="바꾸기">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="17 1 21 5 17 9"></polyline>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+            <polyline points="7 23 3 19 7 15"></polyline>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+          </svg>
+        </button>
+        <button type="button" class="ap-subktx-station" id="apSubKtxEndTrigger">
+          <span id="apSubKtxEndLabel">부산</span>
+        </button>
+      </div>
+      <input type="hidden" id="apSubKtxStart" value="서울" />
+      <input type="hidden" id="apSubKtxEnd" value="부산" />
+    </div>
+
+    <div class="ap-subsearch-field">
+      <label class="ap-subsearch-label" for="apSubKtxGoDate">가는 날</label>
+      <input type="date" id="apSubKtxGoDate" class="ap-subsearch-input" />
+    </div>
+    <div class="ap-subsearch-field" id="apSubKtxReturnGroup" hidden>
+      <label class="ap-subsearch-label" for="apSubKtxReturnDate">오는 날</label>
+      <input type="date" id="apSubKtxReturnDate" class="ap-subsearch-input" />
+    </div>
+
+    <div class="ap-subsearch-field">
+      <span class="ap-subsearch-label">승객</span>
+      <button type="button" class="ap-subktx-person-trigger" id="apSubKtxPersonTrigger">
+        <span id="apSubKtxPersonText">어른 1명</span>
+      </button>
+      <input type="hidden" id="apSubKtxAdult" value="1" />
+      <input type="hidden" id="apSubKtxChild" value="0" />
+      <input type="hidden" id="apSubKtxInfant" value="0" />
+    </div>
+
+    <button type="button" class="ap-subsearch-btn" id="apSubKtxSearchBtn">검색</button>
+  </div>
+
+  <!-- 출발/도착 역 모달 -->
+  <div class="oa-modal ap-ktx-station-modal" id="apSubKtxStartPanel" hidden>
+    <div class="oa-modal-panel">
+      <div class="oa-modal-head"><h3>출발역 선택</h3><button type="button" class="oa-close-btn" data-oa-close>×</button></div>
+      <div class="oa-modal-body"><div class="oa-chip-wrap" id="apSubKtxStartGrid"></div></div>
+    </div>
+  </div>
+  <div class="oa-modal ap-ktx-station-modal" id="apSubKtxEndPanel" hidden>
+    <div class="oa-modal-panel">
+      <div class="oa-modal-head"><h3>도착역 선택</h3><button type="button" class="oa-close-btn" data-oa-close>×</button></div>
+      <div class="oa-modal-body"><div class="oa-chip-wrap" id="apSubKtxEndGrid"></div></div>
+    </div>
+  </div>
+
+  <!-- 승객 모달 -->
+  <div class="oa-modal ap-ktx-person-modal" id="apSubKtxPersonPanel" hidden>
+    <div class="oa-modal-panel">
+      <div class="oa-modal-head"><h3>승객 인원 설정</h3><button type="button" class="oa-close-btn" data-oa-close>×</button></div>
+      <div class="oa-modal-body">
+        <div class="ap-ktx-person-list">
+          <div class="ap-ktx-person-row" data-person="adult">
+            <div class="ap-ktx-person-info"><span class="ap-ktx-person-type">어른</span><span class="ap-ktx-person-age">만 13세 이상</span></div>
+            <div class="ap-ktx-counter">
+              <button type="button" class="ap-ktx-counter-btn" data-delta="-1">−</button>
+              <span class="ap-ktx-counter-value" id="apSubKtxAdultCount">1</span>
+              <button type="button" class="ap-ktx-counter-btn" data-delta="1">+</button>
+            </div>
+          </div>
+          <div class="ap-ktx-person-row" data-person="child">
+            <div class="ap-ktx-person-info"><span class="ap-ktx-person-type">어린이</span><span class="ap-ktx-person-age">만 6세 ~ 12세</span></div>
+            <div class="ap-ktx-counter">
+              <button type="button" class="ap-ktx-counter-btn" data-delta="-1">−</button>
+              <span class="ap-ktx-counter-value" id="apSubKtxChildCount">0</span>
+              <button type="button" class="ap-ktx-counter-btn" data-delta="1">+</button>
+            </div>
+          </div>
+          <div class="ap-ktx-person-row" data-person="infant">
+            <div class="ap-ktx-person-info"><span class="ap-ktx-person-type">유아</span><span class="ap-ktx-person-age">만 6세 미만</span></div>
+            <div class="ap-ktx-counter">
+              <button type="button" class="ap-ktx-counter-btn" data-delta="-1">−</button>
+              <span class="ap-ktx-counter-value" id="apSubKtxInfantCount">0</span>
+              <button type="button" class="ap-ktx-counter-btn" data-delta="1">+</button>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="ap-ktx-person-apply" id="apSubKtxPersonApply">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      var root = document.querySelector('.ap-subsearch-form--ktx');
+      if (!root || root.dataset.apKtxSubBound === '1') return;
+      root.dataset.apKtxSubBound = '1';
+
+      var state = { tripType: 'oneway', counts: { adult: 1, child: 0, infant: 0 } };
+
+      var goDateInput = document.getElementById('apSubKtxGoDate');
+      var returnDateInput = document.getElementById('apSubKtxReturnDate');
+      var returnGroup = document.getElementById('apSubKtxReturnGroup');
+      var roundTripBtn = document.getElementById('apSubKtxRoundTripBtn');
+      var oneWayBtn = document.getElementById('apSubKtxOneWayBtn');
+      var searchBtn = document.getElementById('apSubKtxSearchBtn');
+      var startInput = document.getElementById('apSubKtxStart');
+      var endInput = document.getElementById('apSubKtxEnd');
+      var startLabel = document.getElementById('apSubKtxStartLabel');
+      var endLabel = document.getElementById('apSubKtxEndLabel');
+      var swapBtn = document.getElementById('apSubKtxSwapBtn');
+      var adultInput = document.getElementById('apSubKtxAdult');
+      var childInput = document.getElementById('apSubKtxChild');
+      var infantInput = document.getElementById('apSubKtxInfant');
+
+      // URL 프리필
+      try {
+        var q = new URLSearchParams(window.location.search);
+        function setHidden(el, labelEl, key) {
+          var v = q.get(key);
+          if (el && v != null && v !== '') { el.value = v; if (labelEl) labelEl.textContent = v; }
+        }
+        function setInputVal(el, key) { var v = q.get(key); if (el && v != null && v !== '') el.value = v; }
+        setHidden(startInput, startLabel, 'start');
+        setHidden(endInput, endLabel, 'end');
+        setInputVal(goDateInput, 'goDate');
+        setInputVal(returnDateInput, 'returnDate');
+        var adV = q.get('adult'); if (adV != null) state.counts.adult = parseInt(adV, 10) || 0;
+        var cdV = q.get('child'); if (cdV != null) state.counts.child = parseInt(cdV, 10) || 0;
+        var ifV = q.get('infant'); if (ifV != null) state.counts.infant = parseInt(ifV, 10) || 0;
+        adultInput.value = state.counts.adult;
+        childInput.value = state.counts.child;
+        infantInput.value = state.counts.infant;
+        var tt = q.get('tripType'); if (tt) state.tripType = tt;
+      } catch (e) { /* noop */ }
+
+      function formatDate(d) {
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var dd = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + dd;
+      }
+
+      function setupDateLimits() {
+        var today = new Date();
+        var nextMonth = new Date();
+        nextMonth.setMonth(today.getMonth() + 1);
+        var todayStr = formatDate(today);
+        var nextMonthStr = formatDate(nextMonth);
+        if (!goDateInput.value) goDateInput.value = todayStr;
+        goDateInput.min = todayStr;
+        goDateInput.max = nextMonthStr;
+        if (returnDateInput) {
+          returnDateInput.min = todayStr;
+          returnDateInput.max = nextMonthStr;
+        }
+      }
+
+      function updateTripTypeUI() {
+        var isRound = state.tripType === 'round';
+        roundTripBtn.classList.toggle('is-active', isRound);
+        oneWayBtn.classList.toggle('is-active', !isRound);
+        if (returnGroup) returnGroup.hidden = !isRound;
+      }
+
+      function updatePersonText() {
+        var parts = [];
+        if (state.counts.adult > 0) parts.push('어른 ' + state.counts.adult + '명');
+        if (state.counts.child > 0) parts.push('어린이 ' + state.counts.child + '명');
+        if (state.counts.infant > 0) parts.push('유아 ' + state.counts.infant + '명');
+        document.getElementById('apSubKtxPersonText').textContent = parts.length ? parts.join(', ') : '인원 선택';
+        document.getElementById('apSubKtxAdultCount').textContent = state.counts.adult;
+        document.getElementById('apSubKtxChildCount').textContent = state.counts.child;
+        document.getElementById('apSubKtxInfantCount').textContent = state.counts.infant;
+      }
+
+      roundTripBtn.addEventListener('click', function() { state.tripType = 'round'; updateTripTypeUI(); });
+      oneWayBtn.addEventListener('click', function() { state.tripType = 'oneway'; updateTripTypeUI(); });
+      goDateInput.addEventListener('change', function() {
+        if (!returnDateInput) return;
+        returnDateInput.min = this.value;
+        if (returnDateInput.value && returnDateInput.value < this.value) returnDateInput.value = this.value;
+      });
+      swapBtn.addEventListener('click', function() {
+        var sv = startInput.value, ev = endInput.value;
+        startInput.value = ev; endInput.value = sv;
+        startLabel.textContent = ev; endLabel.textContent = sv;
+      });
+
+      setupDateLimits();
+      updateTripTypeUI();
+      updatePersonText();
+
+      function initPicker() {
+        if (!window.APStationPicker) { setTimeout(initPicker, 50); return; }
+        window.APStationPicker.init({
+          startTrigger: document.getElementById('apSubKtxStartTrigger'),
+          startPanel: document.getElementById('apSubKtxStartPanel'),
+          startLabel: startLabel,
+          startInput: startInput,
+          startGridEl: document.getElementById('apSubKtxStartGrid'),
+          endTrigger: document.getElementById('apSubKtxEndTrigger'),
+          endPanel: document.getElementById('apSubKtxEndPanel'),
+          endLabel: endLabel,
+          endInput: endInput,
+          endGridEl: document.getElementById('apSubKtxEndGrid')
+        });
+      }
+      initPicker();
+
+      // 승객 모달
+      var personTrigger = document.getElementById('apSubKtxPersonTrigger');
+      var personPanel = document.getElementById('apSubKtxPersonPanel');
+      var personApply = document.getElementById('apSubKtxPersonApply');
+      if (personPanel && personPanel.parentNode !== document.body) document.body.appendChild(personPanel);
+      personPanel.querySelectorAll('[data-oa-close]').forEach(function(btn) {
+        btn.addEventListener('click', function() { personPanel.hidden = true; document.body.classList.remove('oa-modal-open'); });
+      });
+      personPanel.addEventListener('click', function(e) {
+        if (e.target === personPanel) { personPanel.hidden = true; document.body.classList.remove('oa-modal-open'); }
+      });
+      personTrigger.addEventListener('click', function() { personPanel.hidden = false; document.body.classList.add('oa-modal-open'); });
+
+      personPanel.querySelectorAll('.ap-ktx-counter-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var row = btn.closest('.ap-ktx-person-row');
+          var type = row.getAttribute('data-person');
+          var delta = parseInt(btn.getAttribute('data-delta'), 10);
+          var newCount = state.counts[type] + delta;
+          if (newCount < 0) return;
+          if (type === 'adult' && newCount === 0 && state.counts.child === 0 && state.counts.infant === 0) return;
+          state.counts[type] = newCount;
+          updatePersonText();
+        });
+      });
+
+      personApply.addEventListener('click', function() {
+        var total = state.counts.adult + state.counts.child + state.counts.infant;
+        if (total === 0) { alert('최소 1명 이상의 승객을 선택해주세요.'); return; }
+        if (state.counts.adult === 0 && state.counts.child === 0 && state.counts.infant > 0) {
+          alert('유아는 단독으로 탑승할 수 없습니다. 어른이나 어린이와 함께 선택해주세요.');
+          return;
+        }
+        adultInput.value = state.counts.adult;
+        childInput.value = state.counts.child;
+        infantInput.value = state.counts.infant;
+        personPanel.hidden = true;
+        document.body.classList.remove('oa-modal-open');
+      });
+
+      searchBtn.addEventListener('click', function() {
+        var start = startInput.value;
+        var end = endInput.value;
+        if (!start) { alert('출발역을 선택해주세요.'); return; }
+        if (!end) { alert('도착역을 선택해주세요.'); return; }
+        if (start === end) { alert('출발역과 도착역이 같을 수 없습니다.'); return; }
+        if (!goDateInput.value) { alert('가는 날을 선택해주세요.'); return; }
+        if (state.tripType === 'round') {
+          if (!returnDateInput || !returnDateInput.value) { alert('오는 날을 선택해주세요.'); return; }
+          if (returnDateInput.value < goDateInput.value) { alert('오는 날은 가는 날보다 빠를 수 없습니다.'); return; }
+        }
+        var url = '/user/ktx-list?tripType=' + encodeURIComponent(state.tripType)
+                + '&start=' + encodeURIComponent(start)
+                + '&end=' + encodeURIComponent(end)
+                + '&goDate=' + encodeURIComponent(goDateInput.value)
+                + '&adult=' + encodeURIComponent(state.counts.adult)
+                + '&child=' + encodeURIComponent(state.counts.child)
+                + '&infant=' + encodeURIComponent(state.counts.infant);
+        if (state.tripType === 'round' && returnDateInput.value) {
+          url += '&returnDate=' + encodeURIComponent(returnDateInput.value);
+        }
+        window.location.href = url;
+      });
+    })();
+  </script>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,38 @@
+# STS workspace
+.metadata/
+
+# build
+target/
+build/
+.gradle/
+bin/
+
+# Node / Vue
+**/node_modules/
+**/dist/
+
+# IDE
+.classpath
+.project
+.settings/
+.springBeans
+.sts4-cache/
+
+# logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# sensitive Spring configs
+**/src/main/resources/application-local.properties
+**/src/main/resources/application-local.yml
+**/src/main/resources/application-prod.properties
+**/src/main/resources/application-prod.yml
+**/src/main/resources/application-secret.properties
+**/src/main/resources/application-secret.yml
+
+# env
+.env
+*.env

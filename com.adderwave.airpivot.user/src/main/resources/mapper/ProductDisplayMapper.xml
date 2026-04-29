@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.adderwave.airpivot.user.mapper.ProductDisplayMapper">
+
+    <resultMap id="displayResult" type="ProductDisplay">
+        <id property="displayId" column="DISPLAY_ID" />
+        <result property="displayType" column="DISPLAY_TYPE" />
+        <result property="categoryId" column="CATEGORY_ID" />
+        <result property="productId" column="PRODUCT_ID" />
+        <result property="displayOrder" column="DISPLAY_ORDER" />
+        <result property="createdAt" column="CREATED_AT" />
+        <result property="productName" column="PRODUCT_NAME" />
+        <result property="productSubtitle" column="PRODUCT_SUBTITLE" />
+        <result property="productThumbnail" column="PRODUCT_THUMBNAIL" />
+        <result property="productStatus" column="PRODUCT_STATUS" />
+        <result property="productVisible" column="PRODUCT_VISIBLE" />
+        <result property="categoryName" column="CATEGORY_NAME" />
+    </resultMap>
+
+    <select id="findByType" resultMap="displayResult">
+        SELECT D.*, P.NAME AS PRODUCT_NAME, P.SUBTITLE AS PRODUCT_SUBTITLE,
+               P.THUMBNAIL AS PRODUCT_THUMBNAIL, P.STATUS AS PRODUCT_STATUS,
+               P.VISIBLE AS PRODUCT_VISIBLE, C.CATEGORY_NAME
+        FROM PRODUCT_DISPLAY D
+        JOIN PRODUCT P ON D.PRODUCT_ID = P.PRODUCT_ID
+        LEFT JOIN PRODUCT_CATEGORY C ON P.CATEGORY_ID = C.CATEGORY_ID
+        WHERE D.DISPLAY_TYPE = #{displayType}
+          AND P.DELETED_AT IS NULL
+        <if test="categoryId != null">AND D.CATEGORY_ID = #{categoryId}</if>
+        <if test="categoryId == null">AND D.CATEGORY_ID IS NULL</if>
+        ORDER BY D.DISPLAY_ORDER ASC
+    </select>
+
+    <insert id="insert">
+        INSERT INTO PRODUCT_DISPLAY (DISPLAY_ID, DISPLAY_TYPE, CATEGORY_ID, PRODUCT_ID, DISPLAY_ORDER, CREATED_AT)
+        VALUES (PRODUCT_DISPLAY_SEQ.NEXTVAL, #{displayType}, #{categoryId,jdbcType=NUMERIC},
+                #{productId}, #{displayOrder,jdbcType=NUMERIC}, SYSTIMESTAMP)
+    </insert>
+
+    <delete id="deleteById">
+        DELETE FROM PRODUCT_DISPLAY WHERE DISPLAY_ID = #{displayId}
+    </delete>
+
+    <delete id="deleteByTypeAndProduct">
+        DELETE FROM PRODUCT_DISPLAY
+        WHERE DISPLAY_TYPE = #{displayType}
+          AND PRODUCT_ID = #{productId}
+          <if test="categoryId != null">AND CATEGORY_ID = #{categoryId}</if>
+          <if test="categoryId == null">AND CATEGORY_ID IS NULL</if>
+    </delete>
+
+    <delete id="deleteByProductId">
+        DELETE FROM PRODUCT_DISPLAY
+        WHERE PRODUCT_ID = #{productId}
+    </delete>
+
+    <update id="updateOrder">
+        UPDATE PRODUCT_DISPLAY SET DISPLAY_ORDER = #{displayOrder}
+        WHERE DISPLAY_ID = #{displayId}
+    </update>
+
+    <select id="countByTypeAndProduct" resultType="int">
+        SELECT COUNT(*) FROM PRODUCT_DISPLAY
+        WHERE DISPLAY_TYPE = #{displayType}
+          AND PRODUCT_ID = #{productId}
+          <if test="categoryId != null">AND CATEGORY_ID = #{categoryId}</if>
+          <if test="categoryId == null">AND CATEGORY_ID IS NULL</if>
+    </select>
+
+    <select id="maxOrder" resultType="int">
+        SELECT NVL(MAX(DISPLAY_ORDER), 0) FROM PRODUCT_DISPLAY
+        WHERE DISPLAY_TYPE = #{displayType}
+        <if test="categoryId != null">AND CATEGORY_ID = #{categoryId}</if>
+        <if test="categoryId == null">AND CATEGORY_ID IS NULL</if>
+    </select>
+
+    <select id="findByTypeForUser" resultMap="displayResult">
+        SELECT D.*, P.NAME AS PRODUCT_NAME, P.SUBTITLE AS PRODUCT_SUBTITLE,
+               P.THUMBNAIL AS PRODUCT_THUMBNAIL, P.STATUS AS PRODUCT_STATUS,
+               P.VISIBLE AS PRODUCT_VISIBLE, C.CATEGORY_NAME
+        FROM PRODUCT_DISPLAY D
+        JOIN PRODUCT P ON D.PRODUCT_ID = P.PRODUCT_ID
+        LEFT JOIN PRODUCT_CATEGORY C ON P.CATEGORY_ID = C.CATEGORY_ID
+        WHERE D.DISPLAY_TYPE = #{displayType}
+          AND P.VISIBLE = 'Y' AND P.DELETED_AT IS NULL
+          AND P.STATUS != '삭제됨'
+        <if test="categoryId != null">AND D.CATEGORY_ID = #{categoryId}</if>
+        <if test="categoryId == null">AND D.CATEGORY_ID IS NULL</if>
+        ORDER BY D.DISPLAY_ORDER ASC
+    </select>
+
+</mapper>

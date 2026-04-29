@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>항공 재고 관리 — 에어피벗 관리자</title>
+  <link rel="stylesheet" href="/admin/css/index.css" />
+  <link rel="stylesheet" href="/admin/css/flight_inventory.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+    <main class="main">
+      <header th:replace="~{admin/fragments :: topbar}"></header>
+
+      <section class="fi-wrap">
+        <p class="fi-desc">조회 시 누락된 재고는 자동 생성되며, 필요할 때만 예외 수정하면 됩니다.</p>
+
+        <!-- 조회 조건 -->
+        <section class="fi-card">
+          <h3 class="fi-card-title">조회 조건</h3>
+
+          <div class="fi-filter-grid">
+            <div class="fi-field">
+              <label for="fiDate">출발일</label>
+              <input type="date" id="fiDate" />
+            </div>
+
+            <div class="fi-field">
+              <label for="fiDep">출발지</label>
+              <input type="text" id="fiDep" placeholder="예: ICN" />
+            </div>
+
+            <div class="fi-field">
+              <label for="fiArr">도착지</label>
+              <input type="text" id="fiArr" placeholder="예: KIX" />
+            </div>
+
+            <div class="fi-field">
+              <label for="fiAirline">항공사</label>
+              <input type="text" id="fiAirline" placeholder="예: 대한항공" />
+            </div>
+          </div>
+
+          <div class="fi-actions">
+            <button type="button" id="fiSearchBtn" class="fi-btn fi-btn--dark">조회</button>
+            <button type="button" id="fiInitBtn" class="fi-btn fi-btn--blue">누락 재고 자동 생성</button>
+          </div>
+        </section>
+
+        <!-- 일괄 수정 -->
+        <section class="fi-card">
+          <h3 class="fi-card-title">조회 조건 전체 일괄 수정</h3>
+
+          <div class="fi-bulk-grid">
+            <div class="fi-field">
+              <label for="fiBulkSeats">일괄 총좌석</label>
+              <input type="number" id="fiBulkSeats" min="0" placeholder="변경 안 하면 비워두세요" />
+            </div>
+
+            <div class="fi-field">
+              <label for="fiBulkStopSale">일괄 판매상태</label>
+              <select id="fiBulkStopSale">
+                <option value="">변경 안 함</option>
+                <option value="N">판매중</option>
+                <option value="Y">판매중지</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="fi-actions">
+            <button type="button" id="fiBulkApplyBtn" class="fi-btn fi-btn--green">일괄 적용</button>
+          </div>
+        </section>
+
+        <!-- 목록 -->
+        <section class="fi-card">
+          <h3 class="fi-card-title">항공편 재고 목록</h3>
+
+          <div class="fi-table-wrap">
+            <table class="fi-table">
+              <thead>
+                <tr>
+                  <th>항공편ID</th>
+                  <th>항공사</th>
+                  <th>편명</th>
+                  <th>출발일</th>
+                  <th>출발시간</th>
+                  <th>출발지</th>
+                  <th>도착지</th>
+                  <th>총좌석</th>
+                  <th>예약좌석</th>
+                  <th>홀드좌석</th>
+                  <th>예약가능</th>
+                  <th>상태</th>
+                  <th>판매중지</th>
+                  <th>저장</th>
+                </tr>
+              </thead>
+              <tbody id="fiTableBody">
+                <tr>
+                  <td colspan="14" class="fi-empty">조회 버튼을 눌러주세요.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="/admin/js/flight_inventory.js?v=2" defer></script>
+</body>
+</html>

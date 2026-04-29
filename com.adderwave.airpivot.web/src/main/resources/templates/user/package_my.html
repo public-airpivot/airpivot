@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>내 기획상품 예약내역 — 에어피벗</title>
+
+  <link rel="stylesheet" th:href="@{/user/css/index.css}" href="/user/css/index.css" />
+  <link rel="stylesheet" th:href="@{/user/css/package_my_host.css}" href="/user/css/package_my_host.css" />
+  <link rel="stylesheet" th:href="@{/user/vue/package/package-my/package-my-main.css}" href="/user/vue/package/package-my/package-my-main.css" />
+</head>
+<body class="front">
+  <header th:replace="~{user/top_with_search :: top_with_search('package')}"></header>
+
+  <main class="pkg-my-main">
+    <div class="yb-container">
+      <div id="package-my-app"></div>
+    </div>
+  </main>
+
+  <footer th:replace="~{user/footer :: footer}"></footer>
+
+  <script th:src="@{/user/vue/package/package-my/package-my-main.js}"
+          src="/user/vue/package/package-my/package-my-main.js"
+          defer></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:text="${pageTitle}">공지사항 수정</title>
+    <link rel="stylesheet" href="/admin/css/index.css" />
+    <link rel="stylesheet" href="/admin/css/product_new.css" />
+    <link rel="stylesheet" href="/admin/css/notice_write.css" />
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+        <p class="pn-page-title">공지사항 내용을 수정한 뒤 저장해 주세요.</p>
+
+        <form class="nw-form" id="noticeForm" method="post" enctype="multipart/form-data" th:action="@{/admin/notice-edit/{id}(id=${notice.noticeNo})}">
+          <section class="pn-section">
+            <h3 class="pn-section-title">공지사항 수정</h3>
+
+            <div class="nw-grid">
+              <div class="nw-field">
+                <label class="nw-label" for="notice_title">제목</label>
+                <input type="text" id="notice_title" name="title" class="nw-input" required th:value="${notice.title}" />
+              </div>
+
+              <div class="nw-field">
+                <label class="nw-label" for="notice_author">글쓴이</label>
+                <input type="text" id="notice_author" name="author" class="nw-input" required th:value="${notice.author}" />
+              </div>
+
+              <div class="nw-field nw-field--full">
+                <label class="nw-label" for="editor">내용</label>
+                <div id="editor" style="height: 300px; background: #fff;"></div>
+                
+                <input type="hidden" id="notice_content" name="content" th:value="${notice.content}" />
+              </div>
+
+              <div class="nw-field nw-field--full">
+                <label class="nw-label" for="notice_attachment">첨부파일 변경 (선택)</label>
+                <p class="nw-hint" style="color: blue;" th:if="${notice.fileName != null}" th:text="|현재 첨부된 파일: ${notice.fileName}|"></p>
+                <input type="file" id="notice_attachment" name="attachment" class="nw-input" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.hwpx,.txt,.csv" />
+              </div>
+            </div>
+          </section>
+
+          <div class="nw-actions">
+            <button type="submit" class="nw-btn nw-btn--primary">수정완료</button>
+            <a href="/admin/notice" class="nw-btn nw-btn--ghost">수정취소</a>
+          </div>
+        </form>
+      </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    <script>
+      const quill = new Quill('#editor', {
+        theme: 'snow',
+        modules: { toolbar: [ ['bold', 'italic', 'underline', 'strike'], [{ header: [1, 2, 3, false] }], [{ list: 'ordered' }, { list: 'bullet' }], [{ color: [] }, { background: [] }], [{ align: [] }], ['link'], ['clean'] ] }
+      });
+
+      //화면 로딩 시, 숨겨둔 기존 내용(HTML)을 Quill 에디터 안에 채워넣기
+      quill.root.innerHTML = document.getElementById('notice_content').value;
+
+      //제출 시 에디터 내용을 다시 hidden input에 담아서 서버로 전송
+      document.getElementById('noticeForm').addEventListener('submit', function (e) {
+        document.getElementById('notice_content').value = quill.root.innerHTML.trim();
+      });
+    </script>
+  </body>
+</html>

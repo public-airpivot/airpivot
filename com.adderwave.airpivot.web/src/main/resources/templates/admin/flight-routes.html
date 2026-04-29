@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>노선/소요시간 관리 — 에어피벗 관리자</title>
+  <link rel="stylesheet" href="/admin/css/index.css" />
+  <link rel="stylesheet" href="/admin/css/product_new.css" />
+  <style>
+    .fp-wrap { display: flex; flex-direction: column; gap: 20px; }
+    .fp-panel { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 20px; box-sizing: border-box; }
+    .fp-title { font-size: 20px; font-weight: 800; margin: 0 0 12px; color: #111827; }
+    .fp-desc { font-size: 14px; color: #6b7280; margin: 0 0 16px; line-height: 1.6; }
+    .fp-alert { padding: 14px 16px; border-radius: 12px; font-size: 14px; font-weight: 700; margin-bottom: 16px; line-height: 1.5; }
+    .fp-alert--ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+    .fp-alert--error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .fp-table-wrap { overflow-x: auto; }
+    .fp-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .fp-table th, .fp-table td { border-bottom: 1px solid #e5e7eb; padding: 12px 10px; text-align: left; vertical-align: middle; white-space: nowrap; }
+    .fp-table th { background: #f9fafb; font-weight: 800; color: #111827; }
+    .fp-empty { text-align: center; color: #6b7280; padding: 24px 10px; }
+    .fp-badge { display: inline-block; padding: 4px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .fp-badge--ok { background: #dcfce7; color: #166534; }
+    .fp-badge--warn { background: #fee2e2; color: #991b1b; }
+    .fp-inline-form { display: flex; gap: 8px; align-items: center; margin: 0; }
+    .fp-inline-input { width: 120px; min-height: 38px; border: 1px solid #d1d5db; border-radius: 10px; padding: 8px 10px; box-sizing: border-box; font-size: 14px; }
+    .fp-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 16px; border: 0; border-radius: 10px; background: #111827; color: #fff; font-weight: 700; cursor: pointer; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+    <main class="main">
+      <header th:replace="~{admin/fragments :: topbar}"></header>
+
+      <p class="pn-page-title">항공 노선 및 비행 소요 시간을 관리할 수 있습니다.</p>
+
+      <div class="fp-wrap">
+        <div th:if="${message}" class="fp-alert fp-alert--ok" th:text="${message}"></div>
+        <div th:if="${errorMessage}" class="fp-alert fp-alert--error" th:text="${errorMessage}"></div>
+
+        <section class="fp-panel">
+          <h2 class="fp-title">노선 비행 시간 관리</h2>
+          <p class="fp-desc">
+            비행 소요 시간(분)이 0으로 설정되어 있으면 시차 계산 시 출발/도착 시간이 비정상적으로 표시됩니다.<br>
+            <strong>반드시 실제 비행 시간을 분 단위(예: 5시간 50분 = 350분)로 입력 후 저장해주세요.</strong>
+          </p>
+
+          <div class="fp-table-wrap">
+            <table class="fp-table">
+              <thead>
+                <tr>
+                  <th>상태</th>
+                  <th>출발 공항</th>
+                  <th>도착 공항</th>
+                  <th>출발지 시차</th>
+                  <th>도착지 시차</th>
+                  <th>비행 소요 시간 (분) / 저장</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:if="${#lists.isEmpty(routes)}">
+                  <td colspan="6" class="fp-empty">조회된 노선이 없습니다. API 수집을 먼저 실행하세요.</td>
+                </tr>
+
+                <tr th:each="route : ${routes}">
+                  <td>
+                    <span th:if="${route.verified}" class="fp-badge fp-badge--ok">승인됨</span>
+                    <span th:if="${!route.verified}" class="fp-badge fp-badge--warn">미승인/격리</span>
+                  </td>
+                  <td th:text="${route.depAirport}">ICN</td>
+                  <td th:text="${route.arrAirport}">BKK</td>
+                  <td th:text="${route.depZoneId}">Asia/Seoul</td>
+                  <td th:text="${route.arrZoneId}">Asia/Bangkok</td>
+                  <td>
+                    <form method="post" action="/admin/flight-routes/duration" class="fp-inline-form">
+                      <input type="hidden" name="dep" th:value="${route.depAirport}" />
+                      <input type="hidden" name="arr" th:value="${route.arrAirport}" />
+                      <input type="number" name="duration" class="fp-inline-input" 
+                             th:style="${route.durationMinutes == 0 ? 'border-color: #ef4444; background-color: #fef2f2;' : ''}"
+                             min="0" step="1" th:value="${route.durationMinutes}" required />
+                      <button type="submit" class="fp-btn">저장</button>
+                    </form>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

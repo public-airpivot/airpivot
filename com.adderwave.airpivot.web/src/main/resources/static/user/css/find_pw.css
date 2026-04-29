@@ -1,0 +1,57 @@
+/* 비밀번호 변경 영역 (처음엔 none 상태) */
+#changePwArea {
+    /* Thymeleaf가 display:block으로 바꿔줄 때 자연스럽게 나타나도록 설정 */
+    animation: slideDown 0.4s ease-out;
+    overflow: hidden;
+}
+
+/* 비밀번호 변경 폼 상단 구분선 및 안내 */
+#changePwArea .frm {
+    margin-top: 30px;
+    padding-top: 30px;
+    border-top: 2px dashed #f0f0f0; /* 본인확인 폼과의 확실한 구분 */
+}
+
+/* 성공/실패 메시지 박스 */
+.find-pw-msg {
+    margin-top: 20px;
+    text-align: center;
+    padding: 16px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+/* 확인 성공 시 안내 문구 강조 */
+.msg--success {
+    background-color: #e7f3ff;
+    color: #007bff;
+    font-weight: 600;
+}
+
+/* 확인 실패 시 안내 문구 */
+.msg--error {
+    background-color: #fff0f0;
+    color: #ff4d4d;
+}
+
+/* 나타날 때 부드럽게 내려오는 애니메이션 */
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 비밀번호 입력 필드 간격 조정 */
+#changePwArea .lg-field {
+    margin-bottom: 15px;
+}
+
+/* 수정완료 버튼 상단 여백 */
+#changePwArea .lg-btn--primary {
+    margin-top: 10px;
+}

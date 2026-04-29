@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <title>로그아웃 처리중</title>
+</head>
+<body>
+  <script>
+    try {
+      sessionStorage.removeItem('bookingData');
+      sessionStorage.removeItem('packageReserveFormData');
+      sessionStorage.removeItem('packageReservationMeta');
+      sessionStorage.removeItem('packagePaymentDone');
+    } catch (e) {}
+
+    location.replace('/');
+  </script>
+</body>
+</html>

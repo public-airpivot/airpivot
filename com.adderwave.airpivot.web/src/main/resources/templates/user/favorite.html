@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>찜한 상품 — AirPivot</title>
+    <link rel="stylesheet" th:href="@{/user/css/index.css}" />
+    <link rel="stylesheet" th:href="@{/user/css/favorite.css}" />
+  </head>
+  
+  <body class="front">
+    <header th:replace="~{user/top :: top}"></header>
+
+    <main class="fav-container">
+      <div class="fav-header">
+          <h2>내 찜 목록 ❤️</h2>
+      </div>
+
+      <ul class="fav-grid" th:if="${not #lists.isEmpty(flist)}">
+        <li th:each="p : ${flist}">
+          <article class="fav-card">
+            
+            <button class="fav-delete-btn" title="찜 해제" th:onclick="'removeFav(' + ${p['PRODUCT_ID']} + ')'">✕</button>
+            
+            <a class="fav-card-link" th:href="@{/user/package-view(id=${p['PRODUCT_ID']})}">
+              
+              <div class="fav-img-wrap">
+                <img th:if="${p['THUMBNAIL'] != null}" th:src="${p['THUMBNAIL']}" alt="상품 이미지" class="fav-img" loading="lazy" />
+                <div th:unless="${p['THUMBNAIL'] != null}" class="fav-no-img">이미지 없음</div>
+              </div>
+              
+              <div class="fav-info">
+                <h3 class="fav-title" th:text="${p['NAME']}"></h3>
+                <p class="fav-desc" th:if="${p['SUBTITLE'] != null}" th:text="${p['SUBTITLE']}"></p>
+                <p class="fav-date" th:if="${p['FDATE'] != null}" th:text="'찜한 날짜: ' + ${#strings.substring(p['FDATE'], 0, 10)}"></p>
+              </div>
+              
+            </a>
+          </article>
+        </li>
+      </ul>
+
+      <div class="fav-empty" th:if="${#lists.isEmpty(flist)}">
+        <p>아직 찜한 상품이 없습니다.<br>마음에 드는 여행 상품을 찾아보세요!</p>
+        <a th:href="@{/user/package}" class="fav-go-btn">여행 상품 보러가기</a>
+      </div>
+
+    </main>
+
+    <footer th:replace="~{user/footer :: footer}"></footer>
+
+    <script th:inline="javascript">
+      function removeFav(productId) {
+          if(!confirm('찜 목록에서 삭제하시겠습니까?')) return;
+          window.location.href = '/user/favorite/delete?productId=' + productId;
+      }
+    </script>
+  </body>
+</html>

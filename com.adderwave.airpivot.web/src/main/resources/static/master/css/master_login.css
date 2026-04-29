@@ -1,0 +1,265 @@
+@import url("https://cdn.jsdelivr.net/npm/pretendard/dist/web/static/pretendard.css");
+
+/* 전산 담당자 로그인 / 비밀번호 변경 — 다크 모드 브랜드 톤 */
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Segoe UI", sans-serif;
+  color: #e8e2f4;
+  background:
+    radial-gradient(1200px 700px at 85% -10%, rgba(229, 127, 152, 0.10), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(114, 95, 157, 0.22), transparent 65%),
+    linear-gradient(160deg, #1a0f36 0%, #0f0622 50%, #06020f 100%);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.master-login-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 32px 24px;
+}
+
+.master-login-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 40px 36px 34px;
+  background: linear-gradient(180deg, rgba(31, 19, 64, 0.92) 0%, rgba(22, 13, 46, 0.92) 100%);
+  border: 1px solid rgba(206, 187, 240, 0.18);
+  border-radius: 18px;
+  box-shadow:
+    0 32px 80px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  backdrop-filter: blur(10px);
+  position: relative;
+  overflow: hidden;
+}
+
+.master-login-card::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, #CEBBF0 50%, transparent 100%);
+  opacity: 0.45;
+}
+
+.master-login-brand {
+  text-align: center;
+  margin-bottom: 28px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid rgba(206, 187, 240, 0.12);
+}
+
+.master-login-wordmark {
+  display: block;
+  width: 100%;
+  max-width: 200px;
+  height: auto;
+  margin: 0 auto 10px;
+}
+
+.master-login-tag {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #3d2573 0%, #5e3d96 100%);
+  color: #e8dcff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  white-space: nowrap;
+  box-shadow: 0 6px 14px rgba(61, 37, 115, 0.35);
+}
+
+.master-login-subtitle {
+  margin: 12px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #c4b7dc;
+}
+
+.master-login-brand h1 {
+  margin: 12px 0 4px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #f4ecff;
+  letter-spacing: -0.2px;
+}
+
+.master-login-brand p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #9f95bd;
+}
+
+.master-login-error {
+  margin: 0 0 18px;
+  padding: 11px 14px;
+  font-size: 13px;
+  color: #ffb7c2;
+  background: rgba(232, 106, 126, 0.12);
+  border: 1px solid rgba(232, 106, 126, 0.35);
+  border-radius: 10px;
+}
+
+.master-login-success {
+  margin: 0 0 18px;
+  padding: 11px 14px;
+  font-size: 13px;
+  color: #86e5b8;
+  background: rgba(134, 229, 184, 0.10);
+  border: 1px solid rgba(134, 229, 184, 0.35);
+  border-radius: 10px;
+}
+
+.master-login-field {
+  margin-bottom: 16px;
+}
+
+.master-login-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: #b6a9d4;
+}
+
+.master-login-field input {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 14.5px;
+  font-family: inherit;
+  color: #f0ecf7;
+  background: rgba(12, 6, 28, 0.6);
+  border: 1px solid rgba(206, 187, 240, 0.22);
+  border-radius: 10px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.master-login-field input::placeholder {
+  color: #7a6fa0;
+}
+
+.master-login-field input:hover {
+  border-color: rgba(206, 187, 240, 0.42);
+}
+
+.master-login-field input:focus {
+  outline: none;
+  border-color: #CEBBF0;
+  background: rgba(12, 6, 28, 0.85);
+  box-shadow: 0 0 0 3px rgba(206, 187, 240, 0.18);
+}
+
+.master-login-submit {
+  width: 100%;
+  padding: 14px 16px;
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: inherit;
+  letter-spacing: 0.4px;
+  color: #fff;
+  background: linear-gradient(135deg, #3d2573 0%, #5e3d96 55%, #7950b6 100%);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(61, 37, 115, 0.45);
+  transition: transform 0.08s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.master-login-submit:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 10px 26px rgba(61, 37, 115, 0.55);
+}
+
+.master-login-submit:active {
+  transform: translateY(1px);
+  box-shadow: 0 6px 14px rgba(61, 37, 115, 0.40);
+}
+
+/* 기존 인라인 success 박스(master_change_password.html) 대응 — 라이트 초록 → 다크 민트 */
+.master-login-card div[style*="ecfdf5"] {
+  background: rgba(134, 229, 184, 0.10) !important;
+  border-color: rgba(134, 229, 184, 0.35) !important;
+  color: #86e5b8 !important;
+}
+
+/* 포트폴리오 데모 계정 안내 — 로그인 카드 바깥 하단 */
+.master-login-demo {
+  width: 100%;
+  max-width: 440px;
+  padding: 14px 18px 16px;
+  border: 1px dashed rgba(206, 187, 240, 0.45);
+  border-radius: 12px;
+  background: rgba(31, 16, 60, 0.50);
+  backdrop-filter: blur(6px);
+  color: #eadff6;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+.master-login-demo-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  margin-bottom: 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #CEBBF0 0%, #E37D97 100%);
+  color: #2a174e;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+
+.master-login-demo-line {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #f4ecff;
+  line-height: 1.5;
+}
+
+.master-login-demo-line code {
+  display: inline-block;
+  padding: 2px 8px;
+  margin: 0 2px;
+  border-radius: 6px;
+  background: rgba(206, 187, 240, 0.18);
+  border: 1px solid rgba(206, 187, 240, 0.35);
+  color: #f4ecff;
+  font-family: 'SFMono-Regular', ui-monospace, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.master-login-demo-note {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #a294c2;
+  font-weight: 500;
+}
+
+@media (max-width: 480px) {
+  .master-login-card {
+    padding: 30px 24px 26px;
+    border-radius: 14px;
+  }
+  .master-login-wordmark {
+    max-width: 170px;
+  }
+}

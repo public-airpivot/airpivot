@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>여행후기 작성 — 에어피벗 데모</title>
+    <link rel="stylesheet" href="./css/index.css" />
+    <link rel="stylesheet" href="./css/review_write.css" />
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
+  </head>
+  <body class="front">
+    <header th:replace="~{user/top :: top}"></header>
+    <main>
+      <div class="yb-container rw-page">
+        <h1 class="rw-page-title">여행후기 작성</h1>
+
+        <form id="reviewWriteForm" class="rw-form">
+        <input type="hidden" name="PRODUCT_ID" th:value="${p.product_id}">
+          <div class="rw-panel">
+            <div class="rw-panel-inner">
+              <div class="rw-top-grid">
+                <div class="rw-top-left">
+                  <div class="rw-field rw-field--full">
+                    <label for="rtitle">제목 <span class="rw-req" aria-hidden="true">*</span></label>
+                    <input type="text" name="RTITLE" id="rtitle" class="rw-input" required autocomplete="off" />
+                  </div>
+                  <div class="rw-name-row">
+                    <div class="rw-field">
+                      <label for="rwriter">이름 <span class="rw-req" aria-hidden="true">*</span></label>
+                      <input type="text" name="RWRITER" id="rwriter" th:value="${session.name}" class="rw-input" required autocomplete="name" readonly/>
+                    </div>
+                    <div class="rw-field">
+                      <label for="rpw">비밀번호 <span class="rw-req" aria-hidden="true">*</span></label>
+                      <input type="password" name="RPW" id="rpw" class="rw-input" required autocomplete="new-password" />
+                    </div>
+                  </div>
+                </div>
+                <div class="rw-top-right">
+                  <div class="rw-thumb-head">
+                    <span class="rw-thumb-label">목록이미지</span>
+                    <p class="rw-thumb-hint">
+                      <span class="rw-q" title="안내">?</span>
+                      추천크기 : 400px × 320px 이상
+                    </p>
+                  </div>
+                  <label class="rw-dropzone" for="file"> <input type="file" name="file" id="file" class="rw-file-input" accept="image/*">
+  
+					  <img id="preview" src="" style="display:none; width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0; border-radius:12px;">
+					
+					  <span class="rw-dropzone-icon" aria-hidden="true">
+					    </span>
+					  <span class="rw-dropzone-text">이미지를 선택하세요</span>
+					</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rw-panel rw-panel--product">
+            <div class="rw-product-box">
+              <div class="rw-product-pick">
+                <div class="rw-product-thumb">
+                  <img th:src="${p.thumbnail}" width="120" height="120" alt="" loading="lazy" />
+                </div>
+                <div class="rw-product-body">
+                  <p class="rw-product-cat">패키지</p>
+                  <p class="rw-product-title-row">
+                    <span class="rw-product-title" th:text="${p.name}"></span>
+                    <a th:href=@{/user/package-view(id=${p.product_id})} class="rw-product-search" aria-label="상품 보기">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="2" />
+                        <path d="M16 16l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                      </svg>
+                    </a>
+                  </p>
+                  <div class="rw-tags">
+                    <span th:text="${p.region_id == 1 ? '해외' : (p.region_id == 2 ? '국내' : '제주')}" class="rw-tag rw-tag--navy"></span>
+                    <span class="rw-tag rw-tag--teal" th:switch="${p.category_id}">
+                    	<span th:case="1">패키지</span>
+				        <span th:case="2">허니문</span>
+				        <span th:case="3">숙소</span>
+				        <span th:case="4">골프패키지</span>
+				        <span th:case="5">항공</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rw-panel">
+            <div class="rw-content-head">
+              <label for="review_content" class="rw-content-label">리뷰내용 <span class="rw-req" aria-hidden="true">*</span></label>
+            </div>
+            <div id="editor-container" style="height: 320px; background: #fff;"></div>
+            <textarea id="rcontent" name="RCONTENT" style="display:none;"></textarea>
+          </div>
+
+          <div class="rw-form-actions">
+            <button type="submit" class="rw-btn rw-btn--primary">리뷰 등록하기</button>
+            <a th:href="@{/user/package-view(id=${p.product_id})} + '#pv-review'" class="rw-btn rw-btn--ghost">취소</a>
+          </div>
+        </form>
+      </div>
+    </main>
+    <footer th:replace="~{user/footer :: footer}"></footer>
+    
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    
+    <script th:inline="none">
+      let quill;
+      const reviewApiUrl = `${window.location.protocol}//${window.location.hostname}:14579/review`;
+
+      document.addEventListener("DOMContentLoaded", function () {
+        quill = new Quill('#editor-container', {
+          theme: 'snow',
+          placeholder: '여행 후기를 자세히 남겨주세요!',
+          modules: { 
+            toolbar: [
+              ['bold', 'italic', 'underline'], 
+              [{ 'list': 'ordered' }, { 'list': 'bullet' }], 
+              ['link'], 
+              [{ 'header': [1, 2, 3, false] }]
+            ] 
+          }
+        });
+
+        quill.on('text-change', function() {
+            document.getElementById("rcontent").value = quill.root.innerHTML;
+        });
+
+        var listInput = document.getElementById("rw_list_image");
+        var dzText = document.querySelector(".rw-dropzone-text");
+        if (listInput && dzText) {
+          listInput.addEventListener("change", function () {
+            if (listInput.files && listInput.files[0]) {
+              dzText.textContent = listInput.files[0].name;
+            }
+          });
+        }
+
+        document.getElementById("file").addEventListener("change", function (e) {
+            const file = e.target.files[0];
+            const preview = document.getElementById("preview");
+            const icon = document.querySelector(".rw-dropzone-icon");
+            const text = document.querySelector(".rw-dropzone-text");
+
+            if (file) {
+                const reader = new FileReader();
+
+                reader.onload = function (e) {
+                    preview.src = e.target.result;
+                    preview.style.display = "block";
+                    icon.style.display = "none";
+                    text.style.display = "none"; 
+                };
+
+                reader.readAsDataURL(file);
+                text.textContent = file.name;
+            }
+        });
+
+        document.getElementById("reviewWriteForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            if (quill.getText().trim().length === 0) {
+                alert("리뷰 내용을 입력해주세요.");
+                return;
+            }
+
+            const formData = new FormData(this);
+
+            fetch(reviewApiUrl + "/insert", {
+                method: "POST",
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.result) {
+                    alert(data.result);
+                    location.href = "/user/package-view?id=" + document.getElementsByName("PRODUCT_ID")[0].value + "#pv-review";
+                } else {
+                    alert("실패: " + data.error);
+                }
+            })
+            .catch(err => console.error("에러:", err));
+        });
+      });
+    </script>
+  </body>
+</html>
+

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- ================================================================== -->
+<!-- 항공 검색 form (메인 hero)                                           -->
+<!-- /user/air(khm의 air.html) 첫페이지와 동일한 oa-* 마크업/동작 그대로. -->
+<!-- 공항 picker는 ap-airport-picker.js 사용 (air.js의 로직 복제).        -->
+<!-- 검색 버튼 클릭 시 /user/results 로 이동.                             -->
+<!-- ================================================================== -->
+<div th:fragment="hero">
+  <div class="ap-search-form ap-form-air ap-form-air--fragment" data-tab="air" hidden>
+    <section class="oa-card" aria-label="항공권 검색">
+      <div class="ap-form-topbar">
+        <div class="oa-trip-tabs">
+          <button type="button" class="oa-trip-tab is-active" id="apAirOneWayBtn">편도</button>
+          <button type="button" class="oa-trip-tab" id="apAirRoundTripBtn">왕복</button>
+        </div>
+        <a href="/user/air/lookup" class="ap-lookup-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 3.5h7l4 4V20a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"/>
+            <path d="M15 3.5V8h4"/>
+            <path d="M10 12h6M10 16h6"/>
+          </svg>
+          <span>항공 예약확인</span>
+        </a>
+      </div>
+
+      <div class="ap-air-row1 is-one-way" id="apAirRow1">
+        <div class="oa-field">
+          <label class="oa-label">출발지</label>
+          <button type="button" class="oa-trigger" id="apAirDepartureTrigger">
+            <span id="apAirDepartureLabel">출발지를 선택하세요</span>
+          </button>
+          <input type="hidden" id="apAirDeparture" />
+        </div>
+
+        <div class="oa-field">
+          <label class="oa-label">도착지</label>
+          <button type="button" class="oa-trigger" id="apAirArrivalTrigger" disabled>
+            <span id="apAirArrivalLabel">먼저 출발지를 선택하세요</span>
+          </button>
+          <input type="hidden" id="apAirArrival" />
+        </div>
+
+        <div class="oa-field">
+          <label class="oa-label" for="apAirDepartDate">가는 날</label>
+          <input type="date" id="apAirDepartDate" class="oa-date-input" />
+        </div>
+
+        <div class="oa-field" id="apAirReturnField" hidden>
+          <label class="oa-label" for="apAirReturnDate">오는 날</label>
+          <input type="date" id="apAirReturnDate" class="oa-date-input" />
+        </div>
+      </div>
+
+      <div class="ap-air-row2">
+        <div class="oa-field">
+          <label class="oa-label" for="apAirAdult">성인</label>
+          <input type="number" id="apAirAdult" class="oa-number-input" value="1" min="1" max="9" />
+        </div>
+
+        <div class="oa-field">
+          <label class="oa-label" for="apAirChild">소아</label>
+          <input type="number" id="apAirChild" class="oa-number-input" value="0" min="0" max="9" />
+        </div>
+
+        <div class="oa-field">
+          <label class="oa-label" for="apAirInfant">유아</label>
+          <input type="number" id="apAirInfant" class="oa-number-input" value="0" min="0" max="9" />
+        </div>
+      </div>
+
+      <div class="ap-form-actions">
+        <button type="button" class="ap-form-submit ap-form-submit--lg" id="apAirSearchBtn">항공권 검색</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 출발지 모달 (init 시 body로 이동) -->
+  <div class="oa-modal" id="apAirDeparturePanel" hidden>
+    <div class="oa-modal-panel">
+      <div class="oa-modal-head">
+        <h3>출발지 선택</h3>
+        <button type="button" class="oa-close-btn" data-oa-close aria-label="닫기">×</button>
+      </div>
+      <div class="oa-modal-body" id="apAirDepartureGroups"></div>
+    </div>
+  </div>
+
+  <!-- 도착지 모달 -->
+  <div class="oa-modal" id="apAirArrivalPanel" hidden>
+    <div class="oa-modal-panel oa-modal-panel--wide">
+      <div class="oa-modal-head">
+        <h3>도착지 선택</h3>
+        <button type="button" class="oa-close-btn" data-oa-close aria-label="닫기">×</button>
+      </div>
+      <div class="oa-modal-body oa-region-layout">
+        <aside class="oa-region-tabs" id="apAirArrivalRegionTabs"></aside>
+        <section class="oa-region-main">
+          <h4 class="oa-region-title" id="apAirArrivalRegionTitle">도착지</h4>
+          <ul class="oa-airport-list" id="apAirArrivalAirportList"></ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      var root = document.querySelector('.ap-form-air--fragment');
+      if (!root || root.dataset.apAirHeroBound === '1') return;
+      root.dataset.apAirHeroBound = '1';
+
+      var state = { tripType: 'one_way' };
+
+      var departDateInput = document.getElementById('apAirDepartDate');
+      var returnDateInput = document.getElementById('apAirReturnDate');
+      var returnField = document.getElementById('apAirReturnField');
+      var dateGrid = document.getElementById('apAirRow1');
+      var roundTripBtn = document.getElementById('apAirRoundTripBtn');
+      var oneWayBtn = document.getElementById('apAirOneWayBtn');
+      var searchBtn = document.getElementById('apAirSearchBtn');
+      var departureInput = document.getElementById('apAirDeparture');
+      var arrivalInput = document.getElementById('apAirArrival');
+      var adultInput = document.getElementById('apAirAdult');
+      var childInput = document.getElementById('apAirChild');
+      var infantInput = document.getElementById('apAirInfant');
+
+      function todayString() {
+        var d = new Date();
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var dd = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + dd;
+      }
+
+      function setDefaultDates() {
+        var today = todayString();
+        if (!departDateInput.value) departDateInput.value = today;
+        departDateInput.min = today;
+        if (returnDateInput) returnDateInput.min = today;
+      }
+
+      function syncReturnMinDate() {
+        if (!returnDateInput) return;
+        var minDate = departDateInput.value || todayString();
+        returnDateInput.min = minDate;
+        if (returnDateInput.value && returnDateInput.value < minDate) returnDateInput.value = '';
+      }
+
+      function updateTripTypeUI() {
+        var isRound = state.tripType === 'round_trip';
+        roundTripBtn.classList.toggle('is-active', isRound);
+        oneWayBtn.classList.toggle('is-active', !isRound);
+        if (returnField) returnField.hidden = !isRound;
+        if (dateGrid) dateGrid.classList.toggle('is-one-way', !isRound);
+        if (!isRound && returnDateInput) returnDateInput.value = '';
+      }
+
+      roundTripBtn.addEventListener('click', function() { state.tripType = 'round_trip'; updateTripTypeUI(); });
+      oneWayBtn.addEventListener('click', function() { state.tripType = 'one_way'; updateTripTypeUI(); });
+      departDateInput.addEventListener('change', syncReturnMinDate);
+
+      setDefaultDates();
+      updateTripTypeUI();
+      syncReturnMinDate();
+
+      function initPicker() {
+        if (!window.APAirportPicker) { setTimeout(initPicker, 50); return; }
+        window.APAirportPicker.init({
+          departureTrigger: document.getElementById('apAirDepartureTrigger'),
+          departurePanel: document.getElementById('apAirDeparturePanel'),
+          departureLabel: document.getElementById('apAirDepartureLabel'),
+          departureInput: departureInput,
+          arrivalTrigger: document.getElementById('apAirArrivalTrigger'),
+          arrivalPanel: document.getElementById('apAirArrivalPanel'),
+          arrivalLabel: document.getElementById('apAirArrivalLabel'),
+          arrivalInput: arrivalInput,
+          groupsEl: document.getElementById('apAirDepartureGroups'),
+          regionTabsEl: document.getElementById('apAirArrivalRegionTabs'),
+          regionTitleEl: document.getElementById('apAirArrivalRegionTitle'),
+          airportListEl: document.getElementById('apAirArrivalAirportList')
+        });
+      }
+      initPicker();
+
+      searchBtn.addEventListener('click', function() {
+        var dep = departureInput.value;
+        var arr = arrivalInput.value;
+        if (!dep) { alert('출발지를 선택해주세요.'); return; }
+        if (!arr) { alert('도착지를 선택해주세요.'); return; }
+        if (dep === arr) { alert('출발지와 도착지는 같을 수 없습니다.'); return; }
+        if (!departDateInput.value) { alert('가는 날을 선택해주세요.'); return; }
+        if (state.tripType === 'round_trip') {
+          if (!returnDateInput || !returnDateInput.value) { alert('오는 날을 선택해주세요.'); return; }
+          if (returnDateInput.value < departDateInput.value) { alert('오는 날은 가는 날보다 빠를 수 없습니다.'); return; }
+        }
+        var adult = adultInput.value || '1';
+        var child = childInput.value || '0';
+        var infant = infantInput.value || '0';
+        var url = '/user/results?tripType=' + encodeURIComponent(state.tripType)
+                + '&departure=' + encodeURIComponent(dep)
+                + '&arrival=' + encodeURIComponent(arr)
+                + '&departDate=' + encodeURIComponent(departDateInput.value)
+                + '&adult=' + encodeURIComponent(adult)
+                + '&child=' + encodeURIComponent(child)
+                + '&infant=' + encodeURIComponent(infant);
+        if (state.tripType === 'round_trip' && returnDateInput.value) {
+          url += '&returnDate=' + encodeURIComponent(returnDateInput.value);
+        }
+        window.location.href = url;
+      });
+    })();
+  </script>
+</div>
+
+
+<!-- ================================================================== -->
+<!-- 항공 2차 검색창 (결과 페이지 top_with_search 용)                     -->
+<!-- 1줄 compact. hero와 완전히 동일 로직. URL에서 값 프리필              -->
+<!-- ================================================================== -->
+<div th:fragment="subsearch" class="ap-subsearch-fragwrap">
+  <div class="ap-subsearch-form ap-subsearch-form--air" data-tab="air">
+    <div class="ap-subsearch-field ap-subsearch-field--trip">
+      <div class="oa-trip-tabs oa-trip-tabs--sub">
+        <button type="button" class="oa-trip-tab" id="apSubAirRoundTripBtn">왕복</button>
+        <button type="button" class="oa-trip-tab is-active" id="apSubAirOneWayBtn">편도</button>
+      </div>
+    </div>
+    <div class="ap-subsearch-field">
+      <label class="ap-subsearch-label">출발</label>
+      <button type="button" class="oa-trigger oa-trigger--sub" id="apSubAirDepartureTrigger">
+        <span id="apSubAirDepartureLabel">출발지</span>
+      </button>
+      <input type="hidden" id="apSubAirDeparture" />
+    </div>
+    <div class="ap-subsearch-field">
+      <label class="ap-subsearch-label">도착</label>
+      <button type="button" class="oa-trigger oa-trigger--sub" id="apSubAirArrivalTrigger" disabled>
+        <span id="apSubAirArrivalLabel">먼저 출발지 선택</span>
+      </button>
+      <input type="hidden" id="apSubAirArrival" />
+    </div>
+    <div class="ap-subsearch-field">
+      <label class="ap-subsearch-label" for="apSubAirDepartDate">가는 날</label>
+      <input type="date" id="apSubAirDepartDate" class="ap-subsearch-input" />
+    </div>
+    <div class="ap-subsearch-field" id="apSubAirReturnField" hidden>
+      <label class="ap-subsearch-label" for="apSubAirReturnDate">오는 날</label>
+      <input type="date" id="apSubAirReturnDate" class="ap-subsearch-input" />
+    </div>
+    <div class="ap-subsearch-field ap-subsearch-field--narrow">
+      <label class="ap-subsearch-label" for="apSubAirAdult">성인</label>
+      <input type="number" id="apSubAirAdult" class="ap-subsearch-input" value="1" min="1" max="9" />
+    </div>
+    <div class="ap-subsearch-field ap-subsearch-field--narrow">
+      <label class="ap-subsearch-label" for="apSubAirChild">소아</label>
+      <input type="number" id="apSubAirChild" class="ap-subsearch-input" value="0" min="0" max="9" />
+    </div>
+    <div class="ap-subsearch-field ap-subsearch-field--narrow">
+      <label class="ap-subsearch-label" for="apSubAirInfant">유아</label>
+      <input type="number" id="apSubAirInfant" class="ap-subsearch-input" value="0" min="0" max="9" />
+    </div>
+    <button type="button" class="ap-subsearch-btn" id="apSubAirSearchBtn">검색</button>
+  </div>
+
+  <!-- 출발지/도착지 모달 (init 시 body로 이동) -->
+  <div class="oa-modal" id="apSubAirDeparturePanel" hidden>
+    <div class="oa-modal-panel">
+      <div class="oa-modal-head">
+        <h3>출발지 선택</h3>
+        <button type="button" class="oa-close-btn" data-oa-close aria-label="닫기">×</button>
+      </div>
+      <div class="oa-modal-body" id="apSubAirDepartureGroups"></div>
+    </div>
+  </div>
+  <div class="oa-modal" id="apSubAirArrivalPanel" hidden>
+    <div class="oa-modal-panel oa-modal-panel--wide">
+      <div class="oa-modal-head">
+        <h3>도착지 선택</h3>
+        <button type="button" class="oa-close-btn" data-oa-close aria-label="닫기">×</button>
+      </div>
+      <div class="oa-modal-body oa-region-layout">
+        <aside class="oa-region-tabs" id="apSubAirArrivalRegionTabs"></aside>
+        <section class="oa-region-main">
+          <h4 class="oa-region-title" id="apSubAirArrivalRegionTitle">도착지</h4>
+          <ul class="oa-airport-list" id="apSubAirArrivalAirportList"></ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      var root = document.querySelector('.ap-subsearch-form--air');
+      if (!root || root.dataset.apAirSubBound === '1') return;
+      root.dataset.apAirSubBound = '1';
+
+      var state = { tripType: 'one_way' };
+
+      var departDateInput = document.getElementById('apSubAirDepartDate');
+      var returnDateInput = document.getElementById('apSubAirReturnDate');
+      var returnField = document.getElementById('apSubAirReturnField');
+      var roundTripBtn = document.getElementById('apSubAirRoundTripBtn');
+      var oneWayBtn = document.getElementById('apSubAirOneWayBtn');
+      var searchBtn = document.getElementById('apSubAirSearchBtn');
+      var departureInput = document.getElementById('apSubAirDeparture');
+      var arrivalInput = document.getElementById('apSubAirArrival');
+      var adultInput = document.getElementById('apSubAirAdult');
+      var childInput = document.getElementById('apSubAirChild');
+      var infantInput = document.getElementById('apSubAirInfant');
+
+      // URL 프리필
+      try {
+        var q = new URLSearchParams(window.location.search);
+        function setVal(el, key) { var v = q.get(key); if (el && v != null && v !== '') el.value = v; }
+        setVal(departureInput, 'departure');
+        setVal(arrivalInput, 'arrival');
+        setVal(departDateInput, 'departDate');
+        setVal(returnDateInput, 'returnDate');
+        setVal(adultInput, 'adult');
+        setVal(childInput, 'child');
+        setVal(infantInput, 'infant');
+        var tt = q.get('tripType');
+        if (tt) state.tripType = tt;
+      } catch (e) { /* noop */ }
+
+      function todayString() {
+        var d = new Date();
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var dd = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + dd;
+      }
+
+      function syncReturnMinDate() {
+        if (!returnDateInput) return;
+        var minDate = departDateInput.value || todayString();
+        returnDateInput.min = minDate;
+      }
+
+      function updateTripTypeUI() {
+        var isRound = state.tripType === 'round_trip';
+        roundTripBtn.classList.toggle('is-active', isRound);
+        oneWayBtn.classList.toggle('is-active', !isRound);
+        if (returnField) returnField.hidden = !isRound;
+        if (!isRound && returnDateInput) returnDateInput.value = '';
+      }
+
+      roundTripBtn.addEventListener('click', function() { state.tripType = 'round_trip'; updateTripTypeUI(); });
+      oneWayBtn.addEventListener('click', function() { state.tripType = 'one_way'; updateTripTypeUI(); });
+      departDateInput.addEventListener('change', syncReturnMinDate);
+
+      if (!departDateInput.value) departDateInput.value = todayString();
+      departDateInput.min = todayString();
+      if (returnDateInput) returnDateInput.min = todayString();
+      updateTripTypeUI();
+
+      function initPicker() {
+        if (!window.APAirportPicker) { setTimeout(initPicker, 50); return; }
+        window.APAirportPicker.init({
+          departureTrigger: document.getElementById('apSubAirDepartureTrigger'),
+          departurePanel: document.getElementById('apSubAirDeparturePanel'),
+          departureLabel: document.getElementById('apSubAirDepartureLabel'),
+          departureInput: departureInput,
+          arrivalTrigger: document.getElementById('apSubAirArrivalTrigger'),
+          arrivalPanel: document.getElementById('apSubAirArrivalPanel'),
+          arrivalLabel: document.getElementById('apSubAirArrivalLabel'),
+          arrivalInput: arrivalInput,
+          groupsEl: document.getElementById('apSubAirDepartureGroups'),
+          regionTabsEl: document.getElementById('apSubAirArrivalRegionTabs'),
+          regionTitleEl: document.getElementById('apSubAirArrivalRegionTitle'),
+          airportListEl: document.getElementById('apSubAirArrivalAirportList')
+        });
+        // 도착지 trigger는 URL 프리필로 departure 값이 있으면 활성화
+        if (departureInput.value) {
+          var arrTrigger = document.getElementById('apSubAirArrivalTrigger');
+          if (arrTrigger) arrTrigger.disabled = false;
+        }
+      }
+      initPicker();
+
+      searchBtn.addEventListener('click', function() {
+        var dep = departureInput.value;
+        var arr = arrivalInput.value;
+        if (!dep) { alert('출발지를 선택해주세요.'); return; }
+        if (!arr) { alert('도착지를 선택해주세요.'); return; }
+        if (dep === arr) { alert('출발지와 도착지는 같을 수 없습니다.'); return; }
+        if (!departDateInput.value) { alert('가는 날을 선택해주세요.'); return; }
+        if (state.tripType === 'round_trip') {
+          if (!returnDateInput || !returnDateInput.value) { alert('오는 날을 선택해주세요.'); return; }
+          if (returnDateInput.value < departDateInput.value) { alert('오는 날은 가는 날보다 빠를 수 없습니다.'); return; }
+        }
+        var adult = adultInput.value || '1';
+        var child = childInput.value || '0';
+        var infant = infantInput.value || '0';
+        var url = '/user/results?tripType=' + encodeURIComponent(state.tripType)
+                + '&departure=' + encodeURIComponent(dep)
+                + '&arrival=' + encodeURIComponent(arr)
+                + '&departDate=' + encodeURIComponent(departDateInput.value)
+                + '&adult=' + encodeURIComponent(adult)
+                + '&child=' + encodeURIComponent(child)
+                + '&infant=' + encodeURIComponent(infant);
+        if (state.tripType === 'round_trip' && returnDateInput.value) {
+          url += '&returnDate=' + encodeURIComponent(returnDateInput.value);
+        }
+        window.location.href = url;
+      });
+    })();
+  </script>
+</div>
+
+</body>
+</html>

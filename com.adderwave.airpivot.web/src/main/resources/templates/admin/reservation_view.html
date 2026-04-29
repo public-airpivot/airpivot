@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>예약 상세내역 — 에어피벗 관리자</title>
+    <link rel="stylesheet" href="./css/index.css" />
+    <link rel="stylesheet" href="./css/reservation_view.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <h1>에어피벗 관리자</h1>
+          <p>예약 상세내역</p>
+        </div>
+        <nav>
+          <ul class="menu">
+            <li><a href="./index.html">대시보드</a></li>
+            <li class="menu-item-expandable">
+              <details class="menu-details">
+                <summary class="menu-summary">회원관리</summary>
+                <ul class="menu-submenu">
+                  <li><a href="./member.html">정규회원</a></li>
+                  <li><a href="./member_dormant.html">휴면회원</a></li>
+                </ul>
+              </details>
+            </li>
+            <li class="menu-item-expandable">
+              <details class="menu-details" open>
+                <summary class="menu-summary">상품관리</summary>
+                <ul class="menu-submenu">
+                  <li><a href="./product.html" class="is-active">상품리스트</a></li>
+                  <li><a href="./product_category.html">카테고리 리스트</a></li>
+                </ul>
+              </details>
+            </li>
+            <li>예약관리0</li>
+            <li>1:1문의관리0</li>
+            <li>견적관리</li>
+            <li>홈페이지관리0</li>
+            <li>알림관리</li>
+            <li>항공관리0</li>
+            <li>공휴일관리</li>
+            <li>설정관리0</li>
+            <li>공지사항관리0</li>
+          </ul>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <h2>예약 상세내역</h2>
+          <div class="admin-session">
+            <div class="admin-meta">
+              <strong>관리자</strong>
+              <span>admin@airpivot.com</span>
+            </div>
+            <button type="button" class="logout-btn">로그아웃</button>
+          </div>
+        </header>
+        <p class="pn-page-title">고객 예약상품에 대한 내역을 확인할 수 있습니다.</p>
+
+        <section class="rsvv-shell" aria-label="예약 상세내역">
+          <h3 class="rsvv-title">예약 상세내역</h3>
+
+          <table class="rsvv-meta">
+            <tbody>
+              <tr>
+                <th scope="row">상태</th>
+                <td>
+                  <select class="rsvv-select" aria-label="예약 상태">
+                    <option selected>예약중</option>
+                    <option>결제대기</option>
+                    <option>확정</option>
+                    <option>취소완료</option>
+                  </select>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">예약일</th>
+                <td>2026-04-02</td>
+              </tr>
+              <tr>
+                <th scope="row">예약번호</th>
+                <td>260402-XNMV-2988</td>
+              </tr>
+              <tr>
+                <th scope="row">예약자</th>
+                <td>
+                  홍길동 <span class="rsvv-user-chip" aria-label="회원 구분">user</span>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">휴대전화</th>
+                <td>
+                  <div class="rsvv-phone">
+                    <select class="rsvv-select rsvv-select--phone" aria-label="국가 번호">
+                      <option selected>대한민국 +82</option>
+                      <option>일본 +81</option>
+                      <option>미국 +1</option>
+                    </select>
+                    <input class="rsvv-input" type="tel" value="010-4241-0064" aria-label="휴대전화" />
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">이메일</th>
+                <td>
+                  <input class="rsvv-input" type="email" value="hong@gmail.com" aria-label="이메일" />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="rsvv-product">
+            <div class="rsvv-thumb" aria-hidden="true">
+              <img src="https://picsum.photos/seed/golf11/120/120" alt="" width="120" height="120" loading="lazy" />
+            </div>
+            <div class="rsvv-product-main">
+              <p class="rsvv-product-name">라헨느CC</p>
+              <p class="rsvv-product-sub">2026-04-16(목)<br />18홀 : 1인</p>
+              <p class="rsvv-product-price">120,000원</p>
+            </div>
+          </div>
+
+          <section class="rsvv-pay" aria-label="결제 정보">
+            <div class="rsvv-pay-row">
+              <span class="rsvv-pay-label">총금액</span>
+              <input class="rsvv-pay-input rsvv-pay-input--total" type="text" value="120,000" aria-label="총금액" />
+            </div>
+
+            <div class="rsvv-pay-row rsvv-pay-row--pay">
+              <span class="rsvv-pay-label">결제</span>
+              <div class="rsvv-pay-list" id="rsvvPayList">
+                <div class="rsvv-pay-entry">
+                  <div class="rsvv-pay-mid">
+                    <input class="rsvv-pay-date" type="date" value="2026-04-02" aria-label="결제일" />
+                    <select class="rsvv-pay-select" aria-label="결제 구분">
+                      <option selected>입금</option>
+                      <option>출금</option>
+                    </select>
+                    <input class="rsvv-pay-input" type="text" value="120,000" aria-label="결제금액" />
+                    <span class="rsvv-pay-method">카드결제</span>
+                    <button type="button" class="rsvv-pay-cancel" aria-label="결제취소" id="rsvvPayCancel">결제취소</button>
+                  </div>
+                </div>
+              </div>
+              <div class="rsvv-pay-actions">
+                <button type="button" class="rsvv-btn rsvv-btn--outline">직접입력</button>
+                <button type="button" class="rsvv-btn rsvv-btn--primary" id="rsvvCardPayOpen">카드결제</button>
+              </div>
+            </div>
+
+            <div class="rsvv-pay-row">
+              <span class="rsvv-pay-label">잔금</span>
+              <span class="rsvv-balance">0</span>
+            </div>
+          </section>
+
+          <section class="rsvv-memo" aria-label="관리자 메모">
+            <div class="rsvv-memo-head">
+              <h4 class="rsvv-memo-title">관리자 메모</h4>
+              <p class="rsvv-memo-desc">내부 관리용 메모입니다. 고객에게 노출되지 않습니다.</p>
+            </div>
+            <textarea
+              class="rsvv-textarea"
+              name="admin_memo"
+              rows="4"
+              placeholder="예) 결제 확인 완료 / 고객 요청사항: 좌석 지정 문의"
+            ></textarea>
+          </section>
+
+          <div class="rsvv-footer">
+            <button type="button" class="rsvv-btn rsvv-btn--danger">삭제</button>
+            <div class="rsvv-footer-right">
+              <button type="button" class="rsvv-btn rsvv-btn--primary">저장</button>
+              <a href="./reservation.html" class="rsvv-btn rsvv-btn--gray">취소</a>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="rsvv-modal" id="rsvvCardModal" hidden aria-hidden="true">
+      <div class="rsvv-modal__backdrop" data-close="true"></div>
+      <div class="rsvv-modal__dialog" role="dialog" aria-modal="true" aria-label="카드결제">
+        <div class="rsvv-modal__head">
+          <div class="rsvv-modal__title">
+            <span class="rsvv-modal__title-ico" aria-hidden="true">💳</span>
+            수기결제
+          </div>
+          <button type="button" class="rsvv-modal__close" aria-label="닫기" data-close="true">×</button>
+        </div>
+
+        <div class="rsvv-modal__body">
+          <div class="rsvv-modal__grid">
+            <label class="rsvv-modal__row">
+              <span class="rsvv-modal__label">금액</span>
+              <input class="rsvv-modal__input" type="text" inputmode="numeric" placeholder="" />
+            </label>
+            <div class="rsvv-modal__row">
+              <span class="rsvv-modal__label">카드번호</span>
+              <div class="rsvv-modal__card">
+                <input class="rsvv-modal__input" type="text" inputmode="numeric" maxlength="4" />
+                <input class="rsvv-modal__input" type="text" inputmode="numeric" maxlength="4" />
+                <input class="rsvv-modal__input" type="text" inputmode="numeric" maxlength="4" />
+                <input class="rsvv-modal__input" type="text" inputmode="numeric" maxlength="4" />
+              </div>
+            </div>
+            <div class="rsvv-modal__row">
+              <span class="rsvv-modal__label">유효기간</span>
+              <div class="rsvv-modal__expiry">
+                <select class="rsvv-modal__select" aria-label="유효기간 월">
+                  <option selected>월</option>
+                  <option>01</option>
+                  <option>02</option>
+                  <option>03</option>
+                  <option>04</option>
+                  <option>05</option>
+                  <option>06</option>
+                  <option>07</option>
+                  <option>08</option>
+                  <option>09</option>
+                  <option>10</option>
+                  <option>11</option>
+                  <option>12</option>
+                </select>
+                <select class="rsvv-modal__select" aria-label="유효기간 년">
+                  <option selected>년</option>
+                  <option>2026</option>
+                  <option>2027</option>
+                  <option>2028</option>
+                  <option>2029</option>
+                  <option>2030</option>
+                </select>
+              </div>
+            </div>
+            <label class="rsvv-modal__row">
+              <span class="rsvv-modal__label">할부</span>
+              <select class="rsvv-modal__select" aria-label="할부">
+                <option selected>일시불</option>
+                <option>2개월</option>
+                <option>3개월</option>
+                <option>6개월</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="rsvv-modal__foot">
+          <button type="button" class="rsvv-btn rsvv-btn--danger" id="rsvvCardPaySubmit">결제하기</button>
+          <button type="button" class="rsvv-btn rsvv-btn--gray" data-close="true">취소</button>
+        </div>
+      </div>
+    </div>
+    <script src="./js/reservation_view.js" defer></script>
+  </body>
+</html>

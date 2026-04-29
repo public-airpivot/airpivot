@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>추천숙소 테마별 설정 — AirPivot 관리자</title>
+  <link rel="stylesheet" href="/admin/css/index.css" />
+  <link rel="stylesheet" href="/admin/css/hotel.css?v=20260416" />
+  <style>
+    .hsi-layout { display: flex; gap: 20px; margin-top: 16px; }
+    .hsi-panel { flex: 1; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; background: #fff; min-height: 400px; }
+    .hsi-panel h4 { margin: 0 0 12px; font-size: 15px; font-weight: 800; }
+    .hsi-list { max-height: 500px; overflow-y: auto; }
+    .hsi-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
+    .hsi-item:hover { background: #f8fafc; }
+    .hsi-item img { width: 48px; height: 36px; object-fit: cover; border-radius: 6px; }
+    .hsi-item-info { flex: 1; min-width: 0; }
+    .hsi-item-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hsi-item-sub { font-size: 11px; color: #64748b; }
+    .hsi-item-btn { flex-shrink: 0; }
+    .hsi-search { width: 100%; height: 34px; padding: 0 10px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; margin-bottom: 10px; box-sizing: border-box; }
+    .hsi-order { width: 24px; text-align: center; font-weight: 800; color: #64748b; }
+    .hsi-filter-row { display: flex; flex-wrap: wrap; gap: 4px; }
+    .hsi-region-tab { padding: 4px 10px; border-radius: 6px; border: 1px solid #e2e8f0; background: #fff; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; color: #64748b; }
+    .hsi-region-tab:hover { border-color: #2563eb; color: #2563eb; }
+    .hsi-region-tab.active { background: #1e293b; border-color: #1e293b; color: #fff; }
+    .hsi-country-btn { padding: 3px 8px; border-radius: 6px; border: 1px solid #e2e8f0; background: #fff; font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit; color: #334155; }
+    .hsi-country-btn:hover { border-color: #2563eb; color: #2563eb; }
+    .hsi-country-btn.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .hsi-city-btn { padding: 3px 8px; border-radius: 6px; border: 1px solid #e2e8f0; background: #f8fafc; font-size: 11px; font-weight: 600; cursor: pointer; font-family: inherit; color: #64748b; }
+    .hsi-city-btn:hover { border-color: #10b981; color: #10b981; }
+    .hsi-city-btn.active { background: #10b981; border-color: #10b981; color: #fff; }
+    .hsi-filter-select { height: 28px; padding: 0 6px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 12px; font-family: inherit; cursor: pointer; }
+    @media (max-width: 768px) { .hsi-layout { flex-direction: column; } }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+    <main class="main">
+      <header th:replace="~{admin/fragments :: topbar}"></header>
+
+      <section class="pn-section">
+        <h3 class="pn-section-title">추천숙소 테마별 설정</h3>
+        <p style="color:#64748b; font-size:13px; margin:8px 0 16px;">각 테마에 노출할 숙소를 선택하고 테마별 진열 순서를 관리합니다.</p>
+
+        <div style="margin-bottom:16px;">
+          <label style="font-size:13px;font-weight:800;color:#64748b;">테마 선택
+            <select id="sectionSelect" style="height:36px;padding:0 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;margin-left:8px;" onchange="loadItems()">
+              <option value="">테마를 선택하세요</option>
+            </select>
+          </label>
+          <button class="htl-btn htl-btn--primary htl-btn--sm" onclick="saveItems()" style="margin-left:12px;">저장</button>
+        </div>
+
+        <div class="hsi-layout">
+          <div class="hsi-panel">
+            <h4>전체 호텔 <span id="filteredCount" style="font-size:12px;color:#64748b;font-weight:400;"></span></h4>
+
+            <!-- 대권역 탭 -->
+            <div class="hsi-filter-row" id="regionTabs" style="margin-bottom:8px;"></div>
+
+            <!-- 국가 버튼 -->
+            <div class="hsi-filter-row" id="countryBtns" style="margin-bottom:6px;"></div>
+
+            <!-- 도시 버튼 -->
+            <div class="hsi-filter-row" id="cityBtns" style="margin-bottom:8px;"></div>
+
+            <!-- 세부 필터 -->
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+              <select class="hsi-filter-select" id="filterStar" onchange="filterHotels()">
+                <option value="">성급 전체</option>
+                <option value="5">5성급</option>
+                <option value="4">4성급</option>
+                <option value="3">3성급</option>
+                <option value="2">2성급 이하</option>
+              </select>
+              <select class="hsi-filter-select" id="filterType" onchange="filterHotels()">
+                <option value="">유형 전체</option>
+                <option value="호텔">호텔</option>
+                <option value="리조트">리조트</option>
+                <option value="아파트먼트">아파트먼트</option>
+                <option value="부티크">부티크</option>
+                <option value="게스트하우스">게스트하우스</option>
+              </select>
+              <select class="hsi-filter-select" id="filterBreakfast" onchange="filterHotels()">
+                <option value="">조식 전체</option>
+                <option value="yes">조식 포함</option>
+                <option value="no">조식 미포함</option>
+              </select>
+              <select class="hsi-filter-select" id="filterActive" onchange="filterHotels()">
+                <option value="">노출 전체</option>
+                <option value="yes">표시</option>
+                <option value="no">숨김</option>
+              </select>
+            </div>
+
+            <!-- 검색 + 정렬 -->
+            <div style="display:flex;gap:4px;margin-bottom:8px;">
+              <select class="hsi-filter-select" id="searchField" style="min-width:80px;" onchange="filterHotels()">
+                <option value="all">전체</option>
+                <option value="name">호텔명</option>
+                <option value="code">호텔코드</option>
+                <option value="chain">체인명</option>
+                <option value="address">주소</option>
+              </select>
+              <input type="text" class="hsi-search" id="hotelSearch" placeholder="검색어 입력..." oninput="filterHotels()" style="margin-bottom:0;flex:1;" />
+              <select class="hsi-filter-select" id="sortOrder" style="min-width:100px;" onchange="filterHotels()">
+                <option value="">정렬</option>
+                <option value="salePrice_asc">판매가 낮은순</option>
+                <option value="salePrice_desc">판매가 높은순</option>
+                <option value="costPrice_asc">원가 낮은순</option>
+                <option value="costPrice_desc">원가 높은순</option>
+                <option value="nameKo_asc">호텔명 ▲</option>
+                <option value="nameKo_desc">호텔명 ▼</option>
+                <option value="starRating_asc">성급 ▲</option>
+                <option value="starRating_desc">성급 ▼</option>
+                <option value="hotelCode_asc">호텔코드 ▲</option>
+                <option value="hotelCode_desc">호텔코드 ▼</option>
+                <option value="countryCode_asc">국가 ▲</option>
+                <option value="countryCode_desc">국가 ▼</option>
+                <option value="createdAt_asc">등록일순</option>
+                <option value="createdAt_desc">등록일 역순</option>
+                <option value="updatedAt_desc">최근 수정순</option>
+              </select>
+            </div>
+            <div class="hsi-list" id="allHotels">로딩 중...</div>
+          </div>
+          <div class="hsi-panel" style="background:#fffbeb;">
+            <h4>선택된 호텔 <span id="selectedCount">(0)</span></h4>
+            <div class="hsi-list" id="selectedHotels">
+              <p style="color:#94a3b8;font-size:13px;text-align:center;margin-top:40px;">섹션을 선택하세요</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const API = '/api/hotel';
+    let allHotelData = [];
+    let selectedCodes = [];
+    let regionsData = [];
+    let currentRegion = '';
+    let currentCountry = '';
+    let currentCity = '';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadSections();
+      await loadRegions();
+      await loadAllHotels();
+    });
+
+    async function loadRegions() {
+      const res = await fetch(API + '/admin/regions');
+      const data = await res.json();
+      regionsData = data.regions || [];
+      renderRegionTabs();
+    }
+
+    function renderRegionTabs() {
+      const el = document.getElementById('regionTabs');
+      let html = '<button class="hsi-region-tab active" onclick="selectRegion(this,\'\')">전체</button>';
+      regionsData.forEach(r => {
+        html += '<button class="hsi-region-tab" onclick="selectRegion(this,\'' + r.name + '\')">' + r.name + ' (' + r.totalHotels + ')</button>';
+      });
+      el.innerHTML = html;
+      renderCountryBtns();
+    }
+
+    function selectRegion(btn, region) {
+      document.querySelectorAll('.hsi-region-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentRegion = region;
+      currentCountry = '';
+      currentCity = '';
+      renderCountryBtns();
+      renderCityBtns();
+      filterHotels();
+    }
+
+    function renderCountryBtns() {
+      const el = document.getElementById('countryBtns');
+      let countries = [];
+      if (currentRegion) {
+        const r = regionsData.find(r => r.name === currentRegion);
+        if (r) countries = r.countries;
+      } else {
+        regionsData.forEach(r => countries = countries.concat(r.countries));
+      }
+      let html = '<button class="hsi-country-btn active" onclick="selectCountry(this,\'\')">전체</button>';
+      countries.forEach(c => {
+        html += '<button class="hsi-country-btn" onclick="selectCountry(this,\'' + c.code + '\')">' + c.nameKo + '(' + c.hotelCount + ')</button>';
+      });
+      el.innerHTML = html;
+    }
+
+    function selectCountry(btn, code) {
+      document.querySelectorAll('.hsi-country-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentCountry = code;
+      currentCity = '';
+      renderCityBtns();
+      filterHotels();
+    }
+
+    function renderCityBtns() {
+      const el = document.getElementById('cityBtns');
+      if (!currentCountry) { el.innerHTML = ''; return; }
+
+      // 해당 국가의 도시 목록을 호텔 데이터에서 추출
+      const cities = {};
+      allHotelData.forEach(h => {
+        if (h.countryCode === currentCountry && h.destinationCode && h.destinationName) {
+          if (!cities[h.destinationCode]) cities[h.destinationCode] = { name: h.destinationName, count: 0 };
+          cities[h.destinationCode].count++;
+        }
+      });
+
+      let html = '<button class="hsi-city-btn active" onclick="selectCity(this,\'\')">전체</button>';
+      Object.entries(cities).forEach(([code, info]) => {
+        html += '<button class="hsi-city-btn" onclick="selectCity(this,\'' + code + '\')">' + info.name + '(' + info.count + ')</button>';
+      });
+      el.innerHTML = html;
+    }
+
+    function selectCity(btn, code) {
+      document.querySelectorAll('.hsi-city-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentCity = code;
+      filterHotels();
+    }
+
+    async function loadSections() {
+      const res = await fetch(API + '/admin/display/sections');
+      const sections = await res.json();
+      const sel = document.getElementById('sectionSelect');
+      sections.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.sectionId;
+        opt.textContent = s.title;
+        sel.appendChild(opt);
+      });
+    }
+
+    async function loadAllHotels() {
+      const res = await fetch(API + '/admin/list?page=0&size=9999');
+      const data = await res.json();
+      allHotelData = data.content || [];
+      renderAllHotels();
+    }
+
+    async function loadItems() {
+      const sectionId = document.getElementById('sectionSelect').value;
+      if (!sectionId) { selectedCodes = []; renderSelected(); return; }
+      const res = await fetch(API + '/admin/display/sections/' + sectionId + '/items');
+      const items = await res.json();
+      selectedCodes = items.map(i => i.hotelCode);
+      renderSelected();
+      renderAllHotels();
+    }
+
+    function filterHotels() { renderAllHotels(); }
+
+    function renderAllHotels() {
+      const search = document.getElementById('hotelSearch').value.toLowerCase();
+      const filterStar = document.getElementById('filterStar').value;
+      const filterType = document.getElementById('filterType').value;
+      const filterBreakfast = document.getElementById('filterBreakfast').value;
+      const filterActive = document.getElementById('filterActive').value;
+      const el = document.getElementById('allHotels');
+
+      // 국가→대권역 매핑
+      let allowedCountries = null;
+      if (currentRegion) {
+        const r = regionsData.find(r => r.name === currentRegion);
+        if (r) allowedCountries = r.countries.map(c => c.code);
+      }
+
+      const filtered = allHotelData.filter(h => {
+        if (selectedCodes.includes(h.hotelCode)) return false;
+        if (currentCountry && h.countryCode !== currentCountry) return false;
+        if (allowedCountries && !currentCountry && !allowedCountries.includes(h.countryCode)) return false;
+        if (currentCity && h.destinationCode !== currentCity) return false;
+        if (filterStar) {
+          if (filterStar === '2') { if ((h.starRating || 0) > 2) return false; }
+          else { if (h.starRating !== parseInt(filterStar)) return false; }
+        }
+        if (filterType && h.accommodationTag !== filterType) return false;
+        if (filterBreakfast === 'yes' && !h.hasBreakfast) return false;
+        if (filterBreakfast === 'no' && h.hasBreakfast) return false;
+        if (filterActive === 'yes' && !h.isActive) return false;
+        if (filterActive === 'no' && h.isActive) return false;
+        if (search) {
+          const sf = document.getElementById('searchField').value;
+          if (sf === 'name' && !(h.nameEn || '').toLowerCase().includes(search) && !(h.nameKo || '').includes(search)) return false;
+          else if (sf === 'code' && !String(h.hotelCode).includes(search)) return false;
+          else if (sf === 'chain' && !(h.chainName || '').toLowerCase().includes(search)) return false;
+          else if (sf === 'address' && !(h.address || '').toLowerCase().includes(search)) return false;
+          else if (sf === 'all' && !(h.nameEn || '').toLowerCase().includes(search) && !(h.nameKo || '').includes(search) && !String(h.hotelCode).includes(search) && !(h.chainName || '').toLowerCase().includes(search) && !(h.address || '').toLowerCase().includes(search)) return false;
+        }
+        return true;
+      });
+
+      // 정렬 적용
+      const sortVal = document.getElementById('sortOrder').value;
+      if (sortVal) {
+        const [sKey, sDir] = sortVal.split('_');
+        filtered.sort(function(a, b) {
+          let va = a[sKey], vb = b[sKey];
+          if (va == null) va = '';
+          if (vb == null) vb = '';
+          if (typeof va === 'number' || !isNaN(parseFloat(va))) {
+            va = parseFloat(va) || 0; vb = parseFloat(vb) || 0;
+          } else {
+            va = String(va).toLowerCase(); vb = String(vb).toLowerCase();
+          }
+          if (va < vb) return sDir === 'asc' ? -1 : 1;
+          if (va > vb) return sDir === 'asc' ? 1 : -1;
+          return 0;
+        });
+      }
+
+      document.getElementById('filteredCount').textContent = '(' + filtered.length + '/' + allHotelData.length + ')';
+
+      if (!filtered.length) { el.innerHTML = '<p style="color:#94a3b8;font-size:13px;text-align:center;">검색 결과 없음</p>'; return; }
+
+      el.innerHTML = filtered.slice(0, 100).map(h => `
+        <div class="hsi-item">
+          ${h.thumbnail ? '<img src="'+h.thumbnail+'" />' : '<div style="width:48px;height:36px;background:#e2e8f0;border-radius:6px;"></div>'}
+          <div class="hsi-item-info">
+            <div class="hsi-item-name">${h.nameKo || h.nameEn}</div>
+            <div class="hsi-item-sub">${h.countryCode || ''} · ${'★'.repeat(h.starRating||0)} · ${h.accommodationTag || '호텔'}</div>
+          </div>
+          <button class="htl-btn htl-btn--sm hsi-item-btn" onclick="addHotel(${h.hotelCode})">추가 →</button>
+        </div>
+      `).join('');
+    }
+
+    function renderSelected() {
+      const el = document.getElementById('selectedHotels');
+      document.getElementById('selectedCount').textContent = '(' + selectedCodes.length + ')';
+      if (!selectedCodes.length) { el.innerHTML = '<p style="color:#94a3b8;font-size:13px;text-align:center;margin-top:40px;">호텔을 추가하세요</p>'; return; }
+
+      el.innerHTML = selectedCodes.map((code, i) => {
+        const h = allHotelData.find(h => h.hotelCode === code);
+        const name = h ? (h.nameKo || h.nameEn) : 'Hotel ' + code;
+        const thumb = h && h.thumbnail ? '<img src="'+h.thumbnail+'" />' : '<div style="width:48px;height:36px;background:#e2e8f0;border-radius:6px;"></div>';
+        return `<div class="hsi-item">
+          <span class="hsi-order">${i+1}</span>
+          ${thumb}
+          <div class="hsi-item-info"><div class="hsi-item-name">${name}</div></div>
+          <button class="htl-btn htl-btn--sm hsi-item-btn" onclick="moveItem(${i},-1)" ${i===0?'disabled':''}>▲</button>
+          <button class="htl-btn htl-btn--sm hsi-item-btn" onclick="moveItem(${i},1)" ${i===selectedCodes.length-1?'disabled':''}>▼</button>
+          <button class="htl-btn htl-btn--sm hsi-item-btn" style="color:#ef4444" onclick="removeHotel(${i})">← 제거</button>
+        </div>`;
+      }).join('');
+    }
+
+    function addHotel(code) {
+      if (!document.getElementById('sectionSelect').value) { alert('섹션을 먼저 선택하세요'); return; }
+      if (!selectedCodes.includes(code)) {
+        selectedCodes.push(code);
+        renderSelected();
+        renderAllHotels();
+      }
+    }
+
+    function removeHotel(idx) {
+      selectedCodes.splice(idx, 1);
+      renderSelected();
+      renderAllHotels();
+    }
+
+    function moveItem(idx, dir) {
+      const newIdx = idx + dir;
+      if (newIdx < 0 || newIdx >= selectedCodes.length) return;
+      [selectedCodes[idx], selectedCodes[newIdx]] = [selectedCodes[newIdx], selectedCodes[idx]];
+      renderSelected();
+    }
+
+    async function saveItems() {
+      const sectionId = document.getElementById('sectionSelect').value;
+      if (!sectionId) { alert('섹션을 선택하세요'); return; }
+      await fetch(API + '/admin/display/sections/' + sectionId + '/items', {
+        method: 'PUT', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ hotelCodes: selectedCodes })
+      });
+      alert('저장 완료 (' + selectedCodes.length + '개 호텔)');
+    }
+  </script>
+</body>
+</html>

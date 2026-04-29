@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <div th:fragment="top_with_search(activeTab)" class="ap-sticky-shell">
+    <!-- 공통 헤더 재사용 -->
+    <div th:replace="~{user/top :: top}"></div>
+    <!-- fixed 헤더 공간 확보 -->
+    <div class="ap-header-spacer" aria-hidden="true"></div>
+
+    <!-- 2차 검색창 (컴팩트). 배경은 data-active-tab 기반 CSS 하드코딩 fallback, DB HERO secondary 있으면 inline style 오버라이드. --hero-darken 은 항상 주입되어 검은 레이어 오버레이 조절. -->
+    <div class="ap-subsearch" id="apSubSearch"
+         th:with="tKey=${activeTab != null ? activeTab : 'hotel'},ht=${heroMap != null ? heroMap.get(tKey) : null},hs=${ht != null ? ht.get('secondary') : null}"
+         th:attr="data-active-tab=${tKey},
+                  style=${hs != null ? hs.get('cssStyle') : null}">
+      <div class="ap-subsearch-inner yb-container">
+
+        <!-- 숙소 컴팩트 재검색 form (booking 예약확인 페이지에서도 동일 form 재사용) -->
+        <form th:if="${activeTab == null or activeTab == 'hotel' or activeTab == 'booking'}"
+              class="ap-subsearch-form" data-tab="hotel" action="/user/hotel/search" method="get">
+          <div class="ap-subsearch-field ap-subsearch-field--grow">
+            <label class="ap-subsearch-label">목적지</label>
+            <div class="ap-dest-wrap">
+              <button type="button" id="apSubHotelDestTrigger" class="ap-dest-trigger" aria-expanded="false" aria-haspopup="listbox">
+                <span id="apSubHotelDestLabel" class="ap-dest-trigger-label is-placeholder">국가/도시 선택</span>
+                <span class="ap-dest-trigger-caret" aria-hidden="true"></span>
+              </button>
+              <div id="apSubHotelDestPanel" class="ap-dest-panel" hidden role="listbox"></div>
+            </div>
+            <input type="hidden" name="countryCode" id="apSubHotelCountryCode" />
+            <input type="hidden" name="destinationCode" id="apSubHotelDestinationCode" />
+          </div>
+          <div class="ap-subsearch-field" data-date-field>
+            <label class="ap-subsearch-label" for="apSubHotelCheckin">체크인</label>
+            <input type="date" id="apSubHotelCheckin" name="checkIn" class="ap-subsearch-input" aria-label="체크인" />
+          </div>
+          <div class="ap-subsearch-field" data-date-field>
+            <label class="ap-subsearch-label" for="apSubHotelCheckout">체크아웃</label>
+            <input type="date" id="apSubHotelCheckout" name="checkOut" class="ap-subsearch-input" aria-label="체크아웃" />
+          </div>
+          <div class="ap-subsearch-field ap-subsearch-field--narrow">
+            <label class="ap-subsearch-label" for="apSubHotelAdults">성인</label>
+            <input type="number" id="apSubHotelAdults" name="adults" class="ap-subsearch-input" value="1" min="1" max="10" aria-label="성인" />
+          </div>
+          <div class="ap-subsearch-field ap-subsearch-field--narrow">
+            <label class="ap-subsearch-label" for="apSubHotelChildren">아동</label>
+            <input type="number" id="apSubHotelChildren" name="children" class="ap-subsearch-input" value="0" min="0" max="10" aria-label="아동" />
+          </div>
+          <button type="submit" class="ap-subsearch-btn">검색</button>
+        </form>
+
+        <!-- 기획상품 컴팩트 재검색 form (2차 검색창 겸 카테고리 간 이동 소메뉴) -->
+        <form th:if="${activeTab == 'package'}"
+              class="ap-subsearch-form ap-subsearch-form--package" data-tab="package" action="/user/package" method="get">
+          <div class="ap-subsearch-field ap-subsearch-field--pkg-region">
+            <span class="ap-subsearch-label">지역별 기획상품 보기</span>
+            <div class="ap-subsearch-chipset" data-chip-group="pkgSubRegion" data-target="apSubPkgRegion" id="apSubPkgRegionChipset">
+              <button type="button" class="ap-filter-chip is-active" data-value="">전체</button>
+              <!-- 지역: /product-regions 동적 렌더 -->
+            </div>
+          </div>
+          <input type="hidden" name="region" id="apSubPkgRegion" value="" />
+          <div class="ap-subsearch-field ap-subsearch-field--pkg-category">
+            <label class="ap-subsearch-label" for="apSubPkgCategory">카테고리</label>
+            <select id="apSubPkgCategory" name="category" class="ap-subsearch-input ap-subsearch-select">
+              <!-- 카테고리: /api/categories 동적 렌더 -->
+            </select>
+          </div>
+          <div class="ap-subsearch-field ap-subsearch-field--pkg-date" data-date-field>
+            <label class="ap-subsearch-label" for="apSubPkgDeparture">출발일</label>
+            <input type="date" id="apSubPkgDeparture" name="departure" class="ap-subsearch-input" aria-label="출발일" />
+          </div>
+          <button type="submit" class="ap-subsearch-btn" id="apSubPkgSubmit">검색</button>
+        </form>
+
+        <!-- 항공 컴팩트 재검색 form (fragments/air_search_forms :: subsearch 로 분리) -->
+        <th:block th:if="${activeTab == 'air'}">
+          <div th:replace="~{user/fragments/air_search_forms :: subsearch}"></div>
+        </th:block>
+
+        <!-- KTX 컴팩트 재검색 form (fragments/ktx_search_forms :: subsearch 로 분리) -->
+        <th:block th:if="${activeTab == 'ktx'}">
+          <div th:replace="~{user/fragments/ktx_search_forms :: subsearch}"></div>
+        </th:block>
+
+      </div>
+    </div>
+
+    <script th:if="${activeTab == null or activeTab == 'hotel' or activeTab == 'booking'}" defer src="/user/js/ap-dest-picker.js?v=1"></script>
+    <script th:if="${activeTab == null or activeTab == 'hotel' or activeTab == 'booking'}" defer src="/user/js/ap-date-range.js?v=2"></script>
+    <script th:if="${activeTab == 'air'}" defer src="/user/js/ap-airport-picker.js?v=1"></script>
+    <script th:if="${activeTab == 'ktx'}" defer src="/user/js/ap-station-picker.js?v=1"></script>
+    <script th:if="${activeTab == null or activeTab == 'hotel' or activeTab == 'booking'}">
+      (function() {
+        // URL query string에서 기존 검색 조건을 꺼내 2차 검색창에 프리필
+        try {
+          var q = new URLSearchParams(window.location.search);
+          var map = {
+            'apSubHotelCheckin': 'checkIn',
+            'apSubHotelCheckout': 'checkOut',
+            'apSubHotelAdults': 'adults',
+            'apSubHotelChildren': 'children',
+            'apSubHotelCountryCode': 'countryCode',
+            'apSubHotelDestinationCode': 'destinationCode'
+          };
+          Object.keys(map).forEach(function(id) {
+            var el = document.getElementById(id);
+            var val = q.get(map[id]);
+            if (el && val != null && val !== '') el.value = val;
+          });
+        } catch (e) { /* noop */ }
+
+        // 체크인/체크아웃 기본값 (URL/프리필이 비어 있을 때만) — 오늘+2일 / 오늘+3일 (1박)
+        try {
+          function fmtDate(d) {
+            var y = d.getFullYear();
+            var m = String(d.getMonth() + 1).padStart(2, '0');
+            var day = String(d.getDate()).padStart(2, '0');
+            return y + '-' + m + '-' + day;
+          }
+          var checkinEl = document.getElementById('apSubHotelCheckin');
+          var checkoutEl = document.getElementById('apSubHotelCheckout');
+          if (checkinEl && !checkinEl.value) {
+            var t = new Date(); t.setDate(t.getDate() + 2);
+            checkinEl.value = fmtDate(t);
+          }
+          if (checkoutEl && !checkoutEl.value) {
+            var c = new Date(); c.setDate(c.getDate() + 3);
+            checkoutEl.value = fmtDate(c);
+          }
+        } catch (e) { /* noop */ }
+
+        (function() {
+          function openDateInput(input) {
+            if (!input || input.disabled || input.readOnly) return;
+            try {
+              if (typeof input.showPicker === 'function') {
+                input.showPicker();
+                return;
+              }
+            } catch (e) {}
+            input.focus({ preventScroll: true });
+          }
+
+          document.querySelectorAll('.ap-subsearch [data-date-field]').forEach(function(field) {
+            var input = field.querySelector('input[type="date"]');
+            if (!input) return;
+
+            field.addEventListener('click', function(e) {
+              if (e.target && e.target.closest('button, select, option, a')) return;
+              openDateInput(input);
+            });
+
+            input.addEventListener('mousedown', function(e) {
+              e.preventDefault();
+              openDateInput(input);
+            });
+
+            var label = field.querySelector('label');
+            if (label) {
+              label.addEventListener('click', function(e) {
+                e.preventDefault();
+                openDateInput(input);
+              });
+            }
+          });
+        })();
+
+        // 체크인/체크아웃 자동 보정 + 유효성 (ap-date-range.js 로드 대기)
+        function initSubDateRange() {
+          if (!window.APDateRange) { setTimeout(initSubDateRange, 50); return; }
+          APDateRange.bind(
+            document.getElementById('apSubHotelCheckin'),
+            document.getElementById('apSubHotelCheckout')
+          );
+        }
+        initSubDateRange();
+
+        // 목적지 드롭다운 초기화 (선택값이 있으면 라벨에 반영)
+        function initSubPicker() {
+          if (!window.APDestPicker) { setTimeout(initSubPicker, 50); return; }
+          var labelEl = document.getElementById('apSubHotelDestLabel');
+          var countryInput = document.getElementById('apSubHotelCountryCode');
+          var destInput = document.getElementById('apSubHotelDestinationCode');
+          APDestPicker.init({
+            trigger: document.getElementById('apSubHotelDestTrigger'),
+            panel: document.getElementById('apSubHotelDestPanel'),
+            labelEl: labelEl,
+            countryInput: countryInput,
+            destInput: destInput
+          });
+
+          // URL에 이미 선택된 목적지가 있으면 라벨에 반영 (옵션 로드 후 한 번 더)
+          if (countryInput.value && destInput.value) {
+            fetch('/api/hotel/search/options').then(function(r) { return r.json(); }).then(function(data) {
+              var regions = data.regions || [];
+              for (var i = 0; i < regions.length; i++) {
+                var cs = regions[i].countries || [];
+                for (var j = 0; j < cs.length; j++) {
+                  if (cs[j].code !== countryInput.value) continue;
+                  var dests = cs[j].destinations || [];
+                  for (var k = 0; k < dests.length; k++) {
+                    if (dests[k].code === destInput.value) {
+                      labelEl.textContent = dests[k].name + ' · ' + cs[j].nameKo;
+                      labelEl.classList.remove('is-placeholder');
+                      return;
+                    }
+                  }
+                }
+              }
+            }).catch(function() {});
+          }
+        }
+        initSubPicker();
+      })();
+    </script>
+
+    <!-- 기획상품 2차 검색창 스크립트 -->
+    <script th:if="${activeTab == 'package'}">
+      (function() {
+        var form = document.querySelector('.ap-subsearch-form--package');
+        var chipset = document.getElementById('apSubPkgRegionChipset');
+        var regionHidden = document.getElementById('apSubPkgRegion');
+        var categorySelect = document.getElementById('apSubPkgCategory');
+        var departureInput = document.getElementById('apSubPkgDeparture');
+        var submitBtn = document.getElementById('apSubPkgSubmit');
+        if (!form || !chipset || !regionHidden || !categorySelect) return;
+
+        var q = new URLSearchParams(window.location.search);
+        var urlCategory = q.get('category') || '';
+        var urlRegion = q.get('region') || '';
+        var urlDeparture = q.get('departure') || '';
+
+        // 출발일 프리필 (미입력 시 비어둠 — 선택 사항)
+        if (departureInput && urlDeparture) departureInput.value = urlDeparture;
+
+        // 즉시 제출 — 칩/카테고리 변경 시
+        function submitImmediate() {
+          if (submitBtn) submitBtn.classList.remove('is-pulse');
+          form.submit();
+        }
+
+        // 칩 클릭 토글 + 즉시 제출 (전체 포함)
+        function bindChip(chip) {
+          chip.addEventListener('click', function() {
+            chipset.querySelectorAll('.ap-filter-chip').forEach(function(c) { c.classList.remove('is-active'); });
+            chip.classList.add('is-active');
+            regionHidden.value = chip.getAttribute('data-value') || '';
+            submitImmediate();
+          });
+        }
+        chipset.querySelectorAll('.ap-filter-chip').forEach(bindChip);
+
+        // 카테고리 변경 → 즉시 제출
+        categorySelect.addEventListener('change', function() {
+          submitImmediate();
+        });
+
+        // 출발일 변경 → 제출하지 않고 검색 버튼 강조 (pulse)
+        if (departureInput && submitBtn) {
+          departureInput.addEventListener('change', function() {
+            if (departureInput.value) submitBtn.classList.add('is-pulse');
+            else submitBtn.classList.remove('is-pulse');
+          });
+          // 제출되면 강조 해제
+          form.addEventListener('submit', function() {
+            submitBtn.classList.remove('is-pulse');
+          });
+        }
+
+        // 지역 칩 동적 렌더 (/product-regions)
+        fetch('/api/product-regions', { credentials: 'same-origin' })
+          .then(function(r) { return r.ok ? r.json() : []; })
+          .then(function(list) {
+            if (!Array.isArray(list)) return;
+            list.sort(function(a, b) {
+              var ao = a.display_order != null ? a.display_order : 999;
+              var bo = b.display_order != null ? b.display_order : 999;
+              return ao - bo;
+            });
+            list.forEach(function(r) {
+              var name = r.region_name;
+              if (!name) return;
+              var btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'ap-filter-chip';
+              btn.setAttribute('data-value', name);
+              btn.textContent = name;
+              bindChip(btn);
+              chipset.appendChild(btn);
+            });
+            // URL의 region 값을 기준으로 활성 칩 설정 (즉시 제출 없이 UI만 동기화)
+            if (urlRegion) {
+              var match = chipset.querySelector('.ap-filter-chip[data-value="' + urlRegion.replace(/"/g, '\\"') + '"]');
+              if (match) {
+                chipset.querySelectorAll('.ap-filter-chip').forEach(function(c) { c.classList.remove('is-active'); });
+                match.classList.add('is-active');
+                regionHidden.value = urlRegion;
+              }
+            }
+          })
+          .catch(function() { /* 네트워크 실패 시 정적 '전체' 칩만 남김 */ });
+
+        // 카테고리 select 동적 렌더 (/api/categories) — '전체' 없음
+        fetch('/api/categories', { credentials: 'same-origin' })
+          .then(function(r) { return r.ok ? r.json() : []; })
+          .then(function(list) {
+            if (!Array.isArray(list) || list.length === 0) return;
+            list.sort(function(a, b) {
+              var ao = a.display_order != null ? a.display_order : 999;
+              var bo = b.display_order != null ? b.display_order : 999;
+              return ao - bo;
+            });
+            categorySelect.innerHTML = '';
+            list.forEach(function(c) {
+              var name = c.category_name;
+              if (!name) return;
+              var opt = document.createElement('option');
+              opt.value = name;
+              opt.textContent = name;
+              if (urlCategory && urlCategory === name) opt.selected = true;
+              categorySelect.appendChild(opt);
+            });
+            // URL category 값이 목록에 없으면 첫 옵션(= display_order 1번)이 기본 선택됨
+          })
+          .catch(function() { /* 실패 시 select 비어있음 */ });
+
+        // 날짜 필드 클릭 영역 확장 (메인 숙소 패턴과 동일)
+        function openDateInput(input) {
+          if (!input || input.disabled || input.readOnly) return;
+          try {
+            if (typeof input.showPicker === 'function') { input.showPicker(); return; }
+          } catch (e) {}
+          input.focus({ preventScroll: true });
+        }
+        document.querySelectorAll('.ap-subsearch [data-date-field]').forEach(function(field) {
+          var input = field.querySelector('input[type="date"]');
+          if (!input) return;
+          field.addEventListener('click', function(e) {
+            if (e.target && e.target.closest('button, select, option, a')) return;
+            openDateInput(input);
+          });
+          input.addEventListener('mousedown', function(e) {
+            e.preventDefault();
+            openDateInput(input);
+          });
+          var label = field.querySelector('label');
+          if (label) {
+            label.addEventListener('click', function(e) {
+              e.preventDefault();
+              openDateInput(input);
+            });
+          }
+        });
+      })();
+    </script>
+
+    <!-- GNB auto-hide: 스크롤 방향 감지 -->
+    <script>
+      (function() {
+        var shell = document.querySelector('.ap-sticky-shell');
+        if (!shell) return;
+        var header = shell.querySelector('.ap-header');
+        var sub = shell.querySelector('.ap-subsearch');
+        var body = document.body;
+        var root = document.documentElement;
+
+        function updateHeights() {
+          if (header) root.style.setProperty('--ap-header-h', header.offsetHeight + 'px');
+          if (sub) root.style.setProperty('--ap-subsearch-h', sub.offsetHeight + 'px');
+        }
+        updateHeights();
+        window.addEventListener('resize', updateHeights);
+        if (window.ResizeObserver && header) {
+          new ResizeObserver(updateHeights).observe(header);
+          if (sub) new ResizeObserver(updateHeights).observe(sub);
+        }
+
+        var lastY = window.scrollY || 0;
+        var ticking = false;
+        var threshold = 6;    // 미세 진동 무시
+        var engageAfter = 80; // 최상단 근처에선 항상 노출
+
+        function onScroll() {
+          var y = window.scrollY || 0;
+          var diff = y - lastY;
+          if (y < engageAfter) {
+            body.classList.remove('ap-header-hidden');
+          } else if (Math.abs(diff) > threshold) {
+            if (diff > 0) body.classList.add('ap-header-hidden');
+            else body.classList.remove('ap-header-hidden');
+          }
+          lastY = y;
+          ticking = false;
+        }
+
+        window.addEventListener('scroll', function() {
+          if (!ticking) {
+            window.requestAnimationFrame(onScroll);
+            ticking = true;
+          }
+        }, { passive: true });
+      })();
+    </script>
+  </div>
+</body>
+</html>

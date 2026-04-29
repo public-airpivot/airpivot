@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>개인정보 수정 — 에어피벗</title>
+    <link rel="stylesheet" href="./css/index.css" />
+    <link rel="stylesheet" href="./css/membership.css" />
+    <link rel="stylesheet" href="./css/myinfo.css" />
+  </head>
+  <body class="front">
+    <header th:replace="~{user/top :: top}"></header>
+    
+    <main>
+      <section class="mb-wrap mp-wrap">
+        <div class="yb-container">
+          <h1 class="mb-title">개인정보 수정</h1>
+          <p class="mb-subtitle">등록된 회원정보를 확인·수정할 수 있습니다. 아이디와 고객명은 변경할 수 없습니다.</p>
+
+          <form class="mb-form mp-form" action="/user/myinfo/update" method="post" novalidate>
+            <section class="mb-section" aria-labelledby="mp-profile-heading">
+              <h2 class="mb-section-title" id="mp-profile-heading">회원정보</h2>
+              <div class="mb-grid">
+                <div class="mb-field">
+                  <label class="mb-label" for="mpId">아이디</label>
+                  <input
+                    type="text"
+                    class="mb-input mp-input--readonly"
+                    id="id"
+                    name="userId"
+                    th:value="${user.id}"
+                    readonly
+                    aria-readonly="true"
+                  />
+                </div>
+                <div class="mb-field">
+                  <span class="mb-label">회원구분</span>
+                  <div class="mb-radio-row">
+                    <label class="mb-radio" th:checked="${user.memberType == '내국인'}">
+                      <input type="radio" name="memberType" id="mpNationalityDomestic" value="domestic" checked />
+                      내국인
+                    </label>
+                    <label class="mb-radio" th:checked="${user.memberType == '외국인'}">
+                      <input type="radio" name="memberType" id="mpNationalityForeign" value="foreign" />
+                      외국인
+                    </label>
+                  </div>
+                </div>
+                <div class="mb-field">
+                  <label class="mb-label" for="mpPw">비밀번호</label>
+                  <input
+                    type="password"
+                    class="mb-input"
+                    id="mpPw"
+                    name="password"
+                    placeholder="변경 시에만 입력 (영문·숫자·특수문자 8자 이상)"
+                    autocomplete="new-password"
+                  />
+                </div>
+                <div class="mb-field">
+                  <label class="mb-label" for="mpPwConfirm">비밀번호 확인</label>
+                  <input
+                    type="password"
+                    class="mb-input"
+                    id="mpPwConfirm"
+                    name="password2"
+                    placeholder="비밀번호를 다시 입력하세요"
+                    autocomplete="new-password"
+                  />
+                </div>
+                <div class="mb-field">
+                  <label class="mb-label" for="mpName">고객명</label>
+                  <input
+                    type="text"
+                    class="mb-input mp-input--readonly"
+                    id="mpName"
+                    name="name"
+                    th:value="${user.name}"
+                    readonly
+                    aria-readonly="true"
+                  />
+                </div>
+                <div class="mb-field">
+                  <label class="mb-label" for="mpCountry">국가</label>
+                  <select class="mb-input" id="mpCountry" name="country">
+                    <option th:selected="${user.country == '대한민국'}">대한민국</option>
+                    <option th:selected="${user.country == '일본'}">일본</option>
+                    <option th:selected="${user.country == '대만'}">대만</option>
+                    <option th:selected="${user.country == '중국'}">중국</option>
+                    <option th:selected="${user.country == '태국'}">태국</option>
+                    <option th:selected="${user.country == '홍콩'}">홍콩</option>
+                  </select>
+                </div>
+                <div class="mb-field">
+                  <label class="mb-label" for="mpMobile">휴대전화</label>
+                  <input type="text" class="mb-input" id="mpMobile" name="phone" placeholder="예: 010-0000-0000" th:value="${user.phone}" />
+                </div>
+                <div class="mb-field">
+                  <label class="mb-label" for="mpEmail">이메일</label>
+                  <input type="email" class="mb-input" id="mpEmail" name="email" placeholder="예: user@example.com" th:value="${user.email}"/>
+                </div>
+              </div>
+
+              <div class="mb-address">
+                <div class="mb-field">
+                  <span class="mb-label">주소</span>
+                  <div class="mb-inline">
+                    <input type="text" class="mb-input mb-input--zip mb-address-input" id="mbZip" name="postalCode" placeholder="우편번호" th:value="${user.postalCode}" />
+                    <button type="button" class="mb-btn mb-btn--ghost" onclick="execKakaoPostcode()">주소찾기</button>
+                  </div>
+                </div>
+                <div class="mb-field">
+                  <label class="mb-label" for="mpAddr1">도로명주소</label>
+                  <input type="text" class="mb-input mb-address-input" id="mbAddr1" name="address" placeholder="도로명 주소를 입력하세요" th:value="${user.address}" />
+                </div>
+                <div class="mb-field">
+                  <label class="mb-label" for="mpAddr2">상세주소</label>
+                  <input type="text" class="mb-input mb-address-input" id="mbAddr2" name="addressDetail" placeholder="상세 주소를 입력하세요" th:value="${user.addressDetail}"/>
+                </div>
+              </div>
+            </section>
+
+            <div class="mp-actions">
+              <button type="button" class="mb-btn mp-btn--withdraw" onclick="deleteUser()">회원탈퇴</button>
+              <div class="mp-actions-right">
+                <button type="submit" class="mb-btn mb-btn--primary">개인정보수정</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+		<script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+      <script>
+        (function () {
+          var domestic = document.getElementById("mpNationalityDomestic");
+          var foreign = document.getElementById("mpNationalityForeign");
+          var addrInputs = document.querySelectorAll(".mb-address-input");
+
+          function syncAddress() {
+            var enable = domestic && domestic.checked;
+            addrInputs.forEach(function (el) {
+              el.disabled = !enable;
+              el.classList.toggle("mb-input--disabled", !enable);
+            });
+          }
+
+          if (domestic && foreign) {
+            domestic.addEventListener("change", syncAddress);
+            foreign.addEventListener("change", syncAddress);
+            syncAddress();
+          }
+        })();
+        
+        function execKakaoPostcode() {
+            new daum.Postcode({
+              oncomplete: function(data) {
+                document.getElementById('mbZip').value = data.zonecode; 
+                document.getElementById('mbAddr1').value = data.address;
+                document.getElementById('mbAddr2').focus(); 
+              }
+            }).open();
+          }
+        
+        function deleteUser() {
+            if (confirm("정말로 탈퇴하시겠습니까? 탈퇴 후 모든 정보는 삭제되며 복구할 수 없습니다.")) {
+                location.href = "/user/myinfo/deleteUser";
+            }
+        }
+      </script>
+    </main>
+    <footer th:replace="~{user/footer :: footer}"></footer>
+  </body>
+</html>

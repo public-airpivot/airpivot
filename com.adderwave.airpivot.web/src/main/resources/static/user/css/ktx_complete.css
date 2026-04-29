@@ -1,0 +1,156 @@
+.kc-page {
+  padding: 48px 0 80px;
+}
+
+.kc-card {
+  max-width: 760px;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: 0 14px 40px rgba(15, 23, 42, 0.12);
+  padding: 40px 32px;
+  text-align: center;
+}
+
+.kc-icon {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  background: #eafaf0;
+  color: #00b14f;
+  font-size: 42px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kc-title {
+  margin: 0 0 10px;
+  font-size: 30px;
+  font-weight: 900;
+  color: #111827;
+}
+
+.kc-desc {
+  margin: 0 0 26px;
+  font-size: 15px;
+  color: #6b7280;
+  line-height: 1.7;
+}
+
+.kc-summary {
+  text-align: left;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  padding: 22px;
+  background: #fafafa;
+}
+
+.kc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #eef2f7;
+  font-size: 14px;
+  color: #4b5563;
+}
+
+.kc-row:last-of-type {
+  border-bottom: 0;
+}
+
+.kc-row strong {
+  font-size: 15px;
+  color: #111827;
+  font-weight: 900;
+  text-align: right;
+}
+
+.kc-segments {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.kc-segment {
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 16px;
+  background: #fff;
+}
+
+.kc-segment-title {
+  font-size: 13px;
+  color: #00b14f;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+
+.kc-segment-route {
+  font-size: 16px;
+  color: #111827;
+  font-weight: 900;
+  margin-bottom: 6px;
+}
+
+.kc-segment-time {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.kc-actions {
+  margin-top: 28px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.kc-btn {
+  min-width: 220px;
+  height: 50px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.kc-btn--line {
+  border: 1px solid #d1d5db;
+  background: #fff;
+  color: #111827;
+}
+
+.kc-btn--primary {
+  background: #00b14f;
+  color: #fff;
+  border: none;
+}
+
+@media (max-width: 768px) {
+  .kc-card {
+    padding: 28px 20px;
+  }
+
+  .kc-title {
+    font-size: 24px;
+  }
+
+  .kc-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .kc-btn {
+    width: 100%;
+    min-width: auto;
+  }
+}

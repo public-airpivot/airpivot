@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>항공 예약 상세 — 에어피벗 관리자</title>
+  <link rel="stylesheet" href="/admin/css/index.css" />
+  <link rel="stylesheet" href="/admin/css/air_booking_detail.css" />
+</head>
+<body th:attr="data-booking-code=${bookingCode}">
+  <div class="layout">
+    <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+    <main class="main">
+      <header th:replace="~{admin/fragments :: topbar}"></header>
+
+      <section class="abd-wrap">
+        <div class="abd-top">
+          <div>
+            <h2 class="abd-title">항공 예약 상세</h2>
+            <p class="abd-desc">예약 마스터, 항공편, 탑승객 정보를 확인하고 관리자 확정 또는 취소를 처리할 수 있습니다.</p>
+          </div>
+
+          <div class="abd-top-actions">
+            <button type="button" class="abd-confirm-btn" id="abdConfirmBtn" hidden>예약 확정</button>
+            <button type="button" class="abd-cancel-btn" id="abdCancelBtn" hidden>예약 취소</button>
+            <a href="/admin/air-bookings" class="abd-back-link">목록으로</a>
+          </div>
+        </div>
+
+        <section class="abd-card">
+          <h3 class="abd-card-title">관리 작업</h3>
+          <div id="abdActionArea">불러오는 중...</div>
+        </section>
+
+        <section class="abd-card">
+          <h3 class="abd-card-title">예약 기본 정보</h3>
+          <div id="abdSummaryArea">불러오는 중...</div>
+        </section>
+
+        <section class="abd-card">
+          <h3 class="abd-card-title">예약자 정보</h3>
+          <div id="abdBookerArea">불러오는 중...</div>
+        </section>
+
+        <section class="abd-card">
+          <h3 class="abd-card-title">예약 항공편</h3>
+          <div id="abdSegmentArea">불러오는 중...</div>
+        </section>
+
+        <section class="abd-card">
+          <h3 class="abd-card-title">탑승객 목록</h3>
+          <div id="abdPassengerArea">불러오는 중...</div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="/admin/js/air_booking_detail.js?v=20260420" defer></script>
+</body>
+</html>

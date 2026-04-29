@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>예약 완료 — 에어피벗</title>
+  <link rel="stylesheet" th:href="@{/user/css/index.css}" href="/user/css/index.css" />
+  <link rel="stylesheet" th:href="@{/user/css/air_complete.css}" href="/user/css/air_complete.css" />
+</head>
+<body class="front" th:attr="data-booking-code=${bookingCode}">
+  <header th:replace="~{user/top :: top}"></header>
+
+  <main>
+    <div class="yb-container ac-page">
+      <section class="ac-card">
+        <div class="ac-icon">✓</div>
+        <h2 class="ac-title">항공 예약이 완료되었습니다.</h2>
+        <p class="ac-desc">가상 결제 완료 처리 후 예약이 정상적으로 확정되었습니다.</p>
+
+        <div class="ac-summary" id="acSummaryArea">불러오는 중...</div>
+
+        <div class="ac-actions">
+          <a href="/user/air" class="ac-btn ac-btn--line">항공 검색으로 돌아가기</a>
+          <a href="/" class="ac-btn ac-btn--primary">메인으로 이동</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer th:replace="~{user/footer :: footer}"></footer>
+
+  <script th:src="@{/user/js/air_complete.js(v=20260414-complete)}"
+          src="/user/js/air_complete.js?v=20260414-complete"
+          defer></script>
+</body>
+</html>

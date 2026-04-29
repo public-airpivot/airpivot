@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>카테고리 및 지역구분 — AirPivot 관리자</title>
+    <link rel="stylesheet" href="/admin/css/index.css" />
+    <link rel="stylesheet" href="/admin/css/product.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+
+        <div class="product-shell" style="margin-bottom:20px;">
+          <div class="product-tabs">
+            <a class="product-tab"
+               th:classappend="${currentTab == 'category'} ? ' product-tab--active'"
+               th:href="@{/admin/product-category(tab='category')}" style="text-decoration:none;">카테고리</a>
+            <a class="product-tab"
+               th:classappend="${currentTab == 'region'} ? ' product-tab--active'"
+               th:href="@{/admin/product-category(tab='region')}" style="text-decoration:none;">지역구분</a>
+          </div>
+        </div>
+
+        <div class="product-alert product-alert--success" th:if="${successMessage}" th:text="${successMessage}"></div>
+        <div class="product-alert product-alert--error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+        <!-- ===== 카테고리 탭 ===== -->
+        <section class="product-list-section" th:if="${currentTab == 'category'}">
+          <div class="product-list-head">
+            <div>
+              <h3 class="product-list-title">카테고리</h3>
+              <p class="product-list-summary">카테고리 목록을 관리합니다.</p>
+            </div>
+            <div class="product-list-actions">
+              <a href="/admin/product-category-new" class="product-add-btn" style="text-decoration:none;">카테고리 추가</a>
+            </div>
+          </div>
+
+          <div class="product-table-wrap">
+            <table class="product-table">
+              <thead>
+                <tr>
+                  <th style="text-align:left;">코드</th>
+                  <th style="text-align:left;">카테고리명</th>
+                  <th>노출순서</th>
+                  <th>등록 상품수</th>
+                  <th style="width:180px;">관리</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="c : ${categories}">
+                  <td th:text="${c['category_code']}"></td>
+                  <td th:text="${c['category_name']}"></td>
+                  <td style="text-align:center;" th:text="${c['display_order']}"></td>
+                  <td style="text-align:center;" th:text="${c['product_count']}"></td>
+                  <td>
+                    <div class="product-actions product-actions--center">
+                      <a class="product-action-link" th:href="@{/admin/product-category-edit(id=${c['category_id']})}" style="text-decoration:none;">수정</a>
+                      <form method="post" action="/admin/product-category-delete" class="product-inline-form">
+                        <input type="hidden" name="id" th:value="${c['category_id']}" />
+                        <button type="submit" class="product-action-link product-action-link--danger"
+                                onclick="return confirm('이 카테고리를 삭제하시겠습니까?');">삭제</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(categories)}">
+                  <td colspan="5" style="text-align:center; padding:40px 0; color:#999;">등록된 카테고리가 없습니다.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===== 지역구분 탭 ===== -->
+        <section class="product-list-section" th:if="${currentTab == 'region'}">
+          <div class="product-list-head">
+            <div>
+              <h3 class="product-list-title">지역구분</h3>
+              <p class="product-list-summary">지역구분 목록을 관리합니다. 모든 카테고리의 상품에 공통으로 사용됩니다.</p>
+            </div>
+            <div class="product-list-actions">
+              <a href="/admin/product-region-new" class="product-add-btn" style="text-decoration:none;">지역구분 추가</a>
+            </div>
+          </div>
+
+          <div class="product-table-wrap">
+            <table class="product-table">
+              <thead>
+                <tr>
+                  <th style="text-align:left;">코드</th>
+                  <th style="text-align:left;">지역명</th>
+                  <th>노출순서</th>
+                  <th>등록 상품수</th>
+                  <th style="width:180px;">관리</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="r : ${regions}">
+                  <td th:text="${r['region_code']}"></td>
+                  <td th:text="${r['region_name']}"></td>
+                  <td style="text-align:center;" th:text="${r['display_order']}"></td>
+                  <td style="text-align:center;" th:text="${r['product_count'] != null ? r['product_count'] : 0}"></td>
+                  <td>
+                    <div class="product-actions product-actions--center">
+                      <a class="product-action-link" th:href="@{/admin/product-region-edit(id=${r['region_id']})}" style="text-decoration:none;">수정</a>
+                      <form method="post" action="/admin/product-region-delete" class="product-inline-form">
+                        <input type="hidden" name="id" th:value="${r['region_id']}" />
+                        <button type="submit" class="product-action-link product-action-link--danger"
+                                onclick="return confirm('이 지역구분을 삭제하시겠습니까?');">삭제</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(regions)}">
+                  <td colspan="5" style="text-align:center; padding:40px 0; color:#999;">등록된 지역구분이 없습니다.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

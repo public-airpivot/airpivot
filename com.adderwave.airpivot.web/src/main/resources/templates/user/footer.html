@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <footer class="yb-footer" th:fragment="footer">
+    <section class="yb-footer-info" id="cs">
+      <div class="yb-container">
+        <div class="yb-footer-menu">
+          <a href="/user/corp">회사소개</a>
+          <a href="/user/privacy">개인정보처리방침</a>
+          <a href="/user/terms-use">이용약관</a>
+          <a href="/user/terms-travel">여행약관</a>
+          <a href="/user/refund-policy">환불규정</a>
+        </div>
+
+        <div class="yb-footer-main">
+          <div class="yb-footer-company">
+            <div class="yb-footer-company-head">
+              <strong th:text="${footerCorp['corpName'] != null and footerCorp['corpName'] != '' ? footerCorp['corpName'] : '(주)에어피벗'}">(주)에어피벗</strong>
+              <span class="yb-footer-badge">국외여행업등록업체</span>
+            </div>
+
+            <p class="yb-footer-text">
+              <span class="yb-footer-meta-label">대표이사</span>
+              <span class="yb-footer-meta-value"
+                    th:text="${footerCorp['ceoName'] != null and footerCorp['ceoName'] != '' ? footerCorp['ceoName'] : '홍길동'}">홍길동</span>
+              <span th:if="${footerCorp['mainPhone'] != null and footerCorp['mainPhone'] != ''}">
+                <span class="yb-footer-meta-sep">&nbsp;&nbsp;|&nbsp;&nbsp;</span>
+                <span class="yb-footer-meta-label">대표전화</span>
+                <span class="yb-footer-meta-value" th:text="${footerCorp['mainPhone']}">02-0000-0000</span>
+              </span>
+              <br />
+
+              <span class="yb-footer-meta-value"
+                    th:text="${footerCorp['address'] != null and footerCorp['address'] != '' ? footerCorp['address'] : '서울특별시 마포구 31, 에어피벗빌딩'}">
+                서울특별시 마포구 31, 에어피벗빌딩
+              </span>
+              <span class="yb-footer-meta-sep">&nbsp;&nbsp;|&nbsp;&nbsp;</span>
+              <span class="yb-footer-meta-label">사업자등록번호</span>
+              <span class="yb-footer-meta-value"
+                    th:text="${footerCorp['bizNo'] != null and footerCorp['bizNo'] != '' ? footerCorp['bizNo'] : '140-82-10040'}">140-82-10040</span>
+            </p>
+          </div>
+
+          <div class="yb-footer-cs">
+            <div class="yb-footer-cs-numbers">
+              <div>
+                <strong th:text="${footerCorp['csPhone'] != null and footerCorp['csPhone'] != '' ? footerCorp['csPhone'] : '1544-2288'}">1544-2288</strong>
+              </div>
+            </div>
+
+            <dl class="yb-footer-cs-mails">
+              <div>
+                <dt>고객센터 이메일</dt>
+                <dd>
+                  <a th:href="${'mailto:' + (footerCorp['csEmail'] != null and footerCorp['csEmail'] != '' ? footerCorp['csEmail'] : 'help@airpivot.com')}"
+                     th:text="${footerCorp['csEmail'] != null and footerCorp['csEmail'] != '' ? footerCorp['csEmail'] : 'help@airpivot.com'}">
+                    help@airpivot.com
+                  </a>
+                </dd>
+              </div>
+
+              <div>
+                <dt>운영시간</dt>
+                <dd th:text="${footerCorp['opHours'] != null and footerCorp['opHours'] != '' ? footerCorp['opHours'] : '평일 09:00~18:00'}">
+                  평일 09:00~18:00
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </footer>
+</body>
+</html>

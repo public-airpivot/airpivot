@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AirPivot — 여행의 방향을 바꾸다</title>
+    <link rel="stylesheet" th:href="@{/user/css/index.css(v='20260422i')}" />
+    <link rel="stylesheet" th:href="@{/user/css/air.css}" />
+    <style>
+      /* 메인 롤링 배너 — 프레임 없이 이미지 자체가 radius 먹도록 (위아래 .yb-card 와 동일 18px) */
+      #mainBannerWrapper { border-radius: 0 !important; overflow: visible !important; background: transparent !important; border: none !important; box-shadow: none !important; }
+      #mainBannerWrapper .yb-hero-slide { border-radius: 18px; overflow: hidden; padding: 0 !important; min-height: 0 !important; }
+      #mainBannerWrapper .yb-hero-slide a { display: block; width: 100%; height: 100%; }
+      #mainBannerWrapper .yb-hero-slide img { border-radius: 18px; display: block; width: 100%; height: 100%; object-fit: cover; }
+    </style>
+    <script defer src="/user/js/ap-dest-picker.js?v=1"></script>
+    <script defer src="/user/js/ap-airport-picker.js?v=1"></script>
+    <script defer src="/user/js/ap-date-range.js?v=2"></script>
+    <script defer src="/user/js/ap-station-picker.js?v=1"></script>
+  </head>
+  <body class="front">
+  
+    <header th:replace="~{user/top :: top}"></header>
+    
+    <main>
+      <section class="ap-hero" id="apHero" aria-label="여행 검색">
+        <!-- 백그라운드 (탭별 이미지/그라데이션 전환) — DB HERO row 있으면 inline style 로 오버라이드, 없으면 index.css 의 하드코딩 배경 fallback -->
+        <div class="ap-hero-bg">
+          <div class="ap-hero-bg-layer is-active" data-tab="hotel"
+               th:with="h=${heroMap != null and heroMap.get('hotel') != null ? heroMap.get('hotel').get('primary') : null}"
+               th:attr="style=${h != null ? h.get('cssStyle') : null}"></div>
+          <div class="ap-hero-bg-layer" data-tab="air"
+               th:with="h=${heroMap != null and heroMap.get('air') != null ? heroMap.get('air').get('primary') : null}"
+               th:attr="style=${h != null ? h.get('cssStyle') : null}"></div>
+          <div class="ap-hero-bg-layer" data-tab="ktx"
+               th:with="h=${heroMap != null and heroMap.get('ktx') != null ? heroMap.get('ktx').get('primary') : null}"
+               th:attr="style=${h != null ? h.get('cssStyle') : null}"></div>
+          <div class="ap-hero-bg-layer" data-tab="package"
+               th:with="h=${heroMap != null and heroMap.get('package') != null ? heroMap.get('package').get('primary') : null}"
+               th:attr="style=${h != null ? h.get('cssStyle') : null}"></div>
+          <div class="ap-hero-bg-shade" aria-hidden="true"></div>
+        </div>
+
+        <!-- 컨텐츠 -->
+        <div class="ap-hero-content yb-container"
+             th:with="hot=${heroMap != null and heroMap.get('hotel') != null ? heroMap.get('hotel').get('primary') : null}">
+          <h1 class="ap-hero-headline"
+              th:text="${hot != null and hot.get('blarge') != null and !#strings.isEmpty(hot.get('blarge')) ? hot.get('blarge') : '여행의 방향을 바꾸다, 에어피벗'}">여행의 방향을 바꾸다, 에어피벗</h1>
+          <p class="ap-hero-sub"
+             th:if="${hot != null and hot.get('bsmall') != null and !#strings.isEmpty(hot.get('bsmall'))}"
+             th:text="${hot.get('bsmall')}"></p>
+
+          <div class="ap-search-shell">
+            <div class="ap-tabs-shell">
+              <div class="ap-tabs" role="tablist"
+                   th:with="hm=${heroMap != null ? heroMap : null}">
+                <button type="button" class="ap-tab is-active" data-tab="hotel" role="tab" aria-selected="true"
+                        th:with="p=${hm != null and hm.get('hotel') != null ? hm.get('hotel').get('primary') : null}"
+                        th:attr="data-copy-head=${p != null and p.get('blarge') != null ? p.get('blarge') : ''},data-copy-sub=${p != null and p.get('bsmall') != null ? p.get('bsmall') : ''},data-copy-size-l=${p != null and p.get('bsize_l') != null ? p.get('bsize_l') : 0},data-copy-size-s=${p != null and p.get('bsize_s') != null ? p.get('bsize_s') : 0},data-copy-x=${p != null and p.get('bposx') != null ? p.get('bposx') : 0},data-copy-y=${p != null and p.get('bposy') != null ? p.get('bposy') : 0}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 20v-6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v6"/>
+                    <path d="M4 12V8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4"/>
+                    <path d="M2 20h20"/>
+                    <path d="M8 12v-2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                  </svg>
+                  <span>숙소</span>
+                </button>
+                <button type="button" class="ap-tab" data-tab="air" role="tab" aria-selected="false"
+                        th:with="p=${hm != null and hm.get('air') != null ? hm.get('air').get('primary') : null}"
+                        th:attr="data-copy-head=${p != null and p.get('blarge') != null ? p.get('blarge') : ''},data-copy-sub=${p != null and p.get('bsmall') != null ? p.get('bsmall') : ''},data-copy-size-l=${p != null and p.get('bsize_l') != null ? p.get('bsize_l') : 0},data-copy-size-s=${p != null and p.get('bsize_s') != null ? p.get('bsize_s') : 0},data-copy-x=${p != null and p.get('bposx') != null ? p.get('bposx') : 0},data-copy-y=${p != null and p.get('bposy') != null ? p.get('bposy') : 0}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+                  </svg>
+                  <span>항공</span>
+                </button>
+                <button type="button" class="ap-tab" data-tab="ktx" role="tab" aria-selected="false"
+                        th:with="p=${hm != null and hm.get('ktx') != null ? hm.get('ktx').get('primary') : null}"
+                        th:attr="data-copy-head=${p != null and p.get('blarge') != null ? p.get('blarge') : ''},data-copy-sub=${p != null and p.get('bsmall') != null ? p.get('bsmall') : ''},data-copy-size-l=${p != null and p.get('bsize_l') != null ? p.get('bsize_l') : 0},data-copy-size-s=${p != null and p.get('bsize_s') != null ? p.get('bsize_s') : 0},data-copy-x=${p != null and p.get('bposx') != null ? p.get('bposx') : 0},data-copy-y=${p != null and p.get('bposy') != null ? p.get('bposy') : 0}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="4" y="3" width="16" height="14" rx="3"/>
+                    <path d="M4 11h16"/>
+                    <path d="M8 17l-2 4M16 17l2 4"/>
+                    <circle cx="9" cy="14" r="0.5" fill="currentColor"/>
+                    <circle cx="15" cy="14" r="0.5" fill="currentColor"/>
+                  </svg>
+                  <span>KTX</span>
+                </button>
+                <button type="button" class="ap-tab" data-tab="package" role="tab" aria-selected="false"
+                        th:with="p=${hm != null and hm.get('package') != null ? hm.get('package').get('primary') : null}"
+                        th:attr="data-copy-head=${p != null and p.get('blarge') != null ? p.get('blarge') : ''},data-copy-sub=${p != null and p.get('bsmall') != null ? p.get('bsmall') : ''},data-copy-size-l=${p != null and p.get('bsize_l') != null ? p.get('bsize_l') : 0},data-copy-size-s=${p != null and p.get('bsize_s') != null ? p.get('bsize_s') : 0},data-copy-x=${p != null and p.get('bposx') != null ? p.get('bposx') : 0},data-copy-y=${p != null and p.get('bposy') != null ? p.get('bposy') : 0}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m7.5 4.27 9 5.15"/>
+                    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+                    <path d="m3.3 7 8.7 5 8.7-5"/>
+                    <path d="M12 22V12"/>
+                  </svg>
+                  <span>기획상품</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 검색창 패널 (탭별 form 교체) -->
+            <div class="ap-search-panel" id="apSearchPanel">
+
+            <!-- 숙소 form -->
+            <form class="ap-search-form ap-form-hotel" data-tab="hotel" action="/user/hotel/search" method="get">
+              <div class="ap-form-topbar">
+                <a href="/user/hotel" class="ap-shortcut-btn ap-shortcut-btn--hotel">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 19h16"/>
+                    <path d="M6 19V8.5a1 1 0 0 1 .53-.88l5-2.7a1 1 0 0 1 .94 0l5 2.7a1 1 0 0 1 .53.88V19"/>
+                    <path d="M9 10h.01M9 13h.01M12 10h.01M12 13h.01M15 10h.01M15 13h.01"/>
+                  </svg>
+                  <span>추천숙소 보기</span>
+                </a>
+                <a href="/user/hotel/lookup" class="ap-lookup-link">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M8 3.5h7l4 4V20a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"/>
+                    <path d="M15 3.5V8h4"/>
+                    <path d="M10 12h6M10 16h6"/>
+                  </svg>
+                  <span>숙소 예약확인</span>
+                </a>
+              </div>
+              <div class="ap-form-row">
+                <div class="ap-form-field ap-form-field--full">
+                  <label class="ap-form-label">목적지</label>
+                  <div class="ap-dest-wrap">
+                    <button type="button" id="apHotelDestTrigger" class="ap-dest-trigger" aria-expanded="false" aria-haspopup="listbox">
+                      <span id="apHotelDestLabel" class="ap-dest-trigger-label is-placeholder">어디로 떠나고 싶으신가요?</span>
+                      <span class="ap-dest-trigger-caret" aria-hidden="true"></span>
+                    </button>
+                    <div id="apHotelDestPanel" class="ap-dest-panel" hidden role="listbox"></div>
+                  </div>
+                  <input type="hidden" name="countryCode" id="apHotelCountryCode" />
+                  <input type="hidden" name="destinationCode" id="apHotelDestinationCode" />
+                </div>
+              </div>
+              <div class="ap-form-row">
+                <div class="ap-form-field" data-date-field>
+                  <label class="ap-form-label" for="apHotelCheckin">체크인</label>
+                  <input type="date" id="apHotelCheckin" name="checkIn" class="ap-form-input" />
+                </div>
+                <div class="ap-form-field" data-date-field>
+                  <label class="ap-form-label" for="apHotelCheckout">체크아웃</label>
+                  <input type="date" id="apHotelCheckout" name="checkOut" class="ap-form-input" />
+                </div>
+                <div class="ap-form-field ap-form-field--narrow">
+                  <label class="ap-form-label" for="apHotelAdults">성인</label>
+                  <input type="number" id="apHotelAdults" name="adults" class="ap-form-input" value="1" min="1" max="10" />
+                </div>
+                <div class="ap-form-field ap-form-field--narrow">
+                  <label class="ap-form-label" for="apHotelChildren">아동</label>
+                  <input type="number" id="apHotelChildren" name="children" class="ap-form-input" value="0" min="0" max="10" />
+                </div>
+              </div>
+              <div class="ap-form-actions">
+                <button type="submit" class="ap-form-submit ap-form-submit--lg">숙소 검색</button>
+              </div>
+            </form>
+
+            <!-- 항공 form (fragments/air_search_forms.html :: hero 로 분리) -->
+            <div th:replace="~{user/fragments/air_search_forms :: hero}"></div>
+
+            <!-- KTX form (fragments/ktx_search_forms.html :: hero 로 분리) -->
+            <div th:replace="~{user/fragments/ktx_search_forms :: hero}"></div>
+
+            <!-- 기획상품 form -->
+            <form class="ap-search-form ap-form-package" data-tab="package" action="/user/package" method="get" hidden>
+              <div class="ap-form-topbar">
+                <div class="ap-form-chipset" data-chip-group="packageRegion" data-target="apPkgRegion" id="apPkgRegionChipset">
+                  <button type="button" class="ap-filter-chip is-active" data-value="">전체</button>
+                  <!-- 지역: /api/product-regions 동적 렌더 -->
+                </div>
+                <a href="/user/package/lookup" class="ap-lookup-link">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M8 3.5h7l4 4V20a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"/>
+                    <path d="M15 3.5V8h4"/>
+                    <path d="M10 12h6M10 16h6"/>
+                  </svg>
+                  <span>기획상품 예약확인</span>
+                </a>
+              </div>
+              <input type="hidden" id="apPkgRegion" name="region" value="" />
+              <div class="ap-form-row">
+                <div class="ap-form-field ap-form-field--package-category">
+                  <label class="ap-form-label" for="apPkgCategory">카테고리</label>
+                  <select id="apPkgCategory" name="category" class="ap-form-input ap-form-select">
+                    <!-- 카테고리: /api/categories 동적 렌더 ('전체' 없음, '패키지 여행' 기본) -->
+                  </select>
+                </div>
+                <div class="ap-form-field ap-form-field--package-date" data-date-field>
+                  <label class="ap-form-label" for="apPkgDeparture">출발일</label>
+                  <input type="date" id="apPkgDeparture" name="departure" class="ap-form-input" />
+                </div>
+              </div>
+              <div class="ap-form-actions">
+                <button type="submit" class="ap-form-submit ap-form-submit--lg">상품 검색</button>
+              </div>
+            </form>
+          </div>
+          </div>
+        </div>
+
+        <script>
+          (function() {
+            function activateTab(target) {
+              tabs.forEach(function(t) {
+                var on = t.dataset.tab === target;
+                t.classList.toggle('is-active', on);
+                t.setAttribute('aria-selected', on ? 'true' : 'false');
+              });
+              forms.forEach(function(f) { f.hidden = (f.dataset.tab !== target); });
+              bgLayers.forEach(function(bg) { bg.classList.toggle('is-active', bg.dataset.tab === target); });
+
+              // 탭별 히어로 카피 갱신 (관리자가 지정한 탭별 headline/sub). data-copy-* 가 빈 문자열이면 갱신 생략 → 하드코딩 fallback 유지
+              var activeTab = document.querySelector('#apHero .ap-tab[data-tab="' + target + '"]');
+              if (activeTab) {
+                var head = activeTab.getAttribute('data-copy-head') || '';
+                var sub = activeTab.getAttribute('data-copy-sub') || '';
+                var headEl = document.querySelector('.ap-hero-headline');
+                var subEl = document.querySelector('.ap-hero-sub');
+                if (headEl && head) headEl.textContent = head;
+                if (subEl) subEl.textContent = sub;
+
+                // 탭별 카피 미세조정 값(레벨 -2~+2) → CSS 변수로 주입 (hero-content 에 상속)
+                var heroContent = document.querySelector('.ap-hero-content');
+                if (heroContent) {
+                  var sizeL = parseInt(activeTab.getAttribute('data-copy-size-l') || '0', 10) || 0;
+                  var sizeS = parseInt(activeTab.getAttribute('data-copy-size-s') || '0', 10) || 0;
+                  var posX  = parseInt(activeTab.getAttribute('data-copy-x') || '0', 10) || 0;
+                  var posY  = parseInt(activeTab.getAttribute('data-copy-y') || '0', 10) || 0;
+                  heroContent.style.setProperty('--hero-size-l', (1 + sizeL * 0.08).toFixed(2));
+                  heroContent.style.setProperty('--hero-size-s', (1 + sizeS * 0.08).toFixed(2));
+                  heroContent.style.setProperty('--hero-copy-x', (posX * 8) + 'px');
+                  heroContent.style.setProperty('--hero-copy-y', (posY * 8) + 'px');
+                }
+              }
+            }
+
+            // 탭 전환
+            var tabs = document.querySelectorAll('#apHero .ap-tab');
+            var forms = document.querySelectorAll('#apHero .ap-search-form');
+            var bgLayers = document.querySelectorAll('#apHero .ap-hero-bg-layer');
+            tabs.forEach(function(tab) {
+              tab.addEventListener('click', function() {
+                activateTab(tab.dataset.tab);
+              });
+            });
+
+            var initialHeroTab = new URLSearchParams(window.location.search).get('heroTab');
+            if (initialHeroTab && ['hotel', 'air', 'ktx', 'package'].indexOf(initialHeroTab) !== -1) {
+              activateTab(initialHeroTab);
+            } else {
+              // URL 쿼리 없어도 초기 hotel 탭에 대해 카피 크기/위치 CSS 변수 주입 (서버 DB 값 반영)
+              activateTab('hotel');
+            }
+
+            // 편도/왕복 toggle (항공/KTX). 항공=round_trip, KTX=round 둘 다 대응
+            document.querySelectorAll('#apHero .ap-form-trip').forEach(function(group) {
+              var form = group.closest('form');
+              if (!form) return;
+              group.addEventListener('change', function(e) {
+                if (e.target.name !== 'tripType') return;
+                var isRound = (e.target.value === 'round' || e.target.value === 'round_trip');
+                form.querySelectorAll('[data-trip-roundonly]').forEach(function(el) {
+                  el.hidden = !isRound;
+                });
+              });
+            });
+
+            document.querySelectorAll('#apHero [data-chip-group]').forEach(function(group) {
+              var targetId = group.getAttribute('data-target');
+              var hidden = targetId ? document.getElementById(targetId) : null;
+              group.querySelectorAll('.ap-filter-chip').forEach(function(chip) {
+                chip.addEventListener('click', function() {
+                  group.querySelectorAll('.ap-filter-chip').forEach(function(btn) {
+                    btn.classList.remove('is-active');
+                  });
+                  chip.classList.add('is-active');
+                  if (hidden) hidden.value = chip.getAttribute('data-value') || '';
+                });
+              });
+            });
+
+            // 숙소 체크인/체크아웃 기본값 (모레 / 글피)
+            (function() {
+              var ci = document.getElementById('apHotelCheckin');
+              var co = document.getElementById('apHotelCheckout');
+              if (!ci || !co) return;
+              var t = new Date(); t.setDate(t.getDate() + 2);
+              var tt = new Date(); tt.setDate(tt.getDate() + 3);
+              var fmt = function(d) { return d.toISOString().slice(0, 10); };
+              if (!ci.value) ci.value = fmt(t);
+              if (!co.value) co.value = fmt(tt);
+            })();
+
+            (function() {
+              function openDateInput(input) {
+                if (!input || input.disabled || input.readOnly) return;
+                try {
+                  if (typeof input.showPicker === 'function') {
+                    input.showPicker();
+                    return;
+                  }
+                } catch (e) {}
+                input.focus({ preventScroll: true });
+              }
+
+              document.querySelectorAll('[data-date-field]').forEach(function(field) {
+                var input = field.querySelector('input[type="date"]');
+                if (!input) return;
+
+                field.addEventListener('click', function(e) {
+                  if (e.target && e.target.closest('button, select, option, a')) return;
+                  openDateInput(input);
+                });
+
+                // input 자체 mousedown에서 showPicker 호출 — input 영역 어디를 클릭해도 달력 오픈
+                input.addEventListener('mousedown', function(e) {
+                  e.preventDefault();
+                  openDateInput(input);
+                });
+
+                var label = field.querySelector('label');
+                if (label) {
+                  label.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    openDateInput(input);
+                  });
+                }
+              });
+            })();
+
+            // 목적지 계층 드롭다운 초기화 (ap-dest-picker.js 로드 대기)
+            function initHotelDestPicker() {
+              if (!window.APDestPicker) { setTimeout(initHotelDestPicker, 50); return; }
+              APDestPicker.init({
+                trigger: document.getElementById('apHotelDestTrigger'),
+                panel: document.getElementById('apHotelDestPanel'),
+                labelEl: document.getElementById('apHotelDestLabel'),
+                countryInput: document.getElementById('apHotelCountryCode'),
+                destInput: document.getElementById('apHotelDestinationCode')
+              });
+            }
+            initHotelDestPicker();
+
+            // 숙소 체크인/체크아웃 자동 보정 + 유효성 (ap-date-range.js 로드 대기)
+            function initHotelDateRange() {
+              if (!window.APDateRange) { setTimeout(initHotelDateRange, 50); return; }
+              APDateRange.bind(
+                document.getElementById('apHotelCheckin'),
+                document.getElementById('apHotelCheckout')
+              );
+            }
+            initHotelDateRange();
+
+            // 기획상품 지역 칩 동적 렌더 (/api/product-regions)
+            (function() {
+              var chipset = document.getElementById('apPkgRegionChipset');
+              if (!chipset) return;
+              fetch('/api/product-regions', { credentials: 'same-origin' })
+                .then(function(r) { return r.ok ? r.json() : []; })
+                .then(function(list) {
+                  if (!Array.isArray(list)) return;
+                  list.sort(function(a, b) {
+                    var ao = a.display_order != null ? a.display_order : 999;
+                    var bo = b.display_order != null ? b.display_order : 999;
+                    return ao - bo;
+                  });
+                  list.forEach(function(r) {
+                    var name = r.region_name;
+                    if (!name) return;
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'ap-filter-chip';
+                    btn.setAttribute('data-value', name);
+                    btn.textContent = name;
+                    chipset.appendChild(btn);
+                  });
+                  // chipset은 data-chip-group 공용 로직으로 이미 클릭 이벤트 위임이 되어 있으므로 재바인딩 불필요
+                  // (document.querySelectorAll('#apHero [data-chip-group]') 시점에 바인딩됐다면 신규 btn 누락 가능 → 직접 바인딩)
+                  var hiddenTarget = document.getElementById('apPkgRegion');
+                  chipset.querySelectorAll('.ap-filter-chip').forEach(function(chip) {
+                    if (chip.dataset._bound === '1') return;
+                    chip.dataset._bound = '1';
+                    chip.addEventListener('click', function() {
+                      chipset.querySelectorAll('.ap-filter-chip').forEach(function(c) { c.classList.remove('is-active'); });
+                      chip.classList.add('is-active');
+                      if (hiddenTarget) hiddenTarget.value = chip.getAttribute('data-value') || '';
+                    });
+                  });
+                })
+                .catch(function() { /* 실패 시 정적 '전체' 칩만 유지 */ });
+            })();
+
+            // 기획상품 카테고리 동적 렌더 (/api/categories) — '전체' 없음, '패키지 여행' 기본값
+            (function() {
+              var select = document.getElementById('apPkgCategory');
+              if (!select) return;
+              fetch('/api/categories', { credentials: 'same-origin' })
+                .then(function(r) { return r.ok ? r.json() : []; })
+                .then(function(list) {
+                  if (!Array.isArray(list) || list.length === 0) return;
+                  list.sort(function(a, b) {
+                    var ao = a.display_order != null ? a.display_order : 999;
+                    var bo = b.display_order != null ? b.display_order : 999;
+                    return ao - bo;
+                  });
+                  select.innerHTML = '';
+                  var defaultName = '패키지 여행';
+                  var defaultFound = false;
+                  list.forEach(function(c) {
+                    var name = c.category_name;
+                    if (!name) return;
+                    var opt = document.createElement('option');
+                    opt.value = name;
+                    opt.textContent = name;
+                    if (name === defaultName) { opt.selected = true; defaultFound = true; }
+                    select.appendChild(opt);
+                  });
+                  // '패키지 여행' 이름이 관리자에서 바뀐 경우 첫 옵션(display_order 1번)을 기본 선택
+                  if (!defaultFound && select.options.length > 0) {
+                    select.selectedIndex = 0;
+                  }
+                })
+                .catch(function() { /* 실패 시 select 비어있음 */ });
+            })();
+          })();
+        </script>
+      </section>
+      
+      <section class="yb-section" id="recommend">
+        <div class="yb-container">
+          <div class="yb-section-head">
+            <h2>추천상품</h2>
+            <p>MD가 엄선한 추천 여행상품입니다.</p>
+          </div>
+          <div class="yb-card-grid" id="mdRecommendGrid"></div>
+        </div>
+      </section>
+
+      <div id="hotelRecoSections"></div>
+
+      <section class="yb-hero" id="pkg" style="background:#fff;">
+        <div class="yb-container yb-hero-inner" style="grid-template-columns: 1fr;">
+          <div class="yb-hero-main" id="mainBannerWrapper" style="position: relative; background: transparent; border: none; box-shadow: none; border-radius: 0; overflow: visible;">
+            <div class="yb-hero-loading" style="padding: 50px; text-align: center; color: #64748b;">
+              배너를 불러오는 중입니다...
+            </div>
+            <div class="yb-hero-nav" style="position: absolute; bottom: 20px; left: 20px; z-index: 10; display: flex; gap: 8px;">
+              <button type="button" onclick="moveSlide(-1)" style="background: rgba(15,23,42,0.5); color: #fff; border: none; width: 36px; height: 36px; border-radius: 10px; cursor: pointer;">❮</button>
+              <button type="button" onclick="moveSlide(1)" style="background: rgba(15,23,42,0.5); color: #fff; border: none; width: 36px; height: 36px; border-radius: 10px; cursor: pointer;">❯</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="yb-section yb-live-section" id="liveTravelSection">
+        <div class="yb-container">
+          <div class="yb-live-head">
+            <h2>PIVOT LIVE!</h2>
+            <p>✈ 여행준비! 💰 가격비교! 😆 재미보장!<br></p>
+          </div>
+      
+          <div class="yb-live-grid" id="liveVideoGrid"></div>
+      
+        </div>
+      </section>
+      
+      <div class="yb-live-modal" id="liveVideoModal" hidden>
+        <div class="yb-live-modal-dim" onclick="closeLiveVideoModal()"></div>
+        <div class="yb-live-modal-box">
+          <button type="button" class="yb-live-modal-close" onclick="closeLiveVideoModal()">✕</button>
+
+          <div class="yb-live-modal-layout">
+            <div class="yb-live-modal-info" id="liveModalInfo">
+              </div>
+
+            <div class="yb-live-modal-content">
+              <div class="yb-live-modal-video">
+                <div class="yb-live-modal-frame" id="liveVideoFrameWrap"></div>
+              </div>
+
+              <div class="yb-live-modal-sidebar">
+                <h3 class="yb-live-sidebar-title">지금 판매중인 상품</h3>
+                <div class="yb-live-product-list" id="liveModalProducts">
+                  </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <section class="yb-section yb-ad-section">
+        <div class="yb-container">
+          <div id="adBannerWrapper" class="yb-ad-wrapper"></div>
+        </div>
+      </section>
+    </main>
+
+   <footer th:replace="~{user/footer :: footer}"></footer>
+
+   <aside id="flBannerWrapper" class="yb-fl-side"></aside>
+
+   <div id="popupContainer"></div>
+   
+  <script th:inline="javascript">
+    window.TOUR_API_URL = /*[[${@environment.getProperty('api.user-url')}]]*/ '';
+    window.TOUR_CDN_URL = /*[[${@environment.getProperty('cdn.base-url')}]]*/ '';
+  </script>
+
+   <script src="/user/js/index.js?v=5"></script>
+   
+  </body>
+</html>
+

@@ -1,0 +1,11 @@
+body.front {
+  background: #f8fafc;
+}
+
+.air-my-main {
+  min-height: 70vh;
+}
+
+#air-my-app {
+  min-height: 60vh;
+}

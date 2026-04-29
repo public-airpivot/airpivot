@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>숙소 예약내역 — AirPivot 관리자</title>
+  <link rel="stylesheet" th:href="@{/admin/css/index.css}" />
+  <link rel="stylesheet" th:href="@{/admin/css/hotel_booking.css?v=20260420b}" />
+</head>
+<body>
+  <div class="layout">
+    <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+    <main class="main">
+      <header th:replace="~{admin/fragments :: topbar}"></header>
+
+      <p class="hbk-page-title">숙소 예약 건을 조회하고 상태 변경, 취소 처리, 결제 정보를 확인합니다.</p>
+
+      <div th:if="${flashMessage != null}" class="hbk-flash hbk-flash--ok" th:text="${flashMessage}"></div>
+      <div th:if="${flashError != null}" class="hbk-flash hbk-flash--err" th:text="${flashError}"></div>
+
+      <section class="hbk-card hbk-stats">
+        <div class="hbk-stat">
+          <span class="hbk-stat-label">전체</span>
+          <strong class="hbk-stat-value" th:text="${statsTotal}">0</strong>
+        </div>
+        <div class="hbk-stat">
+          <span class="hbk-stat-label">예약완료</span>
+          <strong class="hbk-stat-value hbk-stat-value--ok" th:text="${statsConfirmed}">0</strong>
+        </div>
+        <div class="hbk-stat">
+          <span class="hbk-stat-label">취소</span>
+          <strong class="hbk-stat-value hbk-stat-value--cancel" th:text="${statsCancelled}">0</strong>
+        </div>
+        <div class="hbk-stat hbk-stat--realtime">
+          <span class="hbk-stat-label">실시간 연동</span>
+          <strong class="hbk-stat-value hbk-stat-value--realtime" th:text="${statsRealtime}">0</strong>
+        </div>
+        <div class="hbk-stat">
+          <span class="hbk-stat-label">더미</span>
+          <strong class="hbk-stat-value" th:text="${statsDummy}">0</strong>
+        </div>
+      </section>
+
+      <section class="hbk-card">
+        <div class="hbk-card-head">
+          <h2 class="hbk-card-title">검색 / 필터</h2>
+        </div>
+
+        <form class="hbk-search-form" method="get" th:action="@{/admin/hotel-bookings}">
+          <select name="searchType" class="hbk-select">
+            <option value="all" th:selected="${searchType == 'all'}">전체</option>
+            <option value="bookingNo" th:selected="${searchType == 'bookingNo'}">예약번호</option>
+            <option value="memberId" th:selected="${searchType == 'memberId'}">회원ID</option>
+            <option value="guestName" th:selected="${searchType == 'guestName'}">게스트명</option>
+            <option value="guestPhone" th:selected="${searchType == 'guestPhone'}">전화번호</option>
+          </select>
+          <input type="text" name="keyword" class="hbk-input" th:value="${keyword}" placeholder="검색어를 입력하세요" />
+
+          <select name="status" class="hbk-select">
+            <option value="" th:selected="${status == ''}">상태(전체)</option>
+            <option value="예약완료" th:selected="${status == '예약완료'}">예약완료</option>
+            <option value="취소" th:selected="${status == '취소'}">취소</option>
+          </select>
+
+          <select name="memberType" class="hbk-select">
+            <option value="" th:selected="${memberType == ''}">회원구분(전체)</option>
+            <option value="member" th:selected="${memberType == 'member'}">회원</option>
+            <option value="guest" th:selected="${memberType == 'guest'}">비회원</option>
+          </select>
+
+          <input type="date" name="checkInFrom" class="hbk-input" th:value="${checkInFrom}" title="체크인 시작" />
+          <span class="hbk-tilde">~</span>
+          <input type="date" name="checkInTo" class="hbk-input" th:value="${checkInTo}" title="체크인 종료" />
+
+          <select name="size" class="hbk-select">
+            <option value="10" th:selected="${size == 10}">10개</option>
+            <option value="20" th:selected="${size == 20}">20개</option>
+            <option value="50" th:selected="${size == 50}">50개</option>
+          </select>
+
+          <button type="submit" class="hbk-btn hbk-btn--submit">검색</button>
+          <a th:href="@{/admin/hotel-bookings}" class="hbk-btn hbk-btn--reset">초기화</a>
+        </form>
+      </section>
+
+      <section class="hbk-card">
+        <div class="hbk-card-head">
+          <h2 class="hbk-card-title">숙소 예약 리스트</h2>
+          <div class="hbk-count-text">총 <b th:text="${totalCount}">0</b>건</div>
+        </div>
+
+        <div class="hbk-error" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
+
+        <div class="hbk-table-wrap">
+          <table class="hbk-table">
+            <thead>
+              <tr>
+                <th>예약번호</th>
+                <th>호텔</th>
+                <th>체크인</th>
+                <th>체크아웃</th>
+                <th>게스트</th>
+                <th>회원구분</th>
+                <th>예약유형</th>
+                <th>상태</th>
+                <th>결제금액</th>
+                <th>예약일</th>
+                <th>상세</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:if="${#lists.isEmpty(list)}">
+                <td colspan="11" class="hbk-empty">조회된 예약이 없습니다.</td>
+              </tr>
+
+              <tr th:each="b : ${list}">
+                <td class="hbk-mono" th:text="${b['bookingNo']}">HTL-00000000</td>
+                <td>
+                  <span th:text="${b['hotelName']}">호텔명</span>
+                  <small class="hbk-sub" th:text="'(' + ${b['hotelCode']} + ')'">(0)</small>
+                </td>
+                <td th:text="${b['checkIn']}">2026-04-20</td>
+                <td th:text="${b['checkOut']}">2026-04-22</td>
+                <td>
+                  <strong th:text="${b['guestNameKo'] != null ? b['guestNameKo'] : '-'}">홍길동</strong>
+                  <small class="hbk-sub" th:text="${b['guestPhone'] != null ? b['guestPhone'] : ''}"></small>
+                </td>
+                <td>
+                  <span class="hbk-badge"
+                        th:classappend="${b['isMember']} ? ' hbk-badge--member' : ' hbk-badge--guest'"
+                        th:text="${b['isMember']} ? '회원' : '비회원'">회원</span>
+                </td>
+                <td>
+                  <span class="hbk-badge"
+                        th:classappend="${b['isRealtime']} ? ' hbk-badge--realtime' : ' hbk-badge--dummy'"
+                        th:text="${b['isRealtime']} ? '실시간' : '더미'">더미</span>
+                  <small class="hbk-sub hbk-mono" th:if="${b['hotelbedsRef'] != null}" th:text="${b['hotelbedsRef']}"></small>
+                </td>
+                <td>
+                  <span class="hbk-badge"
+                        th:classappend="${b['bookingStatus'] == '예약완료'} ? ' hbk-badge--ok' : ' hbk-badge--cancel'"
+                        th:text="${b['bookingStatus']}">예약완료</span>
+                </td>
+                <td class="hbk-right" th:text="${b['totalPrice'] != null} ? ${#numbers.formatInteger(b['totalPrice'], 0, 'COMMA')} + '원' : '-'">0원</td>
+                <td th:text="${b['createdAt']}">2026-04-20 10:00</td>
+                <td>
+                  <a class="hbk-detail-link" th:href="@{/admin/hotel-bookings/{no}(no=${b['bookingNo']})}">보기</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hbk-pagination" th:if="${totalPages > 0}">
+          <a th:if="${currentPage > 1}"
+             th:href="@{/admin/hotel-bookings(page=${currentPage - 1}, size=${size}, searchType=${searchType}, keyword=${keyword}, status=${status}, memberType=${memberType}, checkInFrom=${checkInFrom}, checkInTo=${checkInTo})}"
+             class="hbk-page-btn">이전</a>
+          <span th:unless="${currentPage > 1}" class="hbk-page-btn hbk-page-btn--disabled">이전</span>
+
+          <th:block th:each="num : ${#numbers.sequence(1, totalPages)}">
+            <span th:if="${num == currentPage}" class="hbk-page-current" th:text="${num}">1</span>
+            <a th:unless="${num == currentPage}"
+               th:href="@{/admin/hotel-bookings(page=${num}, size=${size}, searchType=${searchType}, keyword=${keyword}, status=${status}, memberType=${memberType}, checkInFrom=${checkInFrom}, checkInTo=${checkInTo})}"
+               class="hbk-page-link" th:text="${num}">1</a>
+          </th:block>
+
+          <a th:if="${currentPage < totalPages}"
+             th:href="@{/admin/hotel-bookings(page=${currentPage + 1}, size=${size}, searchType=${searchType}, keyword=${keyword}, status=${status}, memberType=${memberType}, checkInFrom=${checkInFrom}, checkInTo=${checkInTo})}"
+             class="hbk-page-btn">다음</a>
+          <span th:unless="${currentPage < totalPages}" class="hbk-page-btn hbk-page-btn--disabled">다음</span>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

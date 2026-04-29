@@ -1,0 +1,275 @@
+/* 1:1문의 관리 */
+
+.qa-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.qa-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text-main);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.qa-tab:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.qa-tab--active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.qa-tab--active:hover {
+  color: #fff;
+}
+
+.qa-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.qa-select,
+.qa-input {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  background: #fff;
+  color: var(--text-main);
+}
+
+.qa-select {
+  min-width: 140px;
+  cursor: pointer;
+}
+
+.qa-input {
+  flex: 1 1 220px;
+  min-width: 200px;
+}
+
+.qa-select:focus,
+.qa-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+}
+
+.qa-btn {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.qa-btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.qa-btn--primary:hover {
+  filter: brightness(1.05);
+}
+
+.qa-btn--ghost {
+  background: #fff;
+  border-color: var(--border);
+  color: var(--text-main);
+}
+
+.qa-btn--ghost:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.qa-table-wrap {
+  overflow-x: auto;
+}
+
+.qa-table {
+  width: 100%;
+  min-width: 820px;
+  border-collapse: collapse;
+}
+
+.qa-table th,
+.qa-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+.qa-table th {
+  background: #f9fafb;
+  color: var(--text-sub);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.qa-table tbody tr:hover {
+  background: #fafafa;
+}
+
+.qa-center {
+  text-align: center;
+}
+
+.qa-title {
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.qa-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  border: 1px solid transparent;
+}
+
+.qa-status--wait {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fde68a;
+}
+
+.qa-status--done {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.qa-actions {
+  display: inline-flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.qa-action-btn {
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.qa-action-btn--primary {
+  background: #eff6ff;
+  color: var(--accent);
+  border-color: #bfdbfe;
+}
+
+.qa-action-btn--primary:hover {
+  background: #dbeafe;
+}
+
+.qa-action-btn--danger {
+  background: #fff;
+  color: #ef4444;
+  border-color: #fecaca;
+}
+
+.qa-action-btn--danger:hover {
+  background: #fef2f2;
+  border-color: #ef4444;
+}
+
+.qa-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.qa-page-btn {
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 800;
+  font-family: inherit;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text-main);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.qa-page-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.qa-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.qa-page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text-main);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.qa-page-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.qa-page-current {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+}
+

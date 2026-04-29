@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>여행상품 검색 — AirPivot</title>
+    <link rel="stylesheet" th:href="@{/user/css/index.css(v='20260420o')}" />
+    <link rel="stylesheet" th:href="@{/user/css/package.css(v='20260420c')}" />
+  </head>
+  <body class="front">
+    <div th:replace="~{user/top_with_search :: top_with_search('package')}"></div>
+
+    <main>
+      <div class="yb-container pkg-page">
+        <div class="pkg-toolbar">
+          <div class="pkg-sort-wrap">
+            <select id="pkgSort" class="pkg-sort" aria-label="정렬 기준">
+              <option value="recommend" th:selected="${currentSort == 'recommend'}">추천순</option>
+              <option value="latest" th:selected="${currentSort == 'latest'}">최신등록순</option>
+              <option value="price_asc" th:selected="${currentSort == 'price_asc'}">가격 낮은순</option>
+              <option value="price_desc" th:selected="${currentSort == 'price_desc'}">가격 높은순</option>
+            </select>
+          </div>
+        </div>
+
+        <ul class="pkg-grid">
+          <li th:each="p : ${products}"
+              th:with="isHoneymoon=${#strings.contains(p['category_name'] ?: '', '허니') or #strings.contains(p['category_name'] ?: '', '신혼') or #strings.contains(p['category_name'] ?: '', '결혼') or #strings.contains(p['category_name'] ?: '', '사랑')}">
+            <article th:class="|pkg-card${p['recommended'] ? ' pkg-card--rec' : ''}${isHoneymoon ? ' pkg-card--honeymoon' : ''}|">
+              <span class="pkg-rec-badge" th:if="${p['recommended']}">추천</span>
+              <a class="pkg-card-link"
+                 th:href="@{/user/package-view(id=${p['product_id'] != null ? p['product_id'] : p['product_id']})}">
+                <div class="pkg-card-thumb">
+                  <img th:if="${(p['thumbnail'] ?: p['product_thumbnail']) != null}"
+                       th:src="${p['thumbnail'] ?: p['product_thumbnail']}"
+                       alt="" loading="lazy" />
+                </div>
+                <div class="pkg-card-body">
+                  <h2 class="pkg-card-title" th:text="${p['name'] ?: p['product_name']}"></h2>
+                  <p class="pkg-card-desc" th:if="${p['subtitle'] ?: p['product_subtitle']}"
+                     th:text="${p['subtitle'] ?: p['product_subtitle']}"></p>
+                  <div class="pkg-tags">
+                    <span class="pkg-tag pkg-tag--navy" th:if="${p['category_name']}" th:text="${p['category_name']}"></span>
+                    <span class="pkg-tag pkg-tag--teal" th:if="${p['region_name']}" th:text="${p['region_name']}"></span>
+                  </div>
+                  <div class="pkg-price" th:if="${p['option1_sale_price'] != null}">
+                    <span class="pkg-price-current"
+                          th:text="${#numbers.formatInteger(p['option1_sale_price'], 0, 'COMMA') + '원~'}"></span>
+                    <div class="pkg-price-sub" th:if="${p['option1_regular_price'] != null and p['option1_sale_price'] != null and p['option1_regular_price'] > p['option1_sale_price']}">
+                      <s class="pkg-price-origin"
+                         th:text="${#numbers.formatInteger(p['option1_regular_price'], 0, 'COMMA')}"></s>
+                      <span class="pkg-price-discount"
+                            th:text="${#numbers.formatInteger((p['option1_regular_price'] - p['option1_sale_price']) * 100 / p['option1_regular_price'], 0) + '%'}"></span>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </article>
+          </li>
+        </ul>
+
+        <div class="pkg-empty" th:if="${#lists.isEmpty(products)}">
+          <p>조건에 맞는 상품이 없습니다.</p>
+        </div>
+
+        <nav class="pkg-pagination" th:if="${totalPages > 1}" aria-label="페이지 이동"
+             th:with="blockSize=5, blockNum=${(currentPage - 1) / blockSize}, blockStart=${blockNum * blockSize + 1}, blockEnd=${blockStart + blockSize - 1 > totalPages ? totalPages : blockStart + blockSize - 1}">
+          <a class="pkg-page-btn" th:if="${blockStart > 1}"
+             th:href="@{/user/package(page=${blockStart - 1}, category=${currentCategory}, region=${currentRegion}, sort=${currentSort}, departure=${currentDeparture})}">이전</a>
+          <span th:each="i : ${#numbers.sequence(blockStart, blockEnd)}">
+            <a class="pkg-page-btn" th:classappend="${i == currentPage} ? ' is-active'"
+               th:href="@{/user/package(page=${i}, category=${currentCategory}, region=${currentRegion}, sort=${currentSort}, departure=${currentDeparture})}"
+               th:text="${i}"></a>
+          </span>
+          <a class="pkg-page-btn" th:if="${blockEnd < totalPages}"
+             th:href="@{/user/package(page=${blockEnd + 1}, category=${currentCategory}, region=${currentRegion}, sort=${currentSort}, departure=${currentDeparture})}">다음</a>
+        </nav>
+      </div>
+    </main>
+
+    <footer th:replace="~{user/footer :: footer}"></footer>
+
+    <script th:inline="none">
+      document.getElementById('pkgSort').addEventListener('change', function() {
+        var params = new URLSearchParams(window.location.search);
+        params.set('sort', this.value);
+        params.delete('page');
+        window.location.href = '/user/package?' + params.toString();
+      });
+    </script>
+  </body>
+</html>

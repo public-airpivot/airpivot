@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>숙소 목록 — AirPivot 관리자</title>
+    <link rel="stylesheet" href="/admin/css/index.css" />
+    <link rel="stylesheet" href="/admin/css/hotel.css?v=20260416" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+
+        <!-- ① 상단 바: 실시간 토글 + API 카운터 + 환율 + 통계 -->
+        <div class="htl-top-bar">
+          <div class="htl-top-bar-left">
+            <label class="htl-toggle">
+              <input type="checkbox" id="realtimeToggle" onchange="toggleRealtimeMode(this.checked)" />
+              <span class="htl-toggle-slider"></span>
+              <span class="htl-toggle-label">실시간 API</span>
+            </label>
+            <span id="apiCounter" class="htl-api-counter">API -/50</span>
+            <span class="htl-top-sep"></span>
+            <span class="htl-top-label">환율</span>
+            <span class="htl-top-rate">1 EUR =</span>
+            <input type="number" id="exchangeRateInput" class="htl-exchange-input" step="0.01" />
+            <span class="htl-top-rate">KRW</span>
+            <button type="button" class="htl-btn htl-btn--sm" onclick="updateExchangeRate()">환율 적용</button>
+            <span class="htl-top-sep"></span>
+            <button type="button" class="htl-btn htl-btn--warn" id="refreshCostBtn" onclick="openCostRefreshPanel()" disabled>원가 최신화</button>
+          </div>
+          <div class="htl-top-bar-right">
+            <span id="statsTotal" class="htl-stat-badge">전체: -</span>
+            <span id="statsActive" class="htl-stat-badge htl-stat-badge--active">표시: -</span>
+          </div>
+        </div>
+
+        <!-- 원가 최신화 도시 선택 패널 -->
+        <div id="costRefreshPanel" class="htl-cost-panel" style="display:none;">
+          <div class="htl-cost-panel-head">
+            <h3>원가 최신화 — 도시 선택</h3>
+            <span id="costApiInfo" class="htl-cost-api-info"></span>
+          </div>
+          <div class="htl-cost-select-bar">
+            <button type="button" class="htl-btn htl-btn--sm" onclick="toggleAllCities(true)">전체 선택</button>
+            <button type="button" class="htl-btn htl-btn--sm" onclick="toggleAllCities(false)">전체 해제</button>
+          </div>
+          <div id="costCityList" class="htl-cost-cities"></div>
+          <div class="htl-cost-actions">
+            <button type="button" class="htl-btn htl-btn--primary" onclick="executeCostRefresh()">최신화 실행</button>
+            <button type="button" class="htl-btn" onclick="closeCostRefreshPanel()">취소</button>
+          </div>
+        </div>
+
+        <!-- ② 대권역 탭 + 국가 + 도시 -->
+        <section class="pn-section">
+          <h3 class="pn-section-title">대권역 / 국가 / 도시</h3>
+          <div class="htl-region-tabs" id="regionTabs"></div>
+          <div class="htl-country-buttons" id="countryButtons"></div>
+          <div class="htl-country-buttons" id="cityButtons" style="margin-top:6px;"></div>
+        </section>
+
+        <!-- ③ 세부 필터 + 검색 -->
+        <section class="pn-section">
+          <h3 class="pn-section-title">필터 / 검색</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <select class="htl-select" id="filterStar" onchange="loadHotels()">
+              <option value="">성급 전체</option>
+              <option value="5">5성급</option><option value="4">4성급</option><option value="3">3성급</option><option value="2">2성급 이하</option>
+            </select>
+            <select class="htl-select" id="filterType" onchange="loadHotels()">
+              <option value="">유형 전체</option>
+              <option value="호텔">호텔</option><option value="리조트">리조트</option><option value="아파트먼트">아파트먼트</option><option value="부티크">부티크</option><option value="게스트하우스">게스트하우스</option>
+            </select>
+            <select class="htl-select" id="filterBreakfast" onchange="loadHotels()">
+              <option value="">조식 전체</option>
+              <option value="yes">조식 포함</option><option value="no">조식 미포함</option>
+            </select>
+            <select class="htl-select" id="filterActive" onchange="loadHotels()">
+              <option value="">노출 전체</option>
+              <option value="yes">표시</option><option value="no">숨김</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <select class="htl-select" id="searchField" style="min-width:100px;">
+              <option value="all">전체</option>
+              <option value="name">호텔명</option>
+              <option value="code">호텔코드</option>
+              <option value="chain">체인명</option>
+              <option value="address">주소</option>
+            </select>
+            <input class="htl-search-input" type="text" id="searchInput" placeholder="검색어를 입력하세요" style="width:200px;flex:none;min-width:0;" />
+            <button type="button" class="htl-search-btn htl-search-btn--primary" onclick="loadHotels()">검색</button>
+            <button type="button" class="htl-search-btn" onclick="resetSearch()">초기화</button>
+            <select class="htl-select" id="sortDropdown" onchange="applySortDropdown()" style="min-width:110px;">
+              <option value="">정렬</option>
+              <option value="salePrice_asc">판매가 낮은순</option>
+              <option value="salePrice_desc">판매가 높은순</option>
+              <option value="costPrice_asc">원가 낮은순</option>
+              <option value="costPrice_desc">원가 높은순</option>
+              <option value="profitRate_desc">수익률 높은순</option>
+              <option value="profitRate_asc">수익률 낮은순</option>
+              <option value="starRating_desc">성급 높은순</option>
+              <option value="starRating_asc">성급 낮은순</option>
+              <option value="nameKo_asc">호텔명 ▲</option>
+              <option value="nameKo_desc">호텔명 ▼</option>
+              <option value="hotelCode_asc">호텔코드 ▲</option>
+              <option value="hotelCode_desc">호텔코드 ▼</option>
+              <option value="createdAt_asc">등록일순</option>
+              <option value="createdAt_desc">등록일 역순</option>
+              <option value="updatedAt_desc">최근 수정순</option>
+            </select>
+            <fieldset class="htl-radio-group" style="margin:0 0 0 auto;flex-shrink:0;">
+              <legend class="htl-radio-legend">수익률</legend>
+              <label class="htl-radio"><input type="radio" name="rate_apply" value="all" checked onchange="loadHotels()" /><span>전체</span></label>
+              <label class="htl-radio"><input type="radio" name="rate_apply" value="applied" onchange="loadHotels()" /><span>적용</span></label>
+              <label class="htl-radio"><input type="radio" name="rate_apply" value="notApplied" onchange="loadHotels()" /><span>미적용</span></label>
+            </fieldset>
+          </div>
+        </section>
+
+        <!-- ④ 마진율 일괄 적용 -->
+        <section class="pn-section htl-batch-section" id="batchSection" style="display:none;">
+          <h3 class="pn-section-title">마진율 일괄 적용</h3>
+          <div class="htl-batch-bar">
+            <span id="batchTarget">선택된 조건: 전체</span>
+            <input type="number" id="batchRateInput" class="htl-rate-input" step="0.01" min="0" max="999" placeholder="마진율%" />
+            <button type="button" class="htl-btn htl-btn--primary" onclick="applyBatchRate()">일괄 적용</button>
+          </div>
+        </section>
+
+        <!-- ⑤ 호텔 리스트 -->
+        <section class="pn-section">
+          <div class="htl-list-head">
+            <h3 class="pn-section-title htl-list-title">호텔 리스트 <span id="listCount"></span></h3>
+            <div class="htl-list-head-right">
+              <button type="button" class="htl-btn htl-btn--sm" onclick="batchActivate()">일괄 표시 전환</button>
+              <button type="button" class="htl-btn htl-btn--sm" onclick="resetAvailability()">잔여 수 재배정</button>
+              <button type="button" class="htl-btn htl-btn--sm" onclick="toggleBatchSection()">일괄 마진 적용</button>
+              <select id="pageSize" class="htl-select" onchange="loadHotels()">
+                <option value="10">10개씩</option>
+                <option value="20" selected>20개씩</option>
+                <option value="50">50개씩</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="htl-table-wrap" role="region" tabindex="0">
+            <table class="htl-table">
+              <thead>
+                <tr>
+                  <th scope="col" class="htl-sortable" data-sort="countryCode">국가 <span class="htl-sort-icon"></span></th>
+                  <th scope="col" class="htl-sortable" data-sort="destinationName">도시 <span class="htl-sort-icon"></span></th>
+                  <th scope="col" class="htl-sortable" data-sort="hotelCode">호텔코드 <span class="htl-sort-icon"></span></th>
+                  <th scope="col">이미지</th>
+                  <th scope="col" class="htl-sortable" data-sort="nameKo">호텔명 <span class="htl-sort-icon"></span></th>
+                  <th scope="col" class="htl-sortable" data-sort="accommodationTag">유형 <span class="htl-sort-icon"></span></th>
+                  <th scope="col" class="htl-sortable" data-sort="starRating">성급 <span class="htl-sort-icon"></span></th>
+                  <th scope="col" class="htl-sortable" data-sort="hasBreakfast">조식 <span class="htl-sort-icon"></span></th>
+                  <th scope="col" class="htl-sortable" data-sort="costPrice">원가 <span class="htl-sort-icon"></span></th>
+                  <th scope="col" class="htl-sortable" data-sort="salePrice">판매가 <span class="htl-sort-icon"></span></th>
+                  <th scope="col" class="htl-sortable" data-sort="profitRate">수익률% <span class="htl-sort-icon"></span></th>
+                  <th scope="col" class="htl-sortable" data-sort="isActive">노출 <span class="htl-sort-icon"></span></th>
+                  <th scope="col">상세</th>
+                </tr>
+              </thead>
+              <tbody id="hotelTableBody">
+                <tr><td colspan="13" class="htl-center">로딩 중...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <nav class="htl-pagination" id="pagination"></nav>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const API_BASE = '/api/hotel';
+      let currentPage = 0;
+      let currentCountry = '';
+      let currentRegion = '';
+      let currentCity = '';
+      let exchangeRate = 1450;
+
+      let realtimeMode = false;
+
+      // 초기 로드
+      document.addEventListener('DOMContentLoaded', () => {
+        loadRealtimeMode();
+        loadExchangeRate();
+        loadRegions();
+        loadStats();
+        loadHotels();
+      });
+
+      // ======== 실시간 모드 + API 카운터 ========
+      async function loadRealtimeMode() {
+        try {
+          const res = await fetch(API_BASE + '/admin/realtime-mode');
+          const data = await res.json();
+          realtimeMode = data.realtimeMode;
+          document.getElementById('realtimeToggle').checked = realtimeMode;
+          document.getElementById('refreshCostBtn').disabled = !realtimeMode;
+          updateApiCounter(data.apiCount, data.apiLimit);
+        } catch(e) { console.error(e); }
+      }
+
+      async function toggleRealtimeMode(enabled) {
+        try {
+          const res = await fetch(API_BASE + '/admin/realtime-mode', {
+            method: 'PUT', headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({realtimeMode: enabled})
+          });
+          const data = await res.json();
+          realtimeMode = data.realtimeMode;
+          document.getElementById('refreshCostBtn').disabled = !realtimeMode;
+          updateApiCounter(data.apiCount, data.apiLimit);
+        } catch(e) { alert('모드 변경 실패'); }
+      }
+
+      function updateApiCounter(count, limit) {
+        const el = document.getElementById('apiCounter');
+        const remaining = limit - count;
+        el.textContent = 'API ' + remaining + '/' + limit;
+        el.className = 'htl-api-counter' + (remaining <= 5 ? ' htl-api-counter--low' : '');
+      }
+
+      // ======== 원가 최신화 패널 ========
+      async function openCostRefreshPanel() {
+        const panel = document.getElementById('costRefreshPanel');
+        panel.style.display = '';
+        try {
+          const res = await fetch(API_BASE + '/admin/refresh-cost/cities');
+          const cities = await res.json();
+          const listEl = document.getElementById('costCityList');
+          listEl.innerHTML = cities.map(c =>
+            `<label class="htl-cost-city">
+              <input type="checkbox" value="${c.destinationCode}" onchange="updateCostApiInfo()" />
+              <span>${c.destinationName} (${c.countryCode})</span>
+              <small>${c.hotelCount}개 호텔</small>
+            </label>`
+          ).join('');
+          updateCostApiInfo();
+        } catch(e) { alert('도시 목록 로드 실패'); }
+      }
+
+      function closeCostRefreshPanel() {
+        document.getElementById('costRefreshPanel').style.display = 'none';
+      }
+
+      function toggleAllCities(checked) {
+        document.querySelectorAll('#costCityList input[type="checkbox"]').forEach(cb => cb.checked = checked);
+        updateCostApiInfo();
+      }
+
+      function updateCostApiInfo() {
+        const checked = document.querySelectorAll('#costCityList input:checked').length;
+        const el = document.getElementById('costApiInfo');
+        el.textContent = '선택: ' + checked + '개 도시 = API ' + checked + '회 소모';
+      }
+
+      let refreshTimer = null;
+
+      async function executeCostRefresh() {
+        const codes = Array.from(document.querySelectorAll('#costCityList input:checked')).map(i => i.value);
+        if (codes.length === 0) { alert('도시를 선택하세요'); return; }
+        if (!confirm(codes.length + '개 도시 원가 최신화를 실행합니다. API ' + codes.length + '회 소모됩니다.')) return;
+
+        try {
+          const res = await fetch(API_BASE + '/admin/refresh-cost', {
+            method: 'POST', headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({destinationCodes: codes})
+          });
+          const data = await res.json();
+          if (data.error) { alert(data.error); return; }
+
+          closeCostRefreshPanel();
+          showRefreshProgress();
+          refreshTimer = setInterval(pollRefreshProgress, 1000);
+        } catch(e) { alert('원가 최신화 실패: ' + e.message); }
+      }
+
+      function showRefreshProgress() {
+        let container = document.getElementById('refreshProgressContainer');
+        if (!container) {
+          container = document.createElement('section');
+          container.id = 'refreshProgressContainer';
+          container.className = 'pn-section';
+          const main = document.querySelector('.htl-table-wrap').parentElement;
+          main.insertBefore(container, document.querySelector('.htl-table-wrap'));
+        }
+        container.innerHTML = `<div class="htl-progress-box">
+          <div class="htl-progress-text">
+            <span class="htl-progress-bar-icon">▎</span>
+            <span id="refreshProgressLabel">원가 최신화 진행 중... 0%</span>
+          </div>
+          <div class="htl-progress-track"><div class="htl-progress-fill" id="refreshProgressFill" style="width:0%"></div></div>
+        </div>`;
+      }
+
+      async function pollRefreshProgress() {
+        try {
+          const res = await fetch(API_BASE + '/admin/refresh-cost/progress');
+          const data = await res.json();
+          const pct = data.percent || 0;
+          const label = document.getElementById('refreshProgressLabel');
+          const fill = document.getElementById('refreshProgressFill');
+          if (label) label.textContent = '원가 최신화 진행 중... ' + pct + '% (' + data.current + '/' + data.total + ')';
+          if (fill) fill.style.width = pct + '%';
+
+          if (data.status === 'done' || data.status === 'error') {
+            clearInterval(refreshTimer);
+            refreshTimer = null;
+            const container = document.getElementById('refreshProgressContainer');
+            if (container) container.remove();
+            loadRealtimeMode();
+            loadHotels();
+
+            if (data.status === 'done' && data.changes && data.changes.length > 0) {
+              showCostChangeAccordions(data.changes);
+              alert(data.totalUpdated + '개 호텔 원가 변동 감지. 아코디언에서 수익률을 조정하세요.');
+            } else if (data.status === 'done') {
+              alert('원가 변동 없음');
+            } else {
+              alert('원가 최신화 중 오류 발생');
+            }
+          }
+        } catch(e) { console.error(e); }
+      }
+
+      // ======== 아코디언 수익률 재조정 ========
+      let pendingAdjustments = [];
+
+      function showCostChangeAccordions(changes) {
+        pendingAdjustments = changes;
+        let container = document.getElementById('accordionContainer');
+        if (!container) {
+          container = document.createElement('section');
+          container.id = 'accordionContainer';
+          container.className = 'pn-section';
+          document.querySelector('.htl-table-wrap').parentElement.insertBefore(container, document.querySelector('.htl-table-wrap'));
+        }
+
+        // 상승/하락 집계
+        let upCount = 0, downCount = 0;
+        changes.forEach(c => {
+          const o = parseFloat(c.oldCostEur || 0), n = parseFloat(c.newCostEur || 0);
+          if (n > o) upCount++; else if (n < o) downCount++;
+        });
+
+        let html = `<div class="htl-accordion-head">
+          <div>
+            <h3 class="pn-section-title" style="margin-bottom:4px;">원가 변동 호텔 (${changes.length}건)</h3>
+            <span class="htl-accordion-summary">
+              <span class="htl-accordion-up">상승 ${upCount}건</span>
+              <span class="htl-accordion-down">하락 ${downCount}건</span>
+            </span>
+          </div>
+          <button class="htl-btn htl-btn--sm" onclick="applyAllKeepRate()">전체 수익률 유지</button>
+        </div>`;
+
+        changes.forEach((c, idx) => {
+          const oldCost = parseFloat(c.oldCostEur || 0);
+          const newCost = parseFloat(c.newCostEur || 0);
+          const pctChange = oldCost > 0 ? ((newCost - oldCost) / oldCost * 100).toFixed(1) : 'N/A';
+          const arrow = newCost > oldCost ? '▲' : '▼';
+          const isUp = newCost > oldCost;
+          const rate = parseFloat(c.profitRate || 0);
+          const exRate = parseFloat(c.exchangeRate || 1450);
+          const oldSale = parseFloat(c.oldSaleKrw || 0);
+          const oldProfit = parseFloat(c.oldProfitKrw || 0);
+
+          // 4가지 옵션 계산
+          const newCostKrw = newCost * exRate;
+          const keepSaleRate = oldSale > 0 && newCostKrw > 0 ? ((oldSale / newCostKrw - 1) * 100).toFixed(2) : '0';
+          const keepProfitRate = oldProfit > 0 && newCostKrw > 0 ? (oldProfit / newCostKrw * 100).toFixed(2) : '0';
+          const keepRateSale = Math.floor(newCostKrw * (1 + rate / 100) / 10) * 10;
+          const keepRateProfit = keepRateSale - newCostKrw;
+          const newSale = parseFloat(c.newSaleKrw || 0);
+          const saleDiff = newSale - oldSale;
+
+          html += `<div class="htl-accordion" id="accordion-${idx}">
+            <div class="htl-accordion-title">
+              <div class="htl-accordion-title-left">
+                <strong>${c.nameKo || c.nameEn}</strong>
+                <span class="htl-accordion-dest">${c.destinationName || ''}</span>
+              </div>
+              <span class="htl-accordion-change ${isUp ? 'htl-change-up' : 'htl-change-down'}">${arrow}${Math.abs(pctChange)}%</span>
+            </div>
+            <div class="htl-accordion-detail">
+              <span>원가 €${oldCost.toFixed(2)} → €${newCost.toFixed(2)}</span>
+              <span class="htl-accordion-sep">|</span>
+              <span>판매가 ₩${oldSale.toLocaleString()} → ₩${newSale.toLocaleString()} (${saleDiff >= 0 ? '+' : ''}₩${Math.round(saleDiff).toLocaleString()})</span>
+              <span class="htl-accordion-sep">|</span>
+              <span>이익금 ₩${Math.round(oldProfit).toLocaleString()} → ₩${Math.round(keepRateProfit).toLocaleString()}</span>
+            </div>
+            <div class="htl-accordion-body">
+              <div class="htl-accordion-options">
+                <label class="htl-accordion-opt">
+                  <input type="radio" name="adj-${idx}" value="keepSale" />
+                  <span>판매가 유지 (₩${oldSale.toLocaleString()}) → 수익률 ${keepSaleRate}%</span>
+                </label>
+                <label class="htl-accordion-opt">
+                  <input type="radio" name="adj-${idx}" value="keepProfit" />
+                  <span>이익금 유지 (₩${Math.round(oldProfit).toLocaleString()}) → 수익률 ${keepProfitRate}%</span>
+                </label>
+                <label class="htl-accordion-opt">
+                  <input type="radio" name="adj-${idx}" value="keepRate" checked />
+                  <span>수익률 유지 (${rate}%) → 판매가 ₩${keepRateSale.toLocaleString()}</span>
+                </label>
+                <label class="htl-accordion-opt">
+                  <input type="radio" name="adj-${idx}" value="custom" />
+                  <span>직접 입력</span>
+                  <input type="number" class="htl-rate-input" id="customRate-${idx}" step="0.01" placeholder="수익률%" style="width:80px;margin-left:8px;" />
+                </label>
+              </div>
+              <div class="htl-accordion-actions">
+                <button class="htl-btn htl-btn--primary htl-btn--sm" onclick="applyAccordion(${idx})">적용</button>
+                <button class="htl-btn htl-btn--sm" onclick="skipAccordion(${idx})">건너뛰기</button>
+              </div>
+            </div>
+          </div>`;
+        });
+
+        container.innerHTML = html;
+      }
+
+      function getAccordionRate(idx) {
+        const c = pendingAdjustments[idx];
+        const selected = document.querySelector(`input[name="adj-${idx}"]:checked`);
+        if (!selected) return parseFloat(c.profitRate || 0);
+        const exRate = parseFloat(c.exchangeRate || 1450);
+        const newCost = parseFloat(c.newCostEur || 0);
+        const newCostKrw = newCost * exRate;
+        const oldSale = parseFloat(c.oldSaleKrw || 0);
+        const oldProfit = parseFloat(c.oldProfitKrw || 0);
+
+        switch(selected.value) {
+          case 'keepSale': return newCostKrw > 0 ? parseFloat(((oldSale / newCostKrw - 1) * 100).toFixed(2)) : 0;
+          case 'keepProfit': return newCostKrw > 0 ? parseFloat((oldProfit / newCostKrw * 100).toFixed(2)) : 0;
+          case 'keepRate': return parseFloat(c.profitRate || 0);
+          case 'custom': return parseFloat(document.getElementById('customRate-' + idx).value || 0);
+          default: return parseFloat(c.profitRate || 0);
+        }
+      }
+
+      async function applyAccordion(idx) {
+        const rate = getAccordionRate(idx);
+        const c = pendingAdjustments[idx];
+        try {
+          await fetch(API_BASE + '/admin/' + c.hotelCode + '/rate', {
+            method: 'PUT', headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({profitRate: rate})
+          });
+          document.getElementById('accordion-' + idx).remove();
+          loadHotels();
+        } catch(e) { alert('적용 실패'); }
+      }
+
+      function skipAccordion(idx) {
+        // 건너뛰기 = 수익률 유지로 자동 적용
+        const c = pendingAdjustments[idx];
+        fetch(API_BASE + '/admin/' + c.hotelCode + '/rate', {
+          method: 'PUT', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({profitRate: parseFloat(c.profitRate || 0)})
+        }).then(() => {
+          document.getElementById('accordion-' + idx).remove();
+          loadHotels();
+        });
+      }
+
+      async function applyAllKeepRate() {
+        if (!confirm('모든 변동 호텔에 기존 수익률을 유지합니다.')) return;
+        const adjustments = pendingAdjustments.map(c => ({
+          hotelCode: c.hotelCode,
+          profitRate: parseFloat(c.profitRate || 0)
+        }));
+        try {
+          await fetch(API_BASE + '/admin/refresh-cost/apply', {
+            method: 'POST', headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({adjustments})
+          });
+          const container = document.getElementById('accordionContainer');
+          if (container) container.remove();
+          loadHotels();
+          alert('전체 적용 완료');
+        } catch(e) { alert('일괄 적용 실패'); }
+      }
+
+      // 환율 조회
+      async function loadExchangeRate() {
+        try {
+          const res = await fetch(API_BASE + '/admin/exchange-rate');
+          const data = await res.json();
+          exchangeRate = parseFloat(data.rate);
+          document.getElementById('exchangeRateInput').value = exchangeRate;
+        } catch(e) { console.error(e); }
+      }
+
+      // 환율 업데이트
+      async function updateExchangeRate() {
+        const rate = document.getElementById('exchangeRateInput').value;
+        if (!rate) return;
+        try {
+          const res = await fetch(API_BASE + '/admin/exchange-rate', {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({rate: parseFloat(rate)})
+          });
+          const data = await res.json();
+          exchangeRate = parseFloat(rate);
+          alert('환율 적용 완료. ' + data.recalculated + '개 호텔 판매가 재계산됨');
+          loadHotels();
+          loadStats();
+        } catch(e) { alert('환율 업데이트 실패'); }
+      }
+
+      // 통계 로드
+      async function loadStats() {
+        try {
+          const res = await fetch(API_BASE + '/admin/stats');
+          const data = await res.json();
+          document.getElementById('statsTotal').textContent = '전체: ' + data.totalHotels;
+          document.getElementById('statsActive').textContent = '표시: ' + data.activeHotels;
+        } catch(e) { console.error(e); }
+      }
+
+      // 대권역 + 국가 로드
+      async function loadRegions() {
+        try {
+          const res = await fetch(API_BASE + '/admin/regions');
+          const data = await res.json();
+          renderRegionTabs(data.regions);
+        } catch(e) { console.error(e); }
+      }
+
+      function renderRegionTabs(regions) {
+        const tabsEl = document.getElementById('regionTabs');
+        // 전체 탭
+        let html = '<button class="htl-region-tab is-active" onclick="selectRegion(this, \'\')">전체</button>';
+        regions.forEach(r => {
+          const disabled = r.totalHotels === 0 ? 'disabled' : '';
+          html += `<button class="htl-region-tab" onclick="selectRegion(this, '${r.name}')" ${disabled}>${r.name} (${r.totalHotels})</button>`;
+        });
+        tabsEl.innerHTML = html;
+
+        // 국가 버튼 데이터 저장
+        window._regionsData = regions;
+        renderCountryButtons('');
+      }
+
+      function selectRegion(btn, region) {
+        document.querySelectorAll('.htl-region-tab').forEach(b => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        currentRegion = region;
+        currentCountry = '';
+        currentCity = '';
+        currentPage = 0;
+        renderCountryButtons(region);
+        document.getElementById('cityButtons').innerHTML = '';
+        loadHotels();
+      }
+
+      function renderCountryButtons(region) {
+        const el = document.getElementById('countryButtons');
+        if (!window._regionsData) { el.innerHTML = ''; return; }
+
+        let countries = [];
+        if (region) {
+          const r = window._regionsData.find(r => r.name === region);
+          if (r) countries = r.countries;
+        } else {
+          window._regionsData.forEach(r => countries = countries.concat(r.countries));
+        }
+
+        let html = '<button class="htl-country-btn is-active" onclick="selectCountry(this, \'\')">전체</button>';
+        countries.forEach(c => {
+          html += `<button class="htl-country-btn" onclick="selectCountry(this, '${c.code}')">${c.nameKo}(${c.code}) <small>${c.hotelCount}</small></button>`;
+        });
+        el.innerHTML = html;
+      }
+
+      function selectCountry(btn, code) {
+        document.querySelectorAll('.htl-country-btn').forEach(b => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        currentCountry = code;
+        currentCity = '';
+        currentPage = 0;
+        renderCityButtons();
+        loadHotels();
+      }
+
+      function renderCityButtons() {
+        const el = document.getElementById('cityButtons');
+        if (!currentCountry) { el.innerHTML = ''; return; }
+        // 도시 목록은 API에서 가져옴
+        fetch(API_BASE + '/admin/list?page=0&size=9999&countryCode=' + currentCountry)
+          .then(r => r.json())
+          .then(data => {
+            const cities = {};
+            (data.content || []).forEach(h => {
+              if (h.destinationCode && h.destinationName) {
+                if (!cities[h.destinationCode]) cities[h.destinationCode] = { name: h.destinationName, count: 0 };
+                cities[h.destinationCode].count++;
+              }
+            });
+            let html = '<button class="htl-country-btn is-active" onclick="selectCity(this,\'\')">전체</button>';
+            Object.entries(cities).forEach(([code, info]) => {
+              html += `<button class="htl-country-btn" onclick="selectCity(this,'${code}')">${info.name}(${info.count})</button>`;
+            });
+            el.innerHTML = html;
+          });
+      }
+
+      function selectCity(btn, code) {
+        document.querySelectorAll('#cityButtons .htl-country-btn').forEach(b => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        currentCity = code;
+        currentPage = 0;
+        loadHotels();
+      }
+
+      // 호텔 목록 로드
+      async function loadHotels() {
+        const search = document.getElementById('searchInput').value;
+        const searchField = document.getElementById('searchField').value;
+        const rateFilter = document.querySelector('input[name="rate_apply"]:checked').value;
+        const size = document.getElementById('pageSize').value;
+        const filterStar = document.getElementById('filterStar').value;
+        const filterType = document.getElementById('filterType').value;
+        const filterBreakfast = document.getElementById('filterBreakfast').value;
+        const filterActive = document.getElementById('filterActive').value;
+
+        const params = new URLSearchParams({
+          page: currentPage,
+          size: size,
+          rateFilter: rateFilter,
+          searchField: searchField
+        });
+        if (currentCountry) params.set('countryCode', currentCountry);
+        if (currentCity) params.set('destinationCode', currentCity);
+        if (search) params.set('search', search);
+        if (filterStar) params.set('starRating', filterStar);
+        if (filterType) params.set('accommodationTag', filterType);
+        if (filterBreakfast) params.set('breakfastFilter', filterBreakfast);
+        if (filterActive) params.set('activeFilter', filterActive);
+        if (sortKey && sortDir) {
+          params.set('sortBy', sortKey);
+          params.set('sortDir', sortDir);
+        }
+
+        try {
+          const res = await fetch(API_BASE + '/admin/list?' + params);
+          const data = await res.json();
+          renderHotelTable(data.content);
+          applySortIndicators();
+          renderPagination(data);
+          document.getElementById('listCount').textContent = '(' + data.totalElements + '건)';
+
+          // 일괄 적용 타겟 표시
+          const parts = [];
+          if (currentCountry) parts.push(currentCountry);
+          if (currentCity) parts.push(currentCity);
+          const filterActive = document.getElementById('filterActive').value;
+          if (filterActive === 'yes') parts.push('표시만');
+          if (filterActive === 'no') parts.push('숨김만');
+          const filterStar = document.getElementById('filterStar').value;
+          if (filterStar) parts.push(filterStar + '성급');
+          const target = parts.length ? parts.join(' · ') : '전체';
+          document.getElementById('batchTarget').textContent = '적용 대상: ' + target + ' (' + data.totalElements + '건)';
+        } catch(e) {
+          document.getElementById('hotelTableBody').innerHTML = '<tr><td colspan="13" class="htl-center">데이터를 불러올 수 없습니다</td></tr>';
+        }
+      }
+
+      // 정렬 (서버측 처리 — sortKey/sortDir을 API로 넘기고 응답을 그대로 렌더)
+      var currentHotels = [];
+      var sortKey = '';
+      var sortDir = '';
+
+      function applySortIndicators() {
+        document.querySelectorAll('.htl-sortable').forEach(function(t){ t.classList.remove('asc','desc'); });
+        if (!sortKey || !sortDir) return;
+        var th = document.querySelector('.htl-sortable[data-sort="' + sortKey + '"]');
+        if (th) th.classList.add(sortDir);
+      }
+
+      document.querySelectorAll('.htl-sortable').forEach(function(th) {
+        th.addEventListener('click', function() {
+          var key = th.dataset.sort;
+          if (sortKey === key) {
+            sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            sortKey = key;
+            sortDir = 'asc';
+          }
+          currentPage = 0;
+          loadHotels();
+        });
+      });
+
+      function applySortDropdown() {
+        var val = document.getElementById('sortDropdown').value;
+        if (!val) { sortKey = ''; sortDir = ''; }
+        else {
+          var parts = val.split('_');
+          sortDir = parts.pop();
+          sortKey = parts.join('_');
+        }
+        currentPage = 0;
+        loadHotels();
+      }
+
+      function renderHotelTable(hotels, skipStore) {
+        if (!skipStore && hotels) currentHotels = hotels;
+        const tbody = document.getElementById('hotelTableBody');
+        if (!hotels || hotels.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="13" class="htl-center">검색 결과가 없습니다</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = hotels.map(h => {
+          const stars = '★'.repeat(h.starRating || 0) + '☆'.repeat(5 - (h.starRating || 0));
+          const breakfastChip = h.hasBreakfast
+            ? '<span class="htl-chip htl-chip--yes">조식</span>'
+            : '<span class="htl-chip htl-chip--no">미포함</span>';
+          const costEur = h.costPrice ? '€' + parseFloat(h.costPrice).toFixed(2) : '-';
+          const costKrw = h.costPrice ? '₩' + Math.round(parseFloat(h.costPrice) * exchangeRate).toLocaleString() : '-';
+          const saleKrw = h.salePrice && parseFloat(h.salePrice) > 0 ? '₩' + parseFloat(h.salePrice).toLocaleString() : '-';
+          const saleEur = h.salePrice && parseFloat(h.salePrice) > 0 && exchangeRate > 0
+            ? '€' + (parseFloat(h.salePrice) / exchangeRate).toFixed(2) : '-';
+          const rate = h.profitRate ? parseFloat(h.profitRate) : 0;
+          const eyeIcon = h.isActive
+            ? '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>'
+            : '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#991b1b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+          const activeLabel = h.isActive ? '표시' : '숨김';
+          const thumb = h.thumbnail
+            ? `<img src="${h.thumbnail}" class="htl-thumb-img" alt="" />`
+            : '<div class="htl-thumb"></div>';
+          const tag = h.accommodationTag || '호텔';
+
+          return `<tr>
+            <td class="htl-center">${h.countryCode || ''}</td>
+            <td class="htl-center">${h.destinationName || ''}</td>
+            <td class="htl-center htl-mono">${h.hotelCode}</td>
+            <td class="htl-center">${thumb}</td>
+            <td>
+              <div class="htl-name">
+                <strong class="htl-name-ko">${h.nameKo || ''}</strong>
+                <span class="htl-name-en">${h.nameEn || ''}</span>
+              </div>
+            </td>
+            <td class="htl-center"><span class="htl-type-tag">${tag}</span></td>
+            <td class="htl-center htl-stars">${stars}</td>
+            <td class="htl-center">${breakfastChip}</td>
+            <td class="htl-right htl-mono"><small>${costEur}</small><br/>${costKrw}</td>
+            <td class="htl-right htl-mono"><strong>${saleKrw}</strong><br/><small>${saleEur}</small></td>
+            <td class="htl-center">
+              <input class="htl-rate-input" type="number" min="0" max="999" step="0.01" value="${rate}"
+                onchange="updateRate(${h.hotelCode}, this.value)" />
+            </td>
+            <td class="htl-center"><button class="htl-eye-btn" onclick="event.stopPropagation();toggleActive(${h.hotelCode},this)" title="${activeLabel} (클릭하여 전환)">${eyeIcon}<span style="font-size:10px;margin-left:2px;color:${h.isActive?'#166534':'#991b1b'}">${activeLabel}</span></button></td>
+            <td class="htl-center">
+              <a href="/admin/hotel/${h.hotelCode}" class="htl-edit-btn">상세</a>
+            </td>
+          </tr>`;
+        }).join('');
+      }
+
+      function renderPagination(data) {
+        const el = document.getElementById('pagination');
+        if (data.totalPages <= 1) { el.innerHTML = ''; return; }
+
+        let html = '';
+        html += `<button class="htl-page-btn" ${data.currentPage === 0 ? 'disabled' : ''} onclick="goPage(${data.currentPage - 1})">이전</button>`;
+
+        const start = Math.max(0, data.currentPage - 2);
+        const end = Math.min(data.totalPages, start + 5);
+        for (let i = start; i < end; i++) {
+          if (i === data.currentPage) {
+            html += `<span class="htl-page-current">${i + 1}</span>`;
+          } else {
+            html += `<a class="htl-page-link" href="#" onclick="goPage(${i}); return false;">${i + 1}</a>`;
+          }
+        }
+
+        html += `<button class="htl-page-btn" ${data.currentPage >= data.totalPages - 1 ? 'disabled' : ''} onclick="goPage(${data.currentPage + 1})">다음</button>`;
+        el.innerHTML = html;
+      }
+
+      function goPage(page) {
+        currentPage = page;
+        loadHotels();
+      }
+
+      // 수익률 수정
+      async function toggleActive(hotelCode, btn) {
+        try {
+          const res = await fetch(API_BASE + '/admin/' + hotelCode + '/toggle-active', { method: 'PUT' });
+          const data = await res.json();
+          loadHotels();
+          loadStats();
+        } catch(e) { alert('노출 전환 실패'); }
+      }
+
+      async function batchActivate() {
+        if (!confirm('판매가가 설정된 모든 숨김 호텔을 표시 상태로 전환합니다. 계속하시겠습니까?')) return;
+        try {
+          const res = await fetch(API_BASE + '/admin/batch-activate', { method: 'POST' });
+          const data = await res.json();
+          alert(data.activated + '개 호텔이 표시 상태로 전환되었습니다.');
+          loadHotels();
+          loadStats();
+        } catch(e) { alert('일괄 표시 전환 실패'); }
+      }
+
+      async function updateRate(hotelCode, value) {
+        try {
+          await fetch(API_BASE + '/admin/' + hotelCode + '/rate', {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({profitRate: parseFloat(value)})
+          });
+          loadHotels();
+          loadStats();
+        } catch(e) { alert('수익률 수정 실패'); }
+      }
+
+      // 일괄 마진 적용
+      function toggleBatchSection() {
+        const el = document.getElementById('batchSection');
+        el.style.display = el.style.display === 'none' ? '' : 'none';
+      }
+
+      async function applyBatchRate() {
+        const rate = document.getElementById('batchRateInput').value;
+        if (!rate) { alert('마진율을 입력하세요'); return; }
+        if (!confirm('선택된 조건의 호텔에 마진율 ' + rate + '%를 일괄 적용하시겠습니까?')) return;
+
+        try {
+          const res = await fetch(API_BASE + '/admin/batch-rate', {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+              countryCode: currentCountry || null,
+              profitRate: parseFloat(rate)
+            })
+          });
+          const data = await res.json();
+          alert(data.updated + '개 호텔에 적용 완료');
+          loadHotels();
+          loadStats();
+        } catch(e) { alert('일괄 적용 실패'); }
+      }
+
+      // 잔여 수 재배정
+      async function resetAvailability() {
+        if (!confirm('전체 객실의 잔여 수를 랜덤 재배정합니다 (약 절반 매진). 진행하시겠습니까?')) return;
+        try {
+          const res = await fetch(API_BASE + '/admin/reset-availability', { method: 'POST' });
+          const data = await res.json();
+          alert('재배정 완료: 전체 ' + data.total + '실 중 매진 ' + data.soldOut + '실, 예약가능 ' + data.available + '실');
+        } catch(e) { alert('재배정 실패'); }
+      }
+
+      // 검색 초기화
+      function resetSearch() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('searchField').value = 'all';
+        document.getElementById('filterStar').value = '';
+        document.getElementById('filterType').value = '';
+        document.getElementById('filterBreakfast').value = '';
+        document.getElementById('filterActive').value = '';
+        document.querySelector('input[name="rate_apply"][value="all"]').checked = true;
+        currentCountry = '';
+        currentCity = '';
+        currentRegion = '';
+        currentPage = 0;
+        document.querySelectorAll('.htl-region-tab').forEach(b => b.classList.remove('is-active'));
+        const allRegion = document.querySelector('.htl-region-tab');
+        if (allRegion) allRegion.classList.add('is-active');
+        document.querySelectorAll('.htl-country-btn').forEach(b => b.classList.remove('is-active'));
+        const allBtn = document.querySelector('.htl-country-btn');
+        if (allBtn) allBtn.classList.add('is-active');
+        document.getElementById('cityButtons').innerHTML = '';
+        renderCountryButtons('');
+        loadHotels();
+      }
+
+      // Enter 키 검색
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && e.target.id === 'searchInput') loadHotels();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.adderwave.airpivot.user.mapper.ReviewMapper">
+
+<update id="reviewUpdate">
+UPDATE REVIEW SET
+	RTITLE=#{RTITLE},
+	RCONTENT=#{RCONTENT}
+	<if test="RIMG != null and RIMG != ''">
+        , RIMG = #{RIMG, jdbcType=VARCHAR}
+    </if>
+WHERE RIDX=#{RIDX} AND RPW=#{RPW}
+</update>
+
+<select id="reviewDetail" resultType="com.adderwave.airpivot.user.dto.Review">
+SELECT * FROM REVIEW WHERE RIDX=#{RIDX}
+</select>
+
+<update id="viewCount">
+UPDATE REVIEW SET RVIEW = RVIEW + 1 WHERE RIDX=#{RIDX}
+</update>
+
+<select id="reviewList" resultType="com.adderwave.airpivot.user.dto.Review">
+SELECT * FROM REVIEW WHERE PRODUCT_ID=#{productId} ORDER BY RIDX DESC
+</select>
+
+<insert id="reviewInsert">
+INSERT INTO REVIEW (RTITLE, RCONTENT, RWRITER, RPW, RIMG, RVIEW, PRODUCT_ID)
+VALUES (#{RTITLE}, #{RCONTENT}, #{RWRITER}, #{RPW}, #{RIMG, jdbcType=VARCHAR}, 0, #{PRODUCT_ID})
+</insert>
+
+<delete id="deleteByProductId">
+DELETE FROM REVIEW WHERE PRODUCT_ID = #{productId}
+</delete>
+
+</mapper>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>패키지 예약 상세 — 에어피벗 관리자</title>
+
+    <link rel="stylesheet" th:href="@{/admin/css/index.css}" />
+    <link rel="stylesheet" th:href="@{/admin/css/package_reservation_admin.css}" />
+  </head>
+
+  <body>
+    <div class="layout">
+      <aside th:replace="~{admin/fragments :: sidebar}"></aside>
+
+      <main class="main">
+        <header th:replace="~{admin/fragments :: topbar}"></header>
+
+        <p class="pr-page-title">패키지 예약 상세 정보를 확인할 수 있습니다.</p>
+
+        <div class="pr-error" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
+
+        <div th:if="${detail != null}">
+          <section class="pr-card" aria-labelledby="pr-basic-title">
+            <div class="pr-card-head">
+              <h2 id="pr-basic-title" class="pr-card-title">기본 정보</h2>
+            </div>
+
+            <div class="pr-detail-grid">
+              <div class="pr-detail-item">
+                <span class="pr-detail-label">예약번호</span>
+                <strong class="pr-detail-value" th:text="${detail['reservation_code'] != null ? detail['reservation_code'] : '-'}">PKG-12345678</strong>
+              </div>
+
+              <div class="pr-detail-item">
+                <span class="pr-detail-label">예약 구분</span>
+                <strong class="pr-detail-value">
+                  <span class="rsvv-member-badge"
+                        th:classappend="${detail['member_type'] == '회원'} ? ' rsvv-member-badge--member' : ' rsvv-member-badge--guest'"
+                        th:text="${detail['member_type'] != null ? detail['member_type'] : '비회원'}">
+                    비회원
+                  </span>
+                </strong>
+              </div>
+
+              <div class="pr-detail-item">
+                <span class="pr-detail-label">회원 ID</span>
+                <strong class="pr-detail-value"
+                        th:text="${detail['member_id'] != null and detail['member_id'] != '' ? detail['member_id'] : '-'}">-</strong>
+              </div>
+
+              <div class="pr-detail-item">
+                <span class="pr-detail-label">상품명</span>
+                <strong class="pr-detail-value" th:text="${detail['product_name'] != null ? detail['product_name'] : '상품ID ' + detail['product_id']}">상품명</strong>
+              </div>
+
+              <div class="pr-detail-item">
+                <span class="pr-detail-label">예약자명</span>
+                <strong class="pr-detail-value" th:text="${detail['reserver_name']}">홍길동</strong>
+              </div>
+
+              <div class="pr-detail-item">
+                <span class="pr-detail-label">연락처</span>
+                <strong class="pr-detail-value" th:text="${detail['reserver_phone']}">01012345678</strong>
+              </div>
+
+              <div class="pr-detail-item">
+                <span class="pr-detail-label">출발일</span>
+                <strong class="pr-detail-value" th:text="${detail['departure_date']}">2026-04-16</strong>
+              </div>
+
+              <div class="pr-detail-item">
+                <span class="pr-detail-label">출발 ID</span>
+                <strong class="pr-detail-value" th:text="${detail['departure_id']}">10</strong>
+              </div>
+
+              <div class="pr-detail-item">
+                <span class="pr-detail-label">총 인원</span>
+                <strong class="pr-detail-value" th:text="${detail['headcount']} + '명'">2명</strong>
+              </div>
+
+              <div class="pr-detail-item">
+                <span class="pr-detail-label">총 금액</span>
+                <strong class="pr-detail-value" th:text="${#numbers.formatInteger(detail['total_price'], 0, 'COMMA')} + '원'">899,000원</strong>
+              </div>
+
+              <div class="pr-detail-item">
+                <span class="pr-detail-label">예약상태</span>
+                <strong class="pr-detail-value" th:text="${detail['reservation_status']}">결제대기</strong>
+              </div>
+
+              <div class="pr-detail-item">
+                <span class="pr-detail-label">생성일시</span>
+                <strong class="pr-detail-value" th:text="${detail['created_at']}">2026-04-15 20:00:00</strong>
+              </div>
+
+              <div class="pr-detail-item">
+                <span class="pr-detail-label">홀드 만료시각</span>
+                <strong class="pr-detail-value" th:text="${detail['hold_expires_at'] != null ? detail['hold_expires_at'] : '-'}">-</strong>
+              </div>
+
+              <div class="pr-detail-item">
+                <span class="pr-detail-label">결제완료시각</span>
+                <strong class="pr-detail-value" th:text="${detail['payment_confirmed_at'] != null ? detail['payment_confirmed_at'] : '-'}">-</strong>
+              </div>
+
+              <div class="pr-detail-item pr-detail-item--full">
+                <span class="pr-detail-label">취소사유</span>
+                <strong class="pr-detail-value" th:text="${detail['cancel_reason'] != null ? detail['cancel_reason'] : '-'}">-</strong>
+              </div>
+            </div>
+          </section>
+
+          <section class="pr-card">
+            <div class="pr-card-head">
+              <h2 class="pr-card-title">관리 작업</h2>
+            </div>
+
+            <div class="pr-admin-actions">
+              <form method="post" th:action="@{/admin/package-reservations/{id}/status(id=${detail['reservation_id']})}" class="pr-inline-form">
+                <label class="pr-inline-label">상태 변경</label>
+                <select name="reservationStatus" class="pr-select">
+                  <option value="결제대기" th:selected="${detail['reservation_status'] == '결제대기'}">결제대기</option>
+                  <option value="결제완료" th:selected="${detail['reservation_status'] == '결제완료'}">결제완료</option>
+                </select>
+                <div></div>
+                <button type="submit" class="pr-btn-submit">상태 저장</button>
+              </form>
+
+              <form method="post" th:action="@{/admin/package-reservations/{id}/cancel(id=${detail['reservation_id']})}" class="pr-cancel-form">
+                <label class="pr-inline-label">수동 취소 사유</label>
+                <input type="text" name="cancelReason" class="pr-input" placeholder="예: 고객 요청 / 관리자 처리" />
+                <div></div>
+                <button type="submit" class="pr-btn-danger">예약 수동 취소</button>
+              </form>
+            </div>
+
+            <div class="pr-bottom-actions">
+              <a class="pr-back-btn" th:href="@{/admin/package-reservations}">목록으로</a>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
